@@ -56,14 +56,14 @@ TOPICS = (
         "title": "6. Submodule Deterministic Simulation (DST)",
         "situation": "Rare state corruption under timers, retries, network drops, and crashes",
         "status": "guide",
-        "engines": ("go-synctest", "hypothesis"),
+        "engines": ("subsim", "go-synctest", "hypothesis"),
     },
     {
         "id": "concurrency",
         "title": "7. Targeted Race Window Amplification",
         "situation": "Microsecond thread/async races, cancel-vs-retry, stale replies, TOCTOU",
         "status": "native",
-        "engines": ("go-synctest", "frontrun"),
+        "engines": ("racepin", "go-synctest", "frontrun"),
     },
     {
         "id": "perf",

@@ -82,3 +82,23 @@ class GuidanceAndDoctorTests(unittest.TestCase):
         code, out = invoke("doctor", "/tmp/definitely-missing-runtwice-dir-xyz", "--json")
         self.assertEqual(code, 2)
         self.assertEqual(json.loads(out)["verdict"], "invalid")
+
+    def test_companion_engines_racepin_and_subsim_wired(self):
+        code, out = invoke("doctor", ".", "--json")
+        self.assertEqual(code, 0)
+        engines = {e["id"]: e for e in json.loads(out)["engines"]}
+        self.assertIn("racepin", engines)
+        self.assertEqual(engines["racepin"]["topic"], "concurrency")
+        self.assertIn("subsim", engines)
+        self.assertEqual(engines["subsim"]["topic"], "dst")
+
+        code, out = invoke("guidance", "--json")
+        self.assertEqual(code, 0)
+        by_id = {t["id"]: t for t in json.loads(out)["topics"]}
+        self.assertIn("racepin", by_id["concurrency"]["local_engines"])
+        self.assertIn("subsim", by_id["dst"]["local_engines"])
+
+        _, conc = invoke("guidance", "concurrency", "--json")
+        self.assertIn("https://github.com/RunTwice/racepin", json.loads(conc)["content"])
+        _, dst = invoke("guidance", "dst", "--json")
+        self.assertIn("https://github.com/RunTwice/subsim", json.loads(dst)["content"])

@@ -15,13 +15,20 @@ Run `python3 -B -m runtwice guidance` to list the map, or `python3 -B -m runtwic
 | 3 | `formal` | State deadlocks, ACL/arithmetic edge leaks | Throwaway Z3 / Quint / TLA+ specs + real repro | `z3-solver`, `Quint`, `TLC` / `Apalache`, `CrossHair` |
 | 4 | `invariants` | Over-mocked seams, broken idempotency, leaks | Internal conservation laws & fault points | `Testcontainers`, `Toxiproxy`, handle/state ledgers |
 | 5 | `mutation` | **False-green tests** on changed business logic | 2-5 high-semantic business fault patches | `runtwice run patches`, `mutmut`, `Stryker`, `cargo-mutants` |
-| 6 | `dst` | Multi-step timer/retry/crash corruption | Extracted submodule harness + fault schedule | `madsim`, `testing/synctest`, `Shadow`, `Hermit`, standalone DST |
-| 7 | `concurrency` | Microsecond thread/async race windows | Suspected racing function/suspension pairs | `testing/synctest`, `Frontrun`, `loom`, `Fray`, `rr` / `uprobe` |
+| 6 | `dst` | Multi-step timer/retry/crash corruption | Extracted submodule harness + fault schedule | [`subsim`](https://github.com/RunTwice/subsim), `madsim`, `testing/synctest`, `Shadow`, `Hermit` |
+| 7 | `concurrency` | Microsecond thread/async race windows | Suspected racing function/suspension pairs | [`racepin`](https://github.com/RunTwice/racepin), `testing/synctest`, `Frontrun`, `loom`, `Fray`, `rr` |
 | 8 | `perf` | 100x skewed-input cliffs & N+1 amplification | Pathological skewed inputs from cost/loop code | `hyperfine`, `runtwice compare`, deterministic work counters |
 | 9 | `compat` | Old persisted data / rolling upgrade breaks | Schema/wire diff bridge snapshots | `buf`, `jsonschema`, `git worktree` / `runtwice.prepare` |
 | 10 | `interop` | Edge encodings from other tools, 429/503 glitches | Cross-engine edge files & fault-proxy rules | `Toxiproxy`, `DuckDB`/`PyArrow`, independent parsers |
 
 Plus `compose` (cost-tiered OSS-first tailoring) and `property` (`Hypothesis` / `fast-check` / `rapid` / `proptest` shrinking).
+
+## Companion Standalone Engines
+
+When no mature open-source engine covers a systems verification gap, we publish focused standalone tools under the [`RunTwice`](https://github.com/RunTwice) org (auto-probed by `runtwice doctor`):
+
+- [`RunTwice/racepin`](https://github.com/RunTwice/racepin) (Rust, Linux x86_64) — Unprivileged, zero-recompile thread race window amplifier and two-point rendezvous barrier (`ptrace` + `DR0–DR3` hardware breakpoints, ELF/DWARF `file:line`, JSON receipts).
+- [`RunTwice/subsim`](https://github.com/RunTwice/subsim) (C++17 header-only + stdlib Python CLI) — Clean-room submodule Deterministic Simulation Testing (DST) kernel (`SplitRng`, `VirtualClock`, `FaultInjector`, `ResourceTracker`, 3-mode crash `SimDisk` with `TornWrite`, `SimNet`, delta-debugging shrinker, `-MMD` anti-shadowing build auditor, and SHA-256 verified seed replay).
 
 ## Quick start (Python 3.10+ stdlib only)
 

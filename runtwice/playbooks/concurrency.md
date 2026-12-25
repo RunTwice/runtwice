@@ -10,7 +10,7 @@
 - Go 1.24+: stdlib `testing/synctest`
 - Python: `Frontrun` (thread & `asyncio` interleaving exploration + replay)
 - Rust: `loom`, `shuttle` · JVM: `Fray`
-- Linux native binaries (zero-recompile window widening / replay): `bpftrace` (`uprobe` delay injection), `rr` (deterministic record/replay), or dedicated hardware-breakpoint race amplifiers.
+- Linux x86_64 native binaries (zero-recompile, unprivileged): [`RunTwice/racepin`](https://github.com/RunTwice/racepin) (`ptrace` + `DR0–DR3` hardware-breakpoint delay, two-thread rendezvous barrier, and external hold with JSON receipts), alongside `bpftrace` (`uprobe`) and `rr` (deterministic record/replay).
 - Paired fix verification: `python3 -m runtwice verify <exp> --before <old> --after <new> --json` (enforces target, control, and missed-trigger `inconclusive` probe).
 
 **Deterministic judge & anti-false-green**

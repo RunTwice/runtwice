@@ -11,7 +11,7 @@
 - Go: stdlib `testing/synctest` (deterministic virtual clock + goroutine bubbles)
 - Python / TS lightweight stepping stone: `Hypothesis` `RuleBasedStateMachine` / `fast-check` model commands with explicit `advance_time` and `inject_fault` steps
 - Linux multi-process / unmodified binary level: `Shadow` (network simulator), `Hermit` (deterministic Linux container)
-- Heavy C++/system submodule DST harnesses live in dedicated standalone repositories and integrate via `blueprint`.
+- C++17 submodule DST (header-only kernel + anti-shadowing build auditor): [`RunTwice/subsim`](https://github.com/RunTwice/subsim) (isolated SplitMix64 PRNGs, `VirtualClock`, `FaultInjector`, `ResourceTracker`, 3-mode crash `SimDisk` including `TornWrite`, `SimNet`, delta-debugging shrinker, `-MMD` shim-shadowing rejection, and SHA-256 verified seed replay).
 
 **Deterministic judge & anti-false-green**
 - Split RNG streams (workload vs fault vs schedule), single-seed deterministic replay, and mandatory execution receipts (`executed_seeds > 0`, `sut_calls > 0`, `oracle_checks > 0`, `target_faults_hit > 0`).

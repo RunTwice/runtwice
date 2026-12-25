@@ -170,6 +170,16 @@ def probe_engines() -> list[dict]:
         _py_probe("hypothesis", "property", "hypothesis"),
         _py_probe("z3-solver", "formal", "z3"),
         _py_probe("frontrun", "concurrency", "frontrun"),
+        _bin_probe("racepin", "concurrency", "racepin", fallback_note="not installed (https://github.com/RunTwice/racepin)"),
+        {
+            "id": "subsim",
+            "topic": "dst",
+            "status": "ready" if (shutil.which("subsim") or _has_python_module("subsim")) else "missing",
+            "detail": (
+                shutil.which("subsim")
+                or (f"installed in {sys.executable}" if _has_python_module("subsim") else "not installed (https://github.com/RunTwice/subsim)")
+            ),
+        },
         _bin_probe("quint", "formal", "quint"),
         _bin_probe("schemathesis", "fuzz", "schemathesis"),
         _bin_probe("mutmut", "mutation", "mutmut", fallback_note="not installed (or use runtwice run patches/mutate)"),
