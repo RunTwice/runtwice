@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import copy
 import os
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -161,6 +162,42 @@ def enumerate_mutants(source: str, line_range: tuple[int, int] | None = None) ->
     return candidates
 
 
+_COMPILE_ERROR_PATTERNS = (
+    re.compile(r"\[build failed\]|\[setup failed\]"),
+    re.compile(r"declared and not used:|imported and not used:"),
+    re.compile(r"\bundefined:\s*\S+|cannot use .+ as .+ in"),
+    re.compile(r"\bsyntax error:"),
+    re.compile(r"error\[E\d{4}\]:|could not compile\s+`"),
+    re.compile(r"\b(?:SyntaxError|IndentationError|TabError):"),
+    re.compile(r"error TS\d{4}:|Transform failed with"),
+    re.compile(r"\.(?:c|cc|cpp|cxx|h|hpp):\d+:\d*:?\s*error:|undefined reference to\s"),
+)
+
+_FAILING_TEST_PATTERNS = (
+    re.compile(r"^--- FAIL:\s+(\S+.*)"),
+    re.compile(r"^FAILED\s+(\S+.*)"),
+    re.compile(r"^(?:FAIL|ERROR):\s+(\S+\s*\(.+\))"),
+    re.compile(r"^test\s+(\S+)\s+\.\.\.\s+FAILED"),
+    re.compile(r"^[×✕]\s+(.+)"),
+)
+
+
+def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
+    """Distinguish compile/build/syntax errors from real test failures to prevent false kills."""
+    combined = "\n".join(part for part in (out, err) if part)
+    lines = [ln.strip() for ln in combined.splitlines() if ln.strip()]
+    for ln in lines:
+        if any(pat.search(ln) for pat in _COMPILE_ERROR_PATTERNS):
+            return "compile_error", ln[:220]
+    for ln in lines:
+        for pat in _FAILING_TEST_PATTERNS:
+            m = pat.search(ln)
+            if m:
+                return "fail", ln[:220]
+    tail = lines[-1][:220] if lines else f"exit {returncode}"
+    return "fail", tail
+
+
 def _run_cmd(cmd: str, cwd: Path, timeout: float) -> tuple[str, float, str]:
     start = time.perf_counter()
     env = dict(os.environ)
@@ -187,9 +224,8 @@ def _run_cmd(cmd: str, cwd: Path, timeout: float) -> tuple[str, float, str]:
     elapsed = time.perf_counter() - start
     if proc.returncode == 0:
         return "pass", elapsed, ""
-    lines = (err or out or "").strip().splitlines()
-    tail = lines[-1][:200] if lines else f"exit {proc.returncode}"
-    return "fail", elapsed, tail
+    status, detail = _classify_failure(out, err, proc.returncode)
+    return status, elapsed, detail
 
 
 def _hardlink_or_copy(src: str, dst: str) -> str:
@@ -360,6 +396,7 @@ def run_semantic_patches(
     patches_source: str | os.PathLike,
     test_cmd: str,
     *,
+    build_cmd: str | None = None,
     budget_s: float = 60.0,
     per_test_timeout_s: float = 15.0,
 ) -> dict:
@@ -416,17 +453,28 @@ def run_semantic_patches(
         work = Path(tmp) / "work"
         _copy_workspace(base, work)
 
+        build_sec = 0.0
+        if build_cmd:
+            b_status, build_sec, b_err = _run_cmd(build_cmd, work, per_test_timeout_s)
+            if b_status != "pass":
+                return {
+                    "verdict": "invalid",
+                    "reason": f"baseline build command failed ({b_status}): {b_err}",
+                    "baseline_seconds": round(build_sec, 4),
+                }
+
         base_status, base_sec, base_err = _run_cmd(test_cmd, work, per_test_timeout_s)
         if base_status != "pass":
             return {
                 "verdict": "invalid",
                 "reason": f"baseline test command failed ({base_status}): {base_err}",
-                "baseline_seconds": round(base_sec, 4),
+                "baseline_seconds": round(build_sec + base_sec, 4),
             }
 
-        patch_timeout = min(per_test_timeout_s, max(2.0, base_sec * 4.0))
+        patch_timeout = min(per_test_timeout_s, max(2.0, (build_sec + base_sec) * 4.0))
         killed = 0
         survived = 0
+        compile_errors = 0
         timeouts = 0
         tested = 0
         results: list[dict] = []
@@ -440,7 +488,17 @@ def run_semantic_patches(
             wtarget.unlink(missing_ok=True)
             wtarget.write_text(p["patched"], encoding="utf-8")
             try:
-                status, sec, err = _run_cmd(test_cmd, work, patch_timeout)
+                if build_cmd:
+                    b_status, b_sec, b_err = _run_cmd(build_cmd, work, patch_timeout)
+                    if b_status != "pass":
+                        status = "timeout" if b_status == "timeout" else "compile_error"
+                        sec = b_sec
+                        err = b_err
+                    else:
+                        status, t_sec, err = _run_cmd(test_cmd, work, patch_timeout)
+                        sec = b_sec + t_sec
+                else:
+                    status, sec, err = _run_cmd(test_cmd, work, patch_timeout)
             finally:
                 wtarget.unlink(missing_ok=True)
                 wtarget.write_text(p["original"], encoding="utf-8")
@@ -448,6 +506,9 @@ def run_semantic_patches(
             if status == "fail":
                 killed += 1
                 outcome = "killed"
+            elif status == "compile_error":
+                compile_errors += 1
+                outcome = "compile_error"
             elif status == "timeout":
                 timeouts += 1
                 outcome = "timeout"
@@ -469,7 +530,16 @@ def run_semantic_patches(
         reason = "budget expired before testing any patch"
     elif survived > 0:
         verdict = "fail"
-        reason = f"{survived} of {tested} semantic fault patch(es) survived (killed={killed}, timeout={timeouts})"
+        reason = (
+            f"{survived} of {tested} semantic fault patch(es) survived "
+            f"(killed={killed}, compile_error={compile_errors}, timeout={timeouts})"
+        )
+    elif compile_errors > 0:
+        verdict = "inconclusive"
+        reason = (
+            f"{compile_errors} of {tested} semantic fault patch(es) failed to compile "
+            f"(killed={killed}, timeout={timeouts}); fix non-compiling patches and re-run"
+        )
     elif killed > 0:
         verdict = "pass"
         reason = f"all {killed} non-timeout semantic fault patch(es) killed (tested={tested}, timeout={timeouts})"
@@ -480,12 +550,13 @@ def run_semantic_patches(
     return {
         "verdict": verdict,
         "reason": reason,
-        "baseline_seconds": round(base_sec, 4),
+        "baseline_seconds": round(build_sec + base_sec, 4),
         "elapsed_seconds": elapsed,
         "total_patches": len(validated),
         "tested": tested,
         "killed": killed,
         "survived": survived,
+        "compile_errors": compile_errors,
         "timeout": timeouts,
         "budget_stopped": budget_stopped,
         "results": results,

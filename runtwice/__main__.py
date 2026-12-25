@@ -52,7 +52,8 @@ def _print_patches(report: dict) -> None:
     print(f"{report['verdict']}: {report['reason']}")
     for r in report.get("results", []):
         desc = f" — {r['description']}" if r.get("description") else ""
-        print(f"  [{r['outcome']:8s}] {r['id']} ({r['file']}, {r['seconds']}s){desc}")
+        detail = f" | {r['detail']}" if r.get("detail") and r["outcome"] in ("killed", "compile_error", "timeout") else ""
+        print(f"  [{r['outcome']:13s}] {r['id']} ({r['file']}, {r['seconds']}s){desc}{detail}")
 
 
 def _print_go_fuzz(report: dict) -> None:
@@ -173,9 +174,22 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
     )
     run_sub = run_p.add_subparsers(dest="bridge", required=True)
 
-    pat_p = run_sub.add_parser("patches", help="cross-language semantic fault sandbox on an isolated hardlink copy", allow_abbrev=False)
+    pat_epilog = (
+        "Input JSON schema (array or object with \"patches\" array):\n"
+        '  [{"id":"drop-guard","file":"path/to/file.go","description":"optional",'
+        '"find":"exact unique snippet","replace":"mutated snippet"}]\n'
+        "  Compile/build failures are reported as outcome=\"compile_error\" (never false \"killed\")."
+    )
+    pat_p = run_sub.add_parser(
+        "patches",
+        help="cross-language semantic fault sandbox on an isolated hardlink copy",
+        epilog=pat_epilog,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
     pat_p.add_argument("source", metavar="FILE_OR_DASH", help="JSON patch list file or - for stdin")
     pat_p.add_argument("--root", default=".", help="workspace root to clone via hardlinks")
+    pat_p.add_argument("--build-cmd", help="optional build/typecheck command run before --test-cmd (distinguishes compile_error)")
     pat_p.add_argument("--test-cmd", required=True, help="shell command that exits 0 on pass")
     pat_p.add_argument("--budget", type=float, default=60.0)
     pat_p.add_argument("--timeout", type=float, default=15.0, help="per-patch timeout in seconds")
@@ -338,6 +352,7 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
                 args.root,
                 args.source,
                 args.test_cmd,
+                build_cmd=args.build_cmd,
                 budget_s=args.budget,
                 per_test_timeout_s=args.timeout,
             )

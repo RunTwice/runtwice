@@ -2,6 +2,16 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.1.5] - 2026-12-26
+### Fixed
+- `run patches` now distinguishes compile/build/syntax errors (`compile_error`) from real test failures instead of falsely counting non-compiling patches as `killed` (anti-false-kill).
+- Returns `verdict: "inconclusive"` (exit `2`) when compile errors occur without survivors.
+
+### Added
+- Optional `--build-cmd` flag on `run patches` for clean compile-error separation.
+- Inline JSON input schema (`find`/`replace`) in `run patches --help`.
+- Concrete failing test-name extraction (Go, pytest, unittest, Rust, JS) in `detail` output.
+
 ## [0.1.4] - 2026-12-25
 ### Added
 - Added `baseline` (`0. Minimal Credible Baseline`) and `e2e` (`11. Full-Stack & Browser E2E Closed-Loop`) playbooks to cover small zero-test repos and full-stack Web apps/IDEs.

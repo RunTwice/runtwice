@@ -198,3 +198,71 @@ class BlueprintAndPatchSandboxTests(unittest.TestCase):
             self.assertEqual(st_before.st_ino, st_after.st_ino)
             self.assertEqual(st_before.st_mtime_ns, st_after.st_mtime_ns)
             self.assertEqual(target.read_text(encoding="utf-8"), orig_text)
+
+    def test_patches_compile_error_is_never_counted_as_killed(self):
+        py = sys.executable
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "app.py"
+            target.write_text("VALUE = 1\n", encoding="utf-8")
+            # Simulate a Go-like compile error output in test_cmd
+            go_err_cmd = f"{py} -c 'import sys; sys.stderr.write(\"# pkg [pkg.test]\\npkg/foo.go:10:3: declared and not used: gen\\nFAIL pkg [build failed]\\n\"); sys.exit(1)'"
+            # Override baseline check by passing only when VALUE == 1
+            test_cmd = f"{py} -c 'import sys; s=open(\"app.py\").read(); sys.exit(0) if \"VALUE = 1\" in s else (sys.stderr.write(\"# pkg\\nfoo.go:10:3: declared and not used: gen\\n\"), sys.exit(1))[1]'"
+            patches = [{"id": "bad-edit", "file": "app.py", "find": "VALUE = 1", "replace": "VALUE = 2"}]
+            code, out = invoke(
+                "run", "patches", "-", "--root", str(root),
+                "--test-cmd", test_cmd, "--json",
+                data=json.dumps(patches).encode(),
+            )
+            data = json.loads(out)
+            self.assertEqual(code, 2, data)
+            self.assertEqual(data["verdict"], "inconclusive")
+            self.assertEqual(data["killed"], 0)
+            self.assertEqual(data["compile_errors"], 1)
+            self.assertEqual(data["results"][0]["outcome"], "compile_error")
+            self.assertIn("declared and not used: gen", data["results"][0]["detail"])
+
+            # Also verify real Python SyntaxError + explicit --build-cmd
+            build_cmd = f"{py} -m py_compile app.py"
+            run_cmd = f"{py} -c 'import app; assert app.VALUE == 1'"
+            syn_patches = [{"id": "syn-break", "file": "app.py", "find": "VALUE = 1", "replace": "VALUE = ("}]
+            code2, out2 = invoke(
+                "run", "patches", "-", "--root", str(root),
+                "--build-cmd", build_cmd, "--test-cmd", run_cmd, "--json",
+                data=json.dumps(syn_patches).encode(),
+            )
+            d2 = json.loads(out2)
+            self.assertEqual(code2, 2, d2)
+            self.assertEqual(d2["verdict"], "inconclusive")
+            self.assertEqual(d2["killed"], 0)
+            self.assertEqual(d2["compile_errors"], 1)
+            self.assertEqual(d2["results"][0]["outcome"], "compile_error")
+            del go_err_cmd
+
+    def test_patches_extracts_failing_test_name_and_help_schema(self):
+        py = sys.executable
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "app.txt"
+            target.write_text("ok\n", encoding="utf-8")
+            test_cmd = f"{py} -c 'import sys; s=open(\"app.txt\").read(); sys.exit(0) if \"ok\" in s else (print(\"--- FAIL: TestImportantGuard (0.01s)\\nFAIL\"), sys.exit(1))[1]'"
+            patches = [{"id": "flip", "file": "app.txt", "find": "ok", "replace": "bad"}]
+            code, out = invoke(
+                "run", "patches", "-", "--root", str(root),
+                "--test-cmd", test_cmd, "--json",
+                data=json.dumps(patches).encode(),
+            )
+            data = json.loads(out)
+            self.assertEqual(code, 0, data)
+            self.assertEqual(data["results"][0]["outcome"], "killed")
+            self.assertIn("TestImportantGuard", data["results"][0]["detail"])
+
+        with patch.object(sys, "argv", ["runtwice", "run", "patches", "--help"]),              patch.object(sys, "stdout", new_callable=io.StringIO) as h_out:
+            with self.assertRaises(SystemExit) as ctx:
+                cli.main()
+            self.assertEqual(ctx.exception.code, 0)
+            help_text = h_out.getvalue()
+            self.assertIn('"find"', help_text)
+            self.assertIn('"replace"', help_text)
+            self.assertIn("--build-cmd", help_text)
