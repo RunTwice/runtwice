@@ -19,7 +19,7 @@
   <rect x="90" y="152" width="8" height="74" rx="4" fill="#0284c7"/>
   <text x="122" y="180" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">RunTwice/runtwice</text>
   <text x="292" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#0369a1">Python 3.10+ stdlib only · zero runtime deps</text>
-  <text x="122" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#334155">guidance (12-topic matrix)  ·  run patches  ·  compare (AB/BA)  ·  check / verify  ·  blueprint</text>
+  <text x="122" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#334155">guidance (14-topic matrix · S/M/L)  ·  run patches  ·  compare (AB/BA)  ·  check / verify  ·  blueprint</text>
 
   <!-- Connectors down split -->
   <path d="M275 226v30" stroke="#64748b" stroke-width="2"/>

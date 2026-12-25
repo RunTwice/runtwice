@@ -1,6 +1,6 @@
 # Verification Matrix and Execution Bridges
 
-RunTwice separates **gap discovery** (a pure static 12-topic verification matrix and on-demand playbooks via `guidance`), **noise-slicing execution bridges** (`run`, `compare`), and **evidence verification** (`check`, `verify`).
+RunTwice separates **gap discovery** (a pure static 14-topic verification matrix (ordered `entry` -> `core` -> `systems` with S/M/L scaling) and on-demand playbooks via `guidance`), **noise-slicing execution bridges** (`run`, `compare`), and **evidence verification** (`check`, `verify`).
 
 ## 1. On-Demand Verification Matrix (`guidance`)
 
@@ -9,7 +9,7 @@ python3 -B -m runtwice guidance
 python3 -B -m runtwice guidance fuzz
 ```
 
-Displays the pure static 12-topic matrix (`compose`, `fuzz`, `differential`, `formal`, `invariants`, `mutation`, `dst`, `concurrency`, `perf`, `compat`, `interop`, `property`) with representative open-source tools, or loads one playbook card on demand. No host-probing script is bundled: agents read the target repository directly, spot missing paradigms that fit the codebase (e.g., recommending and adding a fuzzing or DST framework), and check availability only for the specific tool they adopt.
+Displays the pure static 12-topic matrix (`compose`, `baseline`, `mutation`, `property`, `e2e`, `fuzz`, `differential`, `invariants`, `perf`, `compat`, `interop`, `formal`, `concurrency`, `dst`) with representative open-source tools, or loads one playbook card on demand. No host-probing script is bundled: agents read the target repository directly, spot missing paradigms that fit the codebase (e.g., recommending and adding a fuzzing or DST framework), and check availability only for the specific tool they adopt.
 
 ## 3. Targeted Python AST Diff Mutation (`run mutate`)
 

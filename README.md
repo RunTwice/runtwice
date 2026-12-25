@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>White-box LLM synthesis × deterministic open-source judges.</strong><br>
-  10 systems-verification paradigms for coding agents — zero third-party runtime dependencies.
+  verification paradigms from small scripts to systems kernels for coding agents — zero third-party runtime dependencies.
 </p>
 
 <p align="center">
@@ -34,24 +34,38 @@ Coding agents write code fast, yet verification usually stops at mock-heavy unit
 | All-in-one wrapper frameworks | No (heavy deps, brittle) | Partial | Rarely | Hard to maintain and debug |
 | Unit tests & mocks alone | Yes | No (over-mocked seams) | Yes | Misses races, torn writes, silent wrong values |
 
-## The 10 Verification Paradigms (On-Demand Map)
+## Pick Your Starting Point (30-Second Guide)
 
-Run `python3 -B -m runtwice guidance` to list the map, or `python3 -B -m runtwice guidance <topic>` to read one card on demand:
+One thin entry point scales from a 200-line script to a distributed database kernel—without dragging heavy frameworks into small projects:
 
-| # | Topic | Silent failure mode ordinary tests miss | LLM synthesizes | First-choice OSS / judge |
-| --- | --- | --- | --- | --- |
-| 1 | `fuzz` | Deep guarded parser / OpenAPI crashes & 5xx | Gate-breaking seeds from branch guards | `go test -fuzz`, `Schemathesis`, `Atheris`, `cargo-fuzz` |
-| 2 | `differential` | **Silent wrong results** across paths/backends | Equivalent request pairs hitting distinct paths | Native diff tests + `Hypothesis` / `rapid` / `check` |
-| 3 | `formal` | State deadlocks, ACL/arithmetic edge leaks | Throwaway Z3 / Quint / TLA+ specs + real repro | `z3-solver`, `Quint`, `TLC` / `Apalache`, `CrossHair` |
-| 4 | `invariants` | Over-mocked seams, broken idempotency, leaks | Internal conservation laws & fault points | `Testcontainers`, `Toxiproxy`, handle/state ledgers |
-| 5 | `mutation` | **False-green tests** on changed business logic | 2–5 high-semantic business fault patches | `runtwice run patches`, `mutmut`, `Stryker`, `cargo-mutants` |
-| 6 | `dst` | Multi-step timer/retry/crash corruption | Extracted submodule harness + fault schedule | [`subsim`](https://github.com/RunTwice/subsim), `madsim`, `testing/synctest`, `Shadow`, `Hermit` |
-| 7 | `concurrency` | Microsecond thread/async race windows | Suspected racing function/suspension pairs | [`racepin`](https://github.com/RunTwice/racepin), `testing/synctest`, `Frontrun`, `loom`, `Fray`, `rr` |
-| 8 | `perf` | 100× skewed-input cliffs & N+1 amplification | Pathological skewed inputs from cost/loop code | `hyperfine`, `runtwice compare`, deterministic work counters |
-| 9 | `compat` | Old persisted data / rolling upgrade breaks | Schema/wire diff bridge snapshots | `buf`, `jsonschema`, `git worktree` / `runtwice.prepare` |
-| 10 | `interop` | Edge encodings from other tools, 429/503 glitches | Cross-engine edge files & fault-proxy rules | `Toxiproxy`, `DuckDB`/`PyArrow`, independent parsers |
+| Your project | Start with | Typical footprint |
+| --- | --- | --- |
+| **S · Small script or library** | `baseline` + `runtwice run patches` | Zero new deps, `<30s` (kill 2–3 semantic faults) |
+| **M · Full-stack Web app or Web IDE** | `e2e` (Playwright + `page.route` faults) + `mutation` | 1 browser suite verifying real reload/DB state + zero console/5xx errors |
+| **M · Backend service, API, or AI gateway** | `fuzz` + `property` + `invariants` + `perf` | Adopt 1–2 missing OSS tools (`go test -fuzz`, `Schemathesis`, `Hypothesis`, `Toxiproxy`) |
+| **L · Storage engine, database, or systems kernel** | `differential` + `formal` + `concurrency` + `dst` | Surgical module-level checks via [`racepin`](https://github.com/RunTwice/racepin), [`subsim`](https://github.com/RunTwice/subsim), `z3`/`Quint` |
 
-Plus `compose` (cost-tiered OSS-first tailoring) and `property` (`Hypothesis` / `fast-check` / `rapid` / `proptest` shrinking).
+## The Verification Matrix (14 Topics, Entry → Systems)
+
+Run `python3 -B -m runtwice guidance` to list the matrix, or `python3 -B -m runtwice guidance <topic>` to read one card on demand:
+
+| # | Tier | Topic | Silent failure mode ordinary tests miss | LLM synthesizes | First-choice OSS / judge |
+| --- | --- | --- | --- | --- | --- |
+| 0 | `entry` | `baseline` | Zero tests or brittle mock-only checks | 2–5 real-boundary behavior tests + faults | `pytest`/`unittest`, `vitest`, `go test`, `cargo test`, `runtwice run patches` |
+| 5 | `entry` | `mutation` | **False-green tests** on changed business logic | 2–5 high-semantic business fault patches | `runtwice run patches`, `mutmut`, `Stryker`, `cargo-mutants` |
+| — | `entry` | `property` | Edge cases in codecs, math, stateful APIs | Properties & stateful model commands | `Hypothesis`, `fast-check`, `rapid`, `proptest` |
+| 11 | `entry` | `e2e` | UI/backend drift, stale state, hung cancel, 5xx | Critical journeys + `page.route` fault rules | `Playwright`, `Cypress`, `runtwice run patches` |
+| 1 | `core` | `fuzz` | Deep guarded parser / OpenAPI crashes & 5xx | Gate-breaking seeds from branch guards | `go test -fuzz`, `Schemathesis`, `Atheris`, `cargo-fuzz` |
+| 2 | `core` | `differential` | **Silent wrong results** across paths/backends | Equivalent request pairs hitting distinct paths | Native diff tests + `Hypothesis` / `rapid` / `check` |
+| 4 | `core` | `invariants` | Over-mocked seams, broken idempotency, leaks | Internal conservation laws & fault points | `Testcontainers`, `Toxiproxy`, handle/state ledgers |
+| 8 | `core` | `perf` | 100× skewed-input cliffs & N+1 amplification | Pathological skewed inputs from cost/loop code | `hyperfine`, `runtwice compare`, deterministic work counters |
+| 9 | `core` | `compat` | Old persisted data / rolling upgrade breaks | Schema/wire diff bridge snapshots | `buf`, `jsonschema`, `git worktree` / `runtwice.prepare` |
+| 10 | `core` | `interop` | Edge encodings from other tools, 429/503 glitches | Cross-engine edge files & fault-proxy rules | `Toxiproxy`, `DuckDB`/`PyArrow`, independent parsers |
+| 3 | `systems` | `formal` | State deadlocks, ACL/arithmetic edge leaks | Throwaway Z3 / Quint / TLA+ specs + real repro | `z3-solver`, `Quint`, `TLC` / `Apalache`, `CrossHair` |
+| 7 | `systems` | `concurrency` | Microsecond thread/async race windows | Suspected racing function/suspension pairs | [`racepin`](https://github.com/RunTwice/racepin), `testing/synctest`, `Frontrun`, `loom`, `Fray`, `rr` |
+| 6 | `systems` | `dst` | Multi-step timer/retry/crash corruption | Extracted submodule harness + fault schedule | [`subsim`](https://github.com/RunTwice/subsim), `madsim`, `testing/synctest`, `Shadow`, `Hermit` |
+
+Plus `compose` (S/M/L scaling, 3-step evidence-first OSS recommendation protocol, and cost-tiered `blueprint` setup).
 
 ## Companion Standalone Engines
 
@@ -70,7 +84,7 @@ uv tool install git+https://github.com/RunTwice/runtwice
 Or run directly from a checkout without installing:
 
 ```sh
-# 1. Browse the 12-topic verification matrix to spot missing paradigms (e.g. fuzz, DST, formal)
+# 1. Browse the 14-topic verification matrix (entry -> core -> systems) to spot missing paradigms (e.g. fuzz, DST, formal)
 python3 -B -m runtwice guidance
 
 # 2. Read one on-demand playbook and introduce the matching OSS framework

@@ -9,7 +9,7 @@ Companion standalone engines:
 - https://github.com/RunTwice/subsim (C++17 header-only submodule DST kernel + `-MMD` anti-shadowing build auditor)
 
 ## When to use RunTwice
-- Guiding a coding agent beyond mock-heavy unit tests and happy-path integration tests using a clean 12-topic verification matrix (`guidance`).
+- Guiding a coding agent beyond mock-heavy unit tests and happy-path integration tests using a clean 14-topic verification matrix (`guidance`, ordered `entry` -> `core` -> `systems` with S/M/L scaling).
 - Identifying missing verification paradigms for a repository (e.g., recommending and introducing a fuzzing, property-based, formal, concurrency, or DST framework when the codebase warrants it).
 - Checking whether green tests actually kill 2-5 LLM-authored high-semantic business fault patches on ANY language (`run patches`).
 - Measuring paired latency regressions without noise (`compare`, randomized AB/BA rounds).
@@ -21,7 +21,7 @@ Companion standalone engines:
 - Do not trust `inconclusive` or zero-exercise runs as `pass` or `FIXED`.
 
 ## CLI Reference
-- `python3 -B -m runtwice guidance [--json]` — Static 12-topic verification matrix with representative OSS/RunTwice tools (no host probing).
+- `python3 -B -m runtwice guidance [--json]` — Static 14-topic verification matrix (with `tier`: `entry`|`core`|`systems`) with representative OSS/RunTwice tools (no host probing).
 - `python3 -B -m runtwice guidance <topic> [--json]` — Fetch one playbook card on demand.
 - `python3 -B -m runtwice run patches <faults.json> --root <DIR> --test-cmd '<CMD>' [--json]` — Cross-language hardlink (unlink-before-write inode-safe) semantic fault sandbox.
 - `python3 -B -m runtwice run mutate ...` — Built-in Python AST diff mutator.
@@ -31,5 +31,7 @@ Companion standalone engines:
 - `python3 -B -m runtwice blueprint run <blueprint.json> --tier fast|gate|soak [--save-failures <dir>]`
 - `python3 -B -m runtwice setup --client project [--dry-run]` — Install thin `SKILL.md`.
 
-## All 12 Guidance Topics
-`compose`, `fuzz`, `differential`, `formal`, `invariants`, `mutation`, `dst`, `concurrency`, `perf`, `compat`, `interop`, `property`.
+## All 14 Guidance Topics (Entry -> Core -> Systems)
+- `entry`: `compose`, `baseline`, `mutation`, `property`, `e2e`
+- `core`: `fuzz`, `differential`, `invariants`, `perf`, `compat`, `interop`
+- `systems`: `formal`, `concurrency`, `dst`

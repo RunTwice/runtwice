@@ -16,7 +16,7 @@ def invoke(*args):
 
 
 class GuidanceMatrixTests(unittest.TestCase):
-    def test_guidance_matrix_all_12_topics_and_no_host_probe(self):
+    def test_guidance_matrix_all_14_topics_ordered_entry_to_systems(self):
         code, out = invoke("guidance", "--json")
         self.assertEqual(code, 0)
         data = json.loads(out)
@@ -24,19 +24,24 @@ class GuidanceMatrixTests(unittest.TestCase):
         self.assertEqual(
             ids,
             [
-                "compose", "fuzz", "differential", "formal", "invariants",
-                "mutation", "dst", "concurrency", "perf", "compat", "interop", "property",
+                "compose", "baseline", "mutation", "property", "e2e",
+                "fuzz", "differential", "invariants", "perf", "compat", "interop",
+                "formal", "concurrency", "dst",
             ],
         )
         for row in data["topics"]:
             self.assertNotIn("local_engines", row)
+            self.assertIn(row["tier"], ("entry", "core", "systems"))
             self.assertIsInstance(row["recommended_tools"], list)
             self.assertGreater(len(row["recommended_tools"]), 0)
 
-        # Text mode also renders cleanly with representative tools
         code, text_out = invoke("guidance")
         self.assertEqual(code, 0)
         self.assertIn("Verification Matrix", text_out)
+        self.assertIn("[entry", text_out)
+        self.assertIn("[core", text_out)
+        self.assertIn("[systems", text_out)
+        self.assertIn("Playwright", text_out)
         self.assertIn("go test -fuzz", text_out)
         self.assertIn("RunTwice/racepin", text_out)
         self.assertIn("RunTwice/subsim", text_out)
@@ -46,23 +51,30 @@ class GuidanceMatrixTests(unittest.TestCase):
             self.assertEqual(code, 0)
             card = json.loads(out)
             self.assertEqual(card["id"], item["id"])
+            self.assertEqual(card["tier"], item["tier"])
             self.assertGreater(len(card["content"].strip()), 150)
             if item["id"] != "compose":
                 self.assertIn("LLM white-box synthesis", card["content"])
                 self.assertIn("Deterministic judge", card["content"])
 
-    def test_companion_engines_and_missing_framework_guidance(self):
+    def test_new_entry_playbooks_and_compose_scaling(self):
+        _, baseline = invoke("guidance", "baseline", "--json")
+        self.assertIn("run patches", json.loads(baseline)["content"])
+
+        _, e2e = invoke("guidance", "e2e", "--json")
+        e2e_body = json.loads(e2e)["content"]
+        self.assertIn("Playwright", e2e_body)
+        self.assertIn("page.route()", e2e_body)
+
+        _, compose = invoke("guidance", "compose", "--json")
+        compose_body = json.loads(compose)["content"]
+        self.assertIn("Scale to project size", compose_body)
+        self.assertIn("3-step framework recommendation protocol", compose_body)
+
         _, out = invoke("guidance", "--json")
         by_id = {t["id"]: t for t in json.loads(out)["topics"]}
         self.assertIn("RunTwice/racepin", by_id["concurrency"]["recommended_tools"])
         self.assertIn("RunTwice/subsim", by_id["dst"]["recommended_tools"])
-
-        _, conc = invoke("guidance", "concurrency", "--json")
-        self.assertIn("https://github.com/RunTwice/racepin", json.loads(conc)["content"])
-        _, dst = invoke("guidance", "dst", "--json")
-        self.assertIn("https://github.com/RunTwice/subsim", json.loads(dst)["content"])
-        _, compose = invoke("guidance", "compose", "--json")
-        self.assertIn("recommend and introduce", json.loads(compose)["content"])
 
     def test_guidance_unknown_topic(self):
         code, out = invoke("guidance", "nonexistent", "--json")

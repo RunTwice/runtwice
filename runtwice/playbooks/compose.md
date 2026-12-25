@@ -3,21 +3,28 @@
 **Core formula: White-box LLM synthesis x Deterministic open-source judge.**
 Use the LLM's reading/reasoning strength to synthesize gate-breaking seeds, equivalent pairs, semantic faults, formal specs, and skewed inputs; rely on deterministic open-source tools and physical execution to render the verdict.
 
-**Step 1: Skip trivial edits**
-- Typo, copy, or trivial deterministic glue? Run the existing focused unit test or command and stop.
+**Step 1: Scale to project size (`S / M / L`)**
 
-**Step 2: Read the real repo & compare against the verification matrix**
-- Read the repository's source code, dependencies, and existing test suites directly to see what verification paradigms are already present and which high-leverage paradigms are missing (`fuzz`, `differential`, `formal`, `invariants`, `mutation`, `dst`, `concurrency`, `perf`, `compat`, `interop`, `property`).
-- Pick the 1-3 paradigms that match real silent failure modes ordinary unit tests will miss.
+| Size | Typical repo | Default scope |
+| --- | --- | --- |
+| **`S`** (entry) | Small scripts, utility libraries, tiny CLIs, zero-test repos | Keep zero/minimal new deps. Use `baseline` + 2–3 `runtwice run patches` semantic faults. Finish in `<30s`. |
+| **`M`** (core) | Web apps, browser IDEs, API services, AI gateways | Read the repo against the 14-topic matrix, introduce **1–2** missing mature OSS frameworks (e.g., Playwright, Schemathesis, Hypothesis, `go test -fuzz`, `testing/synctest`), and tier checks into `fast`/`gate`/`soak`. |
+| **`L`** (systems) | Large distributed systems, storage engines, databases, C++/Rust kernels | Never try to wrap the whole repo. Apply surgical verification on the changed risk surface (single-module `RunTwice/subsim`, targeted `RunTwice/racepin`, local `differential`/`formal`/`compat`) and hook `soak` into existing heavy CI/cluster runners. |
 
-**Step 3: Recommend and adopt mature open-source frameworks (do not reinvent)**
-- When a repo lacks a framework that fits its risk profile (for example, a parser or OpenAPI service without fuzzing, a stateful protocol without DST/property tests, or concurrent native code without race amplification), proactively recommend and introduce a mature ecosystem tool from the matrix (e.g. `go test -fuzz`, `Schemathesis`, `Atheris`, `cargo-fuzz`, `Hypothesis`, `fast-check`, `rapid`, `proptest`, `z3-solver`, `Quint`, `testing/synctest`, `Frontrun`, `loom`, `madsim`, `mutmut`, `Stryker`, `cargo-mutants`, `hyperfine`, `buf`, `Toxiproxy`, or standalone engines `RunTwice/racepin` / `RunTwice/subsim`).
-- Check local availability with a quick shell command only for the specific tool you plan to use—no giant host-probing scripts.
-- Before adding an OSS tool to a repo's blueprint, trial it on a real good/bad pair: confirm non-interactive exit codes, reproducible seed/counterexample export, and acceptable runtime. Record rejected tools in `rejected_tools` so future sessions do not retry them.
+Skip RunTwice entirely for trivial edits (typos, copy, pure formatting)—run the existing focused check and stop.
+
+**Step 2: Read the real repo & compare against the 14-topic verification matrix**
+- Read the repository's source code, dependencies, and existing test suites directly to see what paradigms are already present and which high-leverage paradigms are missing (`baseline`, `mutation`, `property`, `e2e`, `fuzz`, `differential`, `invariants`, `perf`, `compat`, `interop`, `formal`, `concurrency`, `dst`).
+- Pick the 1–3 paradigms that match real silent failure modes ordinary unit tests will miss.
+
+**Step 3: 3-step framework recommendation protocol (OSS-first)**
+1. **Cite concrete code evidence**: name the exact file/function and explain what current tests miss before proposing any new framework.
+2. **State minimal adoption footprint**: propose 1 mature OSS tool (or `RunTwice/racepin` / `RunTwice/subsim`), the 1–2 files touched, and expected runtime—confirm with the user unless already authorized. Check local availability with a quick shell command only for that specific tool.
+3. **Prove the first test is alive**: trial the tool on a real or injected fault so it demonstrably fails on the bug and passes on the fix—never leave a hollow green scaffold. Record rejected tools in `rejected_tools`.
 
 **Step 4: Tier by cost & preserve first failures**
-- Persist the tailored checks in `blueprint.json` with tiers:
+- Persist tailored checks in `blueprint.json` with tiers:
   - `fast` (<30s): edit-time semantic fault check / focused tests
-  - `gate` (1-3m): PR differential, short fuzz, hermetic seam & perf budget
-  - `soak` (long): background fuzz/DST/recovery jobs
+  - `gate` (1–3m): PR differential, short fuzz, E2E smoke, hermetic seam & perf budget
+  - `soak` (long): background fuzz/DST/recovery/cluster jobs
 - Run via `python3 -m runtwice blueprint run <file> --tier fast --save-failures .runtwice/failures --json`.

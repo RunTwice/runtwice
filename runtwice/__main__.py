@@ -20,7 +20,7 @@ def _print_guidance_map(data: dict) -> None:
     print("Verification Matrix (run `python3 -m runtwice guidance <topic>` for one playbook):\n")
     for row in data["topics"]:
         tools_s = ", ".join(row["recommended_tools"])
-        print(f"- {row['id']:12s} [{row['status']:6s}] {row['title']}")
+        print(f"- {row['id']:12s} [{row['tier']:7s}|{row['status']:6s}] {row['title']}")
         print(f"  When: {row['situation']}")
         print(f"  Tools: {tools_s}")
 
