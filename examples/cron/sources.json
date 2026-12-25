@@ -1,0 +1,14 @@
+{
+  "before": "e4fa405d9559d6421e845edf5997b89461e3fd71",
+  "after": "1cba5e61f90e9a2b025724c1291d300ef5ecf932",
+  "paths": [
+    "constantdelay.go",
+    "cron.go",
+    "doc.go",
+    "go.mod",
+    "logger.go",
+    "option.go",
+    "parser.go",
+    "spec.go"
+  ]
+}

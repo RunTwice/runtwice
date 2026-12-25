@@ -1,0 +1,36 @@
+{
+  "schema": 2,
+  "name": "langbot",
+  "cases": {
+    "target": {
+      "input": {"text": "red，green，blue"},
+      "required_order": ["fullwidth_comma", "form_fields_returned"],
+      "expected": {"fields": [{"type": "select", "options": [
+        {"label": "red", "value": "red"},
+        {"label": "green", "value": "green"},
+        {"label": "blue", "value": "blue"}
+      ]}]},
+      "failure": {"fields": [{"type": "select", "options": [
+        {"label": "red，green，blue", "value": "red，green，blue"}
+      ]}]}
+    },
+    "control": {
+      "input": {"text": "red,green,blue"},
+      "required_order": ["ascii_comma", "form_fields_returned"],
+      "expected": {"fields": [{"type": "select", "options": [
+        {"label": "red", "value": "red"},
+        {"label": "green", "value": "green"},
+        {"label": "blue", "value": "blue"}
+      ]}]}
+    },
+    "missed": {
+      "input": {"text": "red,green,blue"},
+      "required_order": ["fullwidth_comma", "form_fields_returned"],
+      "expected": {"fields": [{"type": "select", "options": [
+        {"label": "red", "value": "red"},
+        {"label": "green", "value": "green"},
+        {"label": "blue", "value": "blue"}
+      ]}]}
+    }
+  }
+}

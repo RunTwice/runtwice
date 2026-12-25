@@ -1,0 +1,200 @@
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from runtwice import __main__ as cli
+from runtwice.mutate import run_semantic_patches, run_targeted_mutation
+
+
+def invoke(*args, data: bytes = b""):
+    with patch.object(sys, "argv", ["runtwice", *args]), \
+         patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(data))), \
+         patch.object(sys, "stdout", new_callable=io.StringIO) as out:
+        code = cli.main()
+        return code, out.getvalue()
+
+
+class BlueprintAndPatchSandboxTests(unittest.TestCase):
+    def test_blueprint_tiers_rejected_tools_and_failure_bundles(self):
+        py = sys.executable
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bp_file = root / "bp.json"
+            fail_dir = root / "failures"
+            bp = {
+                "schema": 1,
+                "project": "Demo",
+                "intent": "Tiered fast/gate checks with failure capture",
+                "leverage_points": ["isolated logic"],
+                "oss_recommendations": [
+                    {"tool": "Hypothesis", "purpose": "property shrinking", "search_or_install": "pip install hypothesis"}
+                ],
+                "rejected_tools": [
+                    {"tool": "HeavyTool", "reason": "requires external daemon not available in local dev"}
+                ],
+                "checks": [
+                    {
+                        "id": "fast-pass",
+                        "topic": "property",
+                        "kind": "project_native",
+                        "tier": "fast",
+                        "why": "quick check",
+                        "command": f"{py} -c 'print(\"ok\")'",
+                        "budget_seconds": 5,
+                    },
+                    {
+                        "id": "gate-fail",
+                        "topic": "mutation",
+                        "kind": "runtwice",
+                        "tier": "gate",
+                        "why": "catch gap",
+                        "command": f"{py} -c 'print(\"mutant survived\"); raise SystemExit(1)'",
+                        "budget_seconds": 5,
+                    },
+                ],
+            }
+            bp_file.write_text(json.dumps(bp), encoding="utf-8")
+
+            code, out = invoke("blueprint", "validate", str(bp_file), "--json")
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(out)["verdict"], "pass")
+
+            # Filter --tier fast -> passes
+            code, out = invoke("blueprint", "run", str(bp_file), "--tier", "fast", "--json")
+            self.assertEqual(code, 0)
+            res = json.loads(out)
+            self.assertEqual(res["verdict"], "pass")
+            self.assertEqual([r["id"] for r in res["results"]], ["fast-pass"])
+
+            # Filter --tier soak (none defined) -> inconclusive (exit 2)
+            code, out = invoke("blueprint", "run", str(bp_file), "--tier", "soak", "--json")
+            self.assertEqual(code, 2)
+            self.assertEqual(json.loads(out)["verdict"], "inconclusive")
+
+            # Run all with --save-failures -> creates failure bundle for gate-fail
+            code, out = invoke(
+                "blueprint", "run", str(bp_file),
+                "--save-failures", str(fail_dir), "--json",
+            )
+            self.assertEqual(code, 1)
+            res = json.loads(out)
+            self.assertEqual(res["verdict"], "fail")
+            self.assertEqual(len(res["failure_bundles"]), 1)
+            bundle = json.loads(Path(res["failure_bundles"][0]).read_text(encoding="utf-8"))
+            self.assertEqual(bundle["check_id"], "gate-fail")
+            self.assertEqual(bundle["status"], "fail")
+            self.assertIn("mutant survived", bundle["excerpt"])
+
+    def test_blueprint_invalid_schemas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bp_file = Path(tmp) / "bad.json"
+            for payload in (
+                {"schema": 2},
+                {"schema": 1, "project": "x", "intent": "y", "leverage_points": [], "checks": []},
+                {
+                    "schema": 1, "project": "x", "intent": "y", "leverage_points": ["a"],
+                    "rejected_tools": [{"tool": "x"}],
+                    "checks": [{"id": "c1", "topic": "fuzz", "kind": "runtwice", "why": "w", "command": "true", "budget_seconds": 5}],
+                },
+                {
+                    "schema": 1, "project": "x", "intent": "y", "leverage_points": ["a"],
+                    "checks": [{"id": "c1", "topic": "fuzz", "kind": "runtwice", "tier": "bogus", "why": "w", "command": "true", "budget_seconds": 5}],
+                },
+            ):
+                bp_file.write_text(json.dumps(payload), encoding="utf-8")
+                code, out = invoke("blueprint", "validate", str(bp_file), "--json")
+                self.assertEqual(code, 2)
+                self.assertEqual(json.loads(out)["verdict"], "invalid")
+
+    def test_cross_language_semantic_patches_and_inode_safety(self):
+        py = sys.executable
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Non-Python target file (e.g., config/policy/Go-like source tested by shell command)
+            target = root / "policy.txt"
+            orig_text = "ALLOW_ADMIN=true\nMAX_RETRIES=3\nAUDIT_LOG=enabled\n"
+            target.write_text(orig_text, encoding="utf-8")
+
+            # Test checks ALLOW_ADMIN and MAX_RETRIES, but forgets to check AUDIT_LOG!
+            test_cmd = (
+                f"{py} -c 's=open(\"policy.txt\").read(); "
+                "assert \"ALLOW_ADMIN=true\" in s and \"MAX_RETRIES=3\" in s'"
+            )
+            patches = {
+                "patches": [
+                    {
+                        "id": "break-retries",
+                        "file": "policy.txt",
+                        "description": "bump max retries",
+                        "find": "MAX_RETRIES=3",
+                        "replace": "MAX_RETRIES=99",
+                    },
+                    {
+                        "id": "disable-audit",
+                        "file": "policy.txt",
+                        "description": "disable audit logging",
+                        "find": "AUDIT_LOG=enabled",
+                        "replace": "AUDIT_LOG=disabled",
+                    },
+                ]
+            }
+            st_before = os.stat(target)
+            code, out = invoke(
+                "run", "patches", "-", "--root", str(root),
+                "--test-cmd", test_cmd, "--json",
+                data=json.dumps(patches).encode(),
+            )
+            st_after = os.stat(target)
+            self.assertEqual(st_before.st_ino, st_after.st_ino)
+            self.assertEqual(st_before.st_mtime_ns, st_after.st_mtime_ns)
+            self.assertEqual(target.read_text(encoding="utf-8"), orig_text)
+
+            data = json.loads(out)
+            self.assertEqual(code, 1, data)
+            self.assertEqual(data["verdict"], "fail")
+            self.assertEqual(data["killed"], 1)
+            self.assertEqual(data["survived"], 1)
+            outcomes = {r["id"]: r["outcome"] for r in data["results"]}
+            self.assertEqual(outcomes, {"break-retries": "killed", "disable-audit": "survived"})
+
+            # Non-unique or missing find -> invalid
+            bad = run_semantic_patches(
+                root,
+                str(root / "missing.json"),
+                test_cmd,
+            )
+            self.assertEqual(bad["verdict"], "invalid")
+            bad_file = root / "bad_patches.json"
+            bad_file.write_text(json.dumps([{"id": "dup", "file": "policy.txt", "find": "=", "replace": ":"}]), encoding="utf-8")
+            bad2 = run_semantic_patches(root, bad_file, test_cmd)
+            self.assertEqual(bad2["verdict"], "invalid")
+            self.assertIn("matched 3 time", bad2["reason"])
+
+    def test_mutate_hardlink_never_modifies_original_inode_or_content(self):
+        py = sys.executable
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "logic.py"
+            orig_text = "def check(x):\n    return x >= 5\n"
+            target.write_text(orig_text, encoding="utf-8")
+            (root / "test_logic.py").write_text(
+                "import unittest\nfrom logic import check\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_ok(self):\n"
+                "        self.assertTrue(check(5))\n"
+                "        self.assertFalse(check(4))\n"
+                "if __name__ == '__main__': unittest.main()\n",
+                encoding="utf-8",
+            )
+            st_before = os.stat(target)
+            rep = run_targeted_mutation(root, "logic.py", f"{py} -B -m unittest test_logic.py")
+            st_after = os.stat(target)
+            self.assertEqual(rep["verdict"], "pass")
+            self.assertEqual(st_before.st_ino, st_after.st_ino)
+            self.assertEqual(st_before.st_mtime_ns, st_after.st_mtime_ns)
+            self.assertEqual(target.read_text(encoding="utf-8"), orig_text)

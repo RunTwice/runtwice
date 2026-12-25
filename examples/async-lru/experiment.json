@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "async-lru",
+  "cases": {
+    "target": {
+      "input": {"key": "plum", "fail": "after_replacement"},
+      "required_order": ["load_1", "invalidated", "load_2", "replacement_returned", "old_raising", "old_failure_received", "reread", "returned"],
+      "expected": {"calls": 2, "value": "plum-2"},
+      "failure": {"calls": 3, "value": "plum-3"}
+    },
+    "control": {
+      "input": {"key": "plum", "fail": null},
+      "required_order": ["load_1", "first_returned", "reread", "returned"],
+      "expected": {"calls": 1, "value": "plum-1"}
+    },
+    "missed": {
+      "input": {"key": "plum", "fail": "before_replacement"},
+      "required_order": ["load_1", "invalidated", "load_2", "replacement_returned", "old_raising", "old_failure_received", "reread", "returned"],
+      "expected": {"calls": 2, "value": "plum-2"}
+    }
+  }
+}

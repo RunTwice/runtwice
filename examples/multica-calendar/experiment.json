@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "multica-calendar",
+  "cases": {
+    "target": {
+      "input": {"cron": "*/15 3 * * *", "zone": "Pacific/Chatham", "after": "2026-04-04T14:10:00Z"},
+      "required_order": ["local 02:55", "same wall time one hour earlier", "NextOccurrenceAfterUTC returned"],
+      "expected": {"next": "2026-04-04T14:15:00Z", "strictly_after": true},
+      "failure": {"next": "2026-04-04T13:15:00Z", "strictly_after": false}
+    },
+    "control": {
+      "input": {"cron": "*/15 3 * * *", "zone": "Pacific/Chatham", "after": "2026-04-05T14:10:00Z"},
+      "required_order": ["local 02:55", "no one-hour overlap", "NextOccurrenceAfterUTC returned"],
+      "expected": {"next": "2026-04-05T14:15:00Z", "strictly_after": true}
+    },
+    "missed": {
+      "input": {"cron": "*/15 3 * * *", "zone": "Pacific/Chatham", "after": "2026-04-04T13:10:00Z"},
+      "required_order": ["local 02:55", "same wall time one hour earlier", "NextOccurrenceAfterUTC returned"],
+      "expected": {"next": "2026-04-04T13:15:00Z", "strictly_after": true}
+    }
+  }
+}

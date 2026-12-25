@@ -1,0 +1,18 @@
+# 7. Targeted Race Window Amplification
+
+**Target blind spot**
+- Microsecond-scale thread/coroutine races (lock-order inversion, TOCTOU, cancel-vs-retry, stale async response overwrite, use-after-free) that naive `sleep` loops and normal load tests almost never hit reliably.
+
+**LLM white-box synthesis**
+- Read source code to pinpoint the exact pair of racing functions, shared state accesses, or async suspension points, rather than blindly stress-testing the whole app.
+
+**First-choice open-source engines**
+- Go 1.24+: stdlib `testing/synctest`
+- Python: `Frontrun` (thread & `asyncio` interleaving exploration + replay)
+- Rust: `loom`, `shuttle` · JVM: `Fray`
+- Linux native binaries (zero-recompile window widening / replay): `bpftrace` (`uprobe` delay injection), `rr` (deterministic record/replay), or dedicated hardware-breakpoint race amplifiers.
+- Paired fix verification: `python3 -m runtwice verify <exp> --before <old> --after <new> --json` (enforces target, control, and missed-trigger `inconclusive` probe).
+
+**Deterministic judge & anti-false-green**
+- Never treat an unhit race window or an unexecutable old bytecode schedule on fixed code as `FIXED`.
+- Distinguish **exact replay**, **semantic event-order replay**, and **bounded re-exploration** (`no_violation_found` within N schedules).

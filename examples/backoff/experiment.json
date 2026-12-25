@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "retry-budget",
+  "cases": {
+    "target": {
+      "input": {"work_ms": 890000, "notify_ms": 6000, "delay_ms": 5000},
+      "required_order": ["failed", "notified", "over_budget", "returned"],
+      "failure": {"attempts": 2, "outcome": "success"},
+      "expected": {"attempts": 1, "outcome": "budget"}
+    },
+    "control": {
+      "input": {"work_ms": 1000, "notify_ms": 100, "delay_ms": 5000},
+      "required_order": ["failed", "notified", "retried", "returned"],
+      "expected": {"attempts": 2, "outcome": "success"}
+    },
+    "missed": {
+      "input": {"work_ms": 899000, "notify_ms": 6000, "delay_ms": 5000},
+      "required_order": ["failed", "notified", "over_budget", "returned"],
+      "expected": {"attempts": 1, "outcome": "budget"}
+    }
+  }
+}

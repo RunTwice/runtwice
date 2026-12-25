@@ -1,0 +1,100 @@
+{
+  "schema": 2,
+  "name": "modulesim",
+  "cases": {
+    "target": {
+      "input": {
+        "operations": [
+          ["reserve", 10],
+          ["advance", 6],
+          ["renew", 20],
+          ["advance", 10],
+          ["fire", 10],
+          ["sample"],
+          ["advance", 19],
+          ["sample"],
+          ["advance", 20],
+          ["fire", 20],
+          ["sample"]
+        ]
+      },
+      "required_order": [
+        "initial_timer_armed",
+        "reserved",
+        "renewal_timer_armed",
+        "renewed_before_expiry",
+        "initial_timer_fired",
+        "sample_at_initial_expiry",
+        "sample_before_renewed_expiry",
+        "renewal_timer_fired",
+        "sample_at_renewed_expiry"
+      ],
+      "expected": {
+        "10": true,
+        "19": true,
+        "20": false
+      },
+      "failure": {
+        "10": false,
+        "19": false,
+        "20": false
+      }
+    },
+    "control": {
+      "input": {
+        "operations": [
+          ["reserve", 10],
+          ["advance", 9],
+          ["sample"],
+          ["advance", 10],
+          ["fire", 10],
+          ["sample"]
+        ]
+      },
+      "required_order": [
+        "initial_timer_armed",
+        "reserved",
+        "sample_before_initial_expiry",
+        "initial_timer_fired",
+        "sample_at_initial_expiry"
+      ],
+      "expected": {
+        "9": true,
+        "10": false
+      }
+    },
+    "missed": {
+      "input": {
+        "operations": [
+          ["reserve", 10],
+          ["advance", 6],
+          ["renew", 20],
+          ["advance", 10],
+          ["drop", 10],
+          ["sample"],
+          ["advance", 19],
+          ["sample"],
+          ["advance", 20],
+          ["fire", 20],
+          ["sample"]
+        ]
+      },
+      "required_order": [
+        "initial_timer_armed",
+        "reserved",
+        "renewal_timer_armed",
+        "renewed_before_expiry",
+        "initial_timer_fired",
+        "sample_at_initial_expiry",
+        "sample_before_renewed_expiry",
+        "renewal_timer_fired",
+        "sample_at_renewed_expiry"
+      ],
+      "expected": {
+        "10": true,
+        "19": true,
+        "20": false
+      }
+    }
+  }
+}

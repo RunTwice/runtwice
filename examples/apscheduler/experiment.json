@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "name": "apscheduler",
+  "cases": {
+    "target": {
+      "input": {"now": "2026-03-08T01:59:59", "activation": "2026-03-08T03:00:00"},
+      "required_order": ["clock-read", "due-query", "activation-returned", "offset-increased", "clock-reread", "wait-returned"],
+      "expected": {"utc_seconds": 1.0, "wait_seconds": 1.0},
+      "failure": {"utc_seconds": 1.0, "wait_seconds": 3601.0}
+    },
+    "control": {
+      "input": {"now": "2026-03-08T01:59:58", "activation": "2026-03-08T01:59:59"},
+      "required_order": ["clock-read", "due-query", "activation-returned", "offset-unchanged", "clock-reread", "wait-returned"],
+      "expected": {"utc_seconds": 1.0, "wait_seconds": 1.0}
+    },
+    "missed": {
+      "input": {"now": "2026-03-08T03:00:00", "activation": "2026-03-08T03:00:01"},
+      "required_order": ["clock-read", "due-query", "activation-returned", "offset-increased", "clock-reread", "wait-returned"],
+      "expected": {"utc_seconds": 1.0, "wait_seconds": 1.0}
+    }
+  }
+}
