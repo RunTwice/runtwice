@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-label="RunTwice Architecture">
+  <title>RunTwice Verification Architecture</title>
+  <rect width="920" height="380" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="460" y="34" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#475569" letter-spacing="0.8">WHITE-BOX LLM SYNTHESIS  ×  DETERMINISTIC VERIFICATION JUDGES</text>
+
+  <!-- Top box: Agent / Engineer -->
+  <rect x="210" y="54" width="500" height="62" rx="12" fill="#0f172a"/>
+  <text x="460" y="81" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">Coding Agent / Systems Engineer</text>
+  <text x="460" y="102" text-anchor="middle" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8">Reads real source code · Forms falsifiable hypotheses · Synthesizes seeds, faults, invariants</text>
+
+  <!-- Connector down -->
+  <path d="M460 116v28" stroke="#64748b" stroke-width="2"/>
+  <polygon points="460,150 454,140 466,140" fill="#64748b"/>
+
+  <!-- Middle box: RunTwice/runtwice -->
+  <rect x="90" y="152" width="740" height="74" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="90" y="152" width="8" height="74" rx="4" fill="#0284c7"/>
+  <text x="122" y="180" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">RunTwice/runtwice</text>
+  <text x="292" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#0369a1">Python 3.10+ stdlib only · zero runtime deps</text>
+  <text x="122" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#334155">doctor  ·  guidance (12 playbooks)  ·  run patches  ·  compare (AB/BA)  ·  check / verify  ·  blueprint</text>
+
+  <!-- Connectors down split -->
+  <path d="M275 226v30" stroke="#64748b" stroke-width="2"/>
+  <polygon points="275,262 269,252 281,252" fill="#64748b"/>
+  <path d="M645 226v30" stroke="#64748b" stroke-width="2"/>
+  <polygon points="645,262 639,252 651,252" fill="#64748b"/>
+
+  <!-- Bottom left: Standalone Engines -->
+  <rect x="44" y="264" width="440" height="92" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="64" y="287" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#047857" letter-spacing="0.5">COMPANION STANDALONE ENGINES (GAP-FILLERS)</text>
+
+  <rect x="62" y="298" width="194" height="44" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="74" y="317" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#0f172a">racepin</text>
+  <text x="139" y="317" font-family="ui-sans-serif, Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">Rust · Linux x86_64</text>
+  <text x="74" y="333" font-family="ui-sans-serif, Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">ptrace + DR0–DR3 race barrier</text>
+
+  <rect x="272" y="298" width="194" height="44" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="284" y="317" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#0f172a">subsim</text>
+  <text x="342" y="317" font-family="ui-sans-serif, Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">C++17 + Py CLI</text>
+  <text x="284" y="333" font-family="ui-sans-serif, Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Submodule DST + -MMD audit</text>
+
+  <!-- Bottom right: Mature OSS Judges -->
+  <rect x="506" y="264" width="370" height="92" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="526" y="287" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155" letter-spacing="0.5">FIRST-CHOICE OPEN-SOURCE JUDGES</text>
+  <text x="526" y="312" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#0f172a">z3-solver · Quint · Hypothesis · fast-check</text>
+  <text x="526" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#0f172a">go test -fuzz · testing/synctest · Frontrun · buf</text>
+</svg>

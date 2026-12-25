@@ -1,0 +1,36 @@
+# RunTwice
+
+> White-box LLM synthesis × deterministic open-source verification judges for coding agents. Pure Python 3.10+ stdlib (zero third-party runtime dependencies).
+
+Repository: https://github.com/RunTwice/runtwice
+License: MIT
+Companion standalone engines:
+- https://github.com/RunTwice/racepin (Rust, Linux x86_64 `ptrace` + `DR0-DR3` race window amplifier & rendezvous barrier)
+- https://github.com/RunTwice/subsim (C++17 header-only submodule DST kernel + `-MMD` anti-shadowing build auditor)
+
+## When to use RunTwice
+- Guiding a coding agent beyond mock-heavy unit tests and happy-path integration tests toward 10 high-leverage deterministic verification paradigms.
+- Probing pure local environment truth (`doctor`) without static recommendation guesses.
+- Checking whether green tests actually kill 2-5 LLM-authored high-semantic business fault patches on ANY language (`run patches`).
+- Measuring paired latency regressions without noise (`compare`, randomized AB/BA rounds).
+- Checking one observation against an independent rule (`check`) or verifying a paired before/after fix (`verify`).
+- Orchestrating cost-tiered (`fast` / `gate` / `soak`) verification suites with first-failure bundles (`blueprint`).
+
+## When NOT to use RunTwice
+- Do not wrap or replace mature open-source judges (`z3-solver`, `Quint`, `Hypothesis`, `fast-check`, `go test -fuzz`, `testing/synctest`, `Schemathesis`, `Frontrun`, `loom`, `mutmut`, `Stryker`, `hyperfine`, `buf`, `Toxiproxy`). Call them directly.
+- Do not trust `inconclusive` or zero-exercise runs as `pass` or `FIXED`.
+
+## CLI Reference
+- `python3 -B -m runtwice doctor [PATH] [--json]` — Pure factual scan of languages, OpenAPI files, test dirs, local venvs, and installed engines (including `racepin`, `subsim`, `go-fuzz`, `go-synctest`, `hypothesis`, `z3-solver`, `frontrun`, `quint`, `schemathesis`, `mutmut`, `hyperfine`, `buf`, `cargo`, `npx`).
+- `python3 -B -m runtwice guidance [--json]` — Compact list of all 12 topics annotated with local engine status.
+- `python3 -B -m runtwice guidance <topic> [--json]` — Fetch one playbook card on demand.
+- `python3 -B -m runtwice run patches <faults.json> --root <DIR> --test-cmd '<CMD>' [--json]` — Cross-language hardlink (unlink-before-write inode-safe) semantic fault sandbox.
+- `python3 -B -m runtwice run mutate ...` — Built-in Python AST diff mutator.
+- `python3 -B -m runtwice compare ...` — Randomized AB/BA paired latency comparator with CI straddling checks.
+- `python3 -B -m runtwice check <spec.json|-> [--json]` — Single independent observation verdict (`pass` / `fail` / `inconclusive` / `invalid`).
+- `python3 -B -m runtwice verify <exp_dir> --before <dir> --after <dir> [--json]` — Paired before/after verification enforcing target, control, and missed-trigger `inconclusive` probe.
+- `python3 -B -m runtwice blueprint run <blueprint.json> --tier fast|gate|soak [--save-failures <dir>]`
+- `python3 -B -m runtwice setup --client project [--dry-run]` — Install thin `SKILL.md`.
+
+## All 12 Guidance Topics
+`compose`, `fuzz`, `differential`, `formal`, `invariants`, `mutation`, `dst`, `concurrency`, `perf`, `compat`, `interop`, `property`.
