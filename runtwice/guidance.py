@@ -1,8 +1,8 @@
-"""Pure verification capability matrix: compose + 13 paradigms ordered from entry to systems.
+"""Pure verification capability matrix: compose + 15 paradigms across correctness, perf, security, usability.
 
 No host probing or hardcoded binary scanning: agents read the target repository directly,
-scale effort to project size (S / M / L), identify missing paradigms that fit the codebase,
-and proactively recommend/introduce mature open-source frameworks.
+scale effort to project size (S / M / L), run Discover -> Reproduce -> Verify, identify
+missing paradigms that fit the codebase, and proactively recommend/introduce mature OSS frameworks.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ TOPICS = (
     {
         "id": "compose",
         "tier": "entry",
-        "title": "Cost-Tiered Composition & OSS-First Blueprint",
+        "title": "Cost-Tiered Composition & Discover-Reproduce-Verify Loop",
         "situation": "Scale effort (S/M/L), spot missing paradigms, adopt OSS frameworks, tier into fast/gate/soak",
         "status": "bridge",
         "recommended_tools": ("runtwice run patches", "runtwice compare"),
@@ -53,6 +53,14 @@ TOPICS = (
         "recommended_tools": ("Playwright", "Cypress", "runtwice run patches"),
     },
     {
+        "id": "usability",
+        "tier": "entry",
+        "title": "13. Usability, DX Blind-Trial & Operability",
+        "situation": "Confusing docs/--help, cryptic errors, UI double-submit/slow-network traps, a11y gaps",
+        "status": "guide",
+        "recommended_tools": ("blind-agent DX trial", "Playwright", "axe-core"),
+    },
+    {
         "id": "fuzz",
         "tier": "core",
         "title": "1. White-Box Gate-Breaking & Coverage/Contract Fuzzing",
@@ -77,12 +85,20 @@ TOPICS = (
         "recommended_tools": ("Testcontainers", "Toxiproxy", "handle/state ledgers"),
     },
     {
+        "id": "security",
+        "tier": "core",
+        "title": "12. Security, AuthZ Boundaries & Abuse Resistance",
+        "situation": "IDOR/cross-tenant leaks, auth bypass, injection, leaked secrets, ReDoS/unbounded payloads",
+        "status": "oss",
+        "recommended_tools": ("semgrep", "gitleaks", "trivy", "Schemathesis", "z3-solver"),
+    },
+    {
         "id": "perf",
         "tier": "core",
         "title": "8. Adversarial Performance-Cliff & Work Amplification",
         "situation": "Skewed inputs causing 100x slowdowns, N+1 amplification, or hot-path regressions",
         "status": "bridge",
-        "recommended_tools": ("runtwice compare", "hyperfine", "deterministic work counters"),
+        "recommended_tools": ("runtwice compare", "hyperfine", "k6", "deterministic work counters"),
     },
     {
         "id": "compat",

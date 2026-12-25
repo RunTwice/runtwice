@@ -45,7 +45,7 @@ One thin entry point scales from a 200-line script to a distributed database ker
 | **M · Backend service, API, or AI gateway** | `fuzz` + `property` + `invariants` + `perf` | Adopt 1–2 missing OSS tools (`go test -fuzz`, `Schemathesis`, `Hypothesis`, `Toxiproxy`) |
 | **L · Storage engine, database, or systems kernel** | `differential` + `formal` + `concurrency` + `dst` | Surgical module-level checks via [`racepin`](https://github.com/RunTwice/racepin), [`subsim`](https://github.com/RunTwice/subsim), `z3`/`Quint` |
 
-## The Verification Matrix (14 Topics, Entry → Systems)
+## The Verification Matrix (16 Topics, Entry → Systems)
 
 Run `python3 -B -m runtwice guidance` to list the matrix, or `python3 -B -m runtwice guidance <topic>` to read one card on demand:
 
@@ -55,9 +55,11 @@ Run `python3 -B -m runtwice guidance` to list the matrix, or `python3 -B -m runt
 | 5 | `entry` | `mutation` | **False-green tests** on changed business logic | 2–5 high-semantic business fault patches | `runtwice run patches`, `mutmut`, `Stryker`, `cargo-mutants` |
 | — | `entry` | `property` | Edge cases in codecs, math, stateful APIs | Properties & stateful model commands | `Hypothesis`, `fast-check`, `rapid`, `proptest` |
 | 11 | `entry` | `e2e` | UI/backend drift, stale state, hung cancel, 5xx | Critical journeys + `page.route` fault rules | `Playwright`, `Cypress`, `runtwice run patches` |
+| 13 | `entry` | `usability` | Confusing `--help`/docs, cryptic errors, a11y gaps | Zero-context blind-agent DX trial + recovery flows | `blind-agent trial`, `Playwright`, `axe-core` |
 | 1 | `core` | `fuzz` | Deep guarded parser / OpenAPI crashes & 5xx | Gate-breaking seeds from branch guards | `go test -fuzz`, `Schemathesis`, `Atheris`, `cargo-fuzz` |
 | 2 | `core` | `differential` | **Silent wrong results** across paths/backends | Equivalent request pairs hitting distinct paths | Native diff tests + `Hypothesis` / `rapid` / `check` |
 | 4 | `core` | `invariants` | Over-mocked seams, broken idempotency, leaks | Internal conservation laws & fault points | `Testcontainers`, `Toxiproxy`, handle/state ledgers |
+| 12 | `core` | `security` | IDOR/cross-tenant leaks, auth bypass, injection | AuthZ matrix & negative exploit probes | `semgrep`, `gitleaks`, `trivy`, `Schemathesis`, `z3-solver` |
 | 8 | `core` | `perf` | 100× skewed-input cliffs & N+1 amplification | Pathological skewed inputs from cost/loop code | `hyperfine`, `runtwice compare`, deterministic work counters |
 | 9 | `core` | `compat` | Old persisted data / rolling upgrade breaks | Schema/wire diff bridge snapshots | `buf`, `jsonschema`, `git worktree` / `runtwice.prepare` |
 | 10 | `core` | `interop` | Edge encodings from other tools, 429/503 glitches | Cross-engine edge files & fault-proxy rules | `Toxiproxy`, `DuckDB`/`PyArrow`, independent parsers |
@@ -65,7 +67,7 @@ Run `python3 -B -m runtwice guidance` to list the matrix, or `python3 -B -m runt
 | 7 | `systems` | `concurrency` | Microsecond thread/async race windows | Suspected racing function/suspension pairs | [`racepin`](https://github.com/RunTwice/racepin), `testing/synctest`, `Frontrun`, `loom`, `Fray`, `rr` |
 | 6 | `systems` | `dst` | Multi-step timer/retry/crash corruption | Extracted submodule harness + fault schedule | [`subsim`](https://github.com/RunTwice/subsim), `madsim`, `testing/synctest`, `Shadow`, `Hermit` |
 
-Plus `compose` (S/M/L scaling, 3-step evidence-first OSS recommendation protocol, and cost-tiered `blueprint` setup).
+Plus `compose` (Discover → Reproduce → Verify loop, S/M/L scaling, 3-step evidence-first OSS recommendation protocol, and cost-tiered `blueprint` setup).
 
 ## Companion Standalone Engines
 
@@ -84,7 +86,7 @@ uv tool install git+https://github.com/RunTwice/runtwice
 Or run directly from a checkout without installing:
 
 ```sh
-# 1. Browse the 14-topic verification matrix (entry -> core -> systems) to spot missing paradigms (e.g. fuzz, DST, formal)
+# 1. Browse the 16-topic verification matrix (entry -> core -> systems) to spot missing paradigms (e.g. fuzz, DST, formal)
 python3 -B -m runtwice guidance
 
 # 2. Read one on-demand playbook and introduce the matching OSS framework

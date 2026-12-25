@@ -16,7 +16,7 @@ def invoke(*args):
 
 
 class GuidanceMatrixTests(unittest.TestCase):
-    def test_guidance_matrix_all_14_topics_ordered_entry_to_systems(self):
+    def test_guidance_matrix_all_16_topics_ordered_entry_to_systems(self):
         code, out = invoke("guidance", "--json")
         self.assertEqual(code, 0)
         data = json.loads(out)
@@ -24,8 +24,8 @@ class GuidanceMatrixTests(unittest.TestCase):
         self.assertEqual(
             ids,
             [
-                "compose", "baseline", "mutation", "property", "e2e",
-                "fuzz", "differential", "invariants", "perf", "compat", "interop",
+                "compose", "baseline", "mutation", "property", "e2e", "usability",
+                "fuzz", "differential", "invariants", "security", "perf", "compat", "interop",
                 "formal", "concurrency", "dst",
             ],
         )
@@ -42,7 +42,8 @@ class GuidanceMatrixTests(unittest.TestCase):
         self.assertIn("[core", text_out)
         self.assertIn("[systems", text_out)
         self.assertIn("Playwright", text_out)
-        self.assertIn("go test -fuzz", text_out)
+        self.assertIn("semgrep", text_out)
+        self.assertIn("axe-core", text_out)
         self.assertIn("RunTwice/racepin", text_out)
         self.assertIn("RunTwice/subsim", text_out)
 
@@ -57,17 +58,20 @@ class GuidanceMatrixTests(unittest.TestCase):
                 self.assertIn("LLM white-box synthesis", card["content"])
                 self.assertIn("Deterministic judge", card["content"])
 
-    def test_new_entry_playbooks_and_compose_scaling(self):
-        _, baseline = invoke("guidance", "baseline", "--json")
-        self.assertIn("run patches", json.loads(baseline)["content"])
+    def test_security_usability_and_3_stage_loop(self):
+        _, sec = invoke("guidance", "security", "--json")
+        sec_body = json.loads(sec)["content"]
+        self.assertIn("semgrep", sec_body)
+        self.assertIn("gitleaks", sec_body)
 
-        _, e2e = invoke("guidance", "e2e", "--json")
-        e2e_body = json.loads(e2e)["content"]
-        self.assertIn("Playwright", e2e_body)
-        self.assertIn("page.route()", e2e_body)
+        _, usa = invoke("guidance", "usability", "--json")
+        usa_body = json.loads(usa)["content"]
+        self.assertIn("blind-agent", usa_body)
+        self.assertIn("axe-core", usa_body)
 
         _, compose = invoke("guidance", "compose", "--json")
         compose_body = json.loads(compose)["content"]
+        self.assertIn("Discover → Reproduce → Verify", compose_body)
         self.assertIn("Scale to project size", compose_body)
         self.assertIn("3-step framework recommendation protocol", compose_body)
 

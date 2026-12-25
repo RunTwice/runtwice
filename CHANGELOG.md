@@ -2,6 +2,11 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.1.6] - 2026-12-26
+### Added
+- Added `security` (`12. Security, AuthZ Boundaries & Abuse Resistance`) and `usability` (`13. Usability, DX Blind-Trial & Operability`) playbooks to round out correctness, performance, security, and usability/DX coverage (16 topics total).
+- Added the explicit **Discover → Reproduce → Verify** 3-stage closed loop to `playbooks/compose.md`.
+
 ## [0.1.5] - 2026-12-26
 ### Fixed
 - `run patches` now distinguishes compile/build/syntax errors (`compile_error`) from real test failures instead of falsely counting non-compiling patches as `killed` (anti-false-kill).
