@@ -9,20 +9,19 @@ Companion standalone engines:
 - https://github.com/RunTwice/subsim (C++17 header-only submodule DST kernel + `-MMD` anti-shadowing build auditor)
 
 ## When to use RunTwice
-- Guiding a coding agent beyond mock-heavy unit tests and happy-path integration tests toward 10 high-leverage deterministic verification paradigms.
-- Probing pure local environment truth (`doctor`) without static recommendation guesses.
+- Guiding a coding agent beyond mock-heavy unit tests and happy-path integration tests using a clean 12-topic verification matrix (`guidance`).
+- Identifying missing verification paradigms for a repository (e.g., recommending and introducing a fuzzing, property-based, formal, concurrency, or DST framework when the codebase warrants it).
 - Checking whether green tests actually kill 2-5 LLM-authored high-semantic business fault patches on ANY language (`run patches`).
 - Measuring paired latency regressions without noise (`compare`, randomized AB/BA rounds).
 - Checking one observation against an independent rule (`check`) or verifying a paired before/after fix (`verify`).
 - Orchestrating cost-tiered (`fast` / `gate` / `soak`) verification suites with first-failure bundles (`blueprint`).
 
 ## When NOT to use RunTwice
-- Do not wrap or replace mature open-source judges (`z3-solver`, `Quint`, `Hypothesis`, `fast-check`, `go test -fuzz`, `testing/synctest`, `Schemathesis`, `Frontrun`, `loom`, `mutmut`, `Stryker`, `hyperfine`, `buf`, `Toxiproxy`). Call them directly.
+- Do not wrap or replace mature open-source judges (`z3-solver`, `Quint`, `Hypothesis`, `fast-check`, `go test -fuzz`, `testing/synctest`, `Schemathesis`, `Frontrun`, `loom`, `mutmut`, `Stryker`, `hyperfine`, `buf`, `Toxiproxy`). Call them directly and check local availability only for the specific tool you adopt.
 - Do not trust `inconclusive` or zero-exercise runs as `pass` or `FIXED`.
 
 ## CLI Reference
-- `python3 -B -m runtwice doctor [PATH] [--json]` — Pure factual scan of languages, OpenAPI files, test dirs, local venvs, and installed engines (including `racepin`, `subsim`, `go-fuzz`, `go-synctest`, `hypothesis`, `z3-solver`, `frontrun`, `quint`, `schemathesis`, `mutmut`, `hyperfine`, `buf`, `cargo`, `npx`).
-- `python3 -B -m runtwice guidance [--json]` — Compact list of all 12 topics annotated with local engine status.
+- `python3 -B -m runtwice guidance [--json]` — Static 12-topic verification matrix with representative OSS/RunTwice tools (no host probing).
 - `python3 -B -m runtwice guidance <topic> [--json]` — Fetch one playbook card on demand.
 - `python3 -B -m runtwice run patches <faults.json> --root <DIR> --test-cmd '<CMD>' [--json]` — Cross-language hardlink (unlink-before-write inode-safe) semantic fault sandbox.
 - `python3 -B -m runtwice run mutate ...` — Built-in Python AST diff mutator.

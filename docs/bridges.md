@@ -1,23 +1,15 @@
-# Capability Map, Doctor, and Execution Bridges
+# Verification Matrix and Execution Bridges
 
-RunTwice separates **discovery** (zero-bloat on-demand playbooks), **environment triage** (`doctor`), **noise-slicing execution bridges** (`run`, `compare`), and **evidence verification** (`check`, `verify`).
+RunTwice separates **gap discovery** (a pure static 12-topic verification matrix and on-demand playbooks via `guidance`), **noise-slicing execution bridges** (`run`, `compare`), and **evidence verification** (`check`, `verify`).
 
-## 1. Environment Triage (`doctor`)
-
-```sh
-python3 -B -m runtwice doctor . --json
-```
-
-Performs a fast shallow scan of project languages, OpenAPI specs, and test directories, and probes which verification engines are `ready` locally vs `missing` (with one-line install hints).
-
-## 2. On-Demand Capability Map (`guidance`)
+## 1. On-Demand Verification Matrix (`guidance`)
 
 ```sh
 python3 -B -m runtwice guidance
-python3 -B -m runtwice guidance mutation
+python3 -B -m runtwice guidance fuzz
 ```
 
-Displays the 6-topic map or loads exactly one concise playbook card (`property`, `fuzz`, `mutation`, `perf`, `concurrency`, `dst`) so agents never pay upfront context cost for irrelevant techniques.
+Displays the pure static 12-topic matrix (`compose`, `fuzz`, `differential`, `formal`, `invariants`, `mutation`, `dst`, `concurrency`, `perf`, `compat`, `interop`, `property`) with representative open-source tools, or loads one playbook card on demand. No host-probing script is bundled: agents read the target repository directly, spot missing paradigms that fit the codebase (e.g., recommending and adding a fuzzing or DST framework), and check availability only for the specific tool they adopt.
 
 ## 3. Targeted Python AST Diff Mutation (`run mutate`)
 

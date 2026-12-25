@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "runtwice"
-version = "0.1.2"
+version = "0.1.3"
 description = "White-box LLM synthesis x deterministic open-source judges: verification playbooks, semantic fault sandboxes, and paired evidence for coding agents."
 readme = "README.md"
 license = {text = "MIT"}

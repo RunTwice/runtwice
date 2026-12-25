@@ -2,6 +2,13 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.1.3] - 2026-12-25
+### Removed
+- Removed the `doctor` command and `runtwice/doctor.py` hardcoded host-probing table to avoid unmaintainable tool enumeration and virtualenv false negatives.
+
+### Changed
+- Kept `guidance` as a pure static 12-topic verification matrix with `recommended_tools` so agents can inspect repository context directly, spot missing paradigms (e.g., fuzzing, DST, formal, concurrency), and proactively recommend/introduce mature open-source frameworks.
+
 ## [0.1.2] - 2026-12-25
 ### Added
 - `llms.txt` agent spec, dark/light SVG logos (`assets/logo-{dark,light}.svg`), and `assets/architecture.svg`.

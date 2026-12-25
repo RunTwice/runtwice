@@ -16,28 +16,13 @@ def _exit_for_verdict(verdict: str) -> int:
     }.get(verdict, 2)
 
 
-def _print_doctor(report: dict) -> None:
-    proj = report["project"]
-    print(f"Project: {proj['root']}")
-    print("Languages:", ", ".join(proj["languages"]) or "none detected")
-    if proj["openapi_files"]:
-        print("OpenAPI:", ", ".join(proj["openapi_files"]))
-    if proj["test_dirs"]:
-        print("Test dirs:", ", ".join(proj["test_dirs"]))
-    if proj.get("local_venvs"):
-        print("Local venvs:", ", ".join(proj["local_venvs"]))
-    print("\nInstalled local engines:")
-    for e in report["engines"]:
-        print(f"  {e['id']:18s} [{e['status']:7s}] ({e['topic']}) {e['detail']}")
-
-
 def _print_guidance_map(data: dict) -> None:
-    print("Verification Capability Map (run `python3 -m runtwice guidance <topic>` for one playbook):\n")
+    print("Verification Matrix (run `python3 -m runtwice guidance <topic>` for one playbook):\n")
     for row in data["topics"]:
-        ready = [k for k, v in row["local_engines"].items() if v == "ready"]
-        local_s = f"ready: {', '.join(ready)}" if ready else "use OSS / external"
-        print(f"- {row['id']:12s} [{row['status']:6s}] {row['title']} ({local_s})")
+        tools_s = ", ".join(row["recommended_tools"])
+        print(f"- {row['id']:12s} [{row['status']:6s}] {row['title']}")
         print(f"  When: {row['situation']}")
+        print(f"  Tools: {tools_s}")
 
 
 def _print_compare(report: dict) -> None:
@@ -129,13 +114,6 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
     verify_p.add_argument("--before")
     verify_p.add_argument("--after")
     verify_p.add_argument("--json", action="store_true")
-
-    # doctor
-    doctor_p = commands.add_parser(
-        "doctor", help="probe local runtimes, venvs, and installed verification engines", allow_abbrev=False,
-    )
-    doctor_p.add_argument("path", nargs="?", default=".", help="project root directory (default: .)")
-    doctor_p.add_argument("--json", action="store_true")
 
     # guidance
     guidance_p = commands.add_parser(
@@ -258,20 +236,6 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
             for error in report["errors"]:
                 print("-", error)
         return 0 if report["ok"] else 1
-
-    if args.command == "doctor":
-        from .doctor import inspect_environment
-        try:
-            report = inspect_environment(args.path)
-        except ValueError as exc:
-            err = {"verdict": "invalid", "reason": str(exc)}
-            print(json.dumps(err) if args.json else f"invalid: {exc}")
-            return 2
-        if args.json:
-            print(json.dumps(report))
-        else:
-            _print_doctor(report)
-        return 0
 
     if args.command == "guidance":
         from .guidance import TOPICS, get_topic, list_topics
