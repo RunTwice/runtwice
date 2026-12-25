@@ -266,3 +266,50 @@ class BlueprintAndPatchSandboxTests(unittest.TestCase):
             self.assertIn('"find"', help_text)
             self.assertIn('"replace"', help_text)
             self.assertIn("--build-cmd", help_text)
+
+    def test_version_flag_and_subcommand_and_goflags_and_detail_context(self):
+        from runtwice import __version__
+        from runtwice.mutate import _classify_failure, _run_cmd
+
+        code, out = invoke("version")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip(), f"runtwice {__version__}")
+
+        code, jout = invoke("version", "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(jout)["version"], __version__)
+
+        with patch.object(sys, "argv", ["runtwice", "--version"]),              patch.object(sys, "stdout", new_callable=io.StringIO) as v_out:
+            with self.assertRaises(SystemExit) as ctx:
+                cli.main()
+            self.assertEqual(ctx.exception.code, 0)
+            self.assertIn(__version__, v_out.getvalue())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {"GOFLAGS": "-mod=readonly"}, clear=False):
+                status, _sec, detail = _run_cmd(
+                    f"{sys.executable} -c 'import os,sys; print(os.environ.get(\"GOFLAGS\",\"\")); sys.exit(1)'",
+                    Path(tmp),
+                    5.0,
+                )
+                self.assertEqual(status, "fail")
+                self.assertIn("-mod=readonly", detail)
+                self.assertIn("-buildvcs=false", detail)
+
+        st1, d1 = _classify_failure(
+            "",
+            "error obtaining VCS status: exit status 128\n\tUse -buildvcs=false to disable VCS stamping.\n",
+            1,
+        )
+        self.assertEqual(st1, "compile_error")
+        self.assertIn("error obtaining VCS status", d1)
+        self.assertIn("-buildvcs=false", d1)
+
+        st2, d2 = _classify_failure(
+            "--- FAIL: TestAuthGuard (0.01s)\n    auth_test.go:42: expected 401, got 200\nFAIL\n",
+            "",
+            1,
+        )
+        self.assertEqual(st2, "fail")
+        self.assertIn("TestAuthGuard", d2)
+        self.assertIn("expected 401, got 200", d2)

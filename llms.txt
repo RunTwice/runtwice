@@ -21,6 +21,7 @@ Companion standalone engines:
 - Do not trust `inconclusive` or zero-exercise runs as `pass` or `FIXED`.
 
 ## CLI Reference
+- `python3 -B -m runtwice --version` / `version [--json]` — Print installed RunTwice version.
 - `python3 -B -m runtwice guidance [--json]` — Static 16-topic verification matrix (with `tier`: `entry`|`core`|`systems`) with representative OSS/RunTwice tools (no host probing).
 - `python3 -B -m runtwice guidance <topic> [--json]` — Fetch one playbook card on demand.
 - `python3 -B -m runtwice run patches <faults.json|-> --root <DIR> [--build-cmd '<CMD>'] --test-cmd '<CMD>' [--json]` — Cross-language hardlink semantic fault sandbox (`[{"id","file","description","find","replace"}]`; reports `compile_error` separately to prevent false kills and extracts failing test names into `detail`).

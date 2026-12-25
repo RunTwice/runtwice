@@ -1,7 +1,7 @@
 import argparse
 import json
 
-from . import verify
+from . import __version__, verify
 
 
 def _exit_for_verdict(verdict: str) -> int:
@@ -91,6 +91,7 @@ def _print_blueprint(report: dict) -> None:
 
 def main():
     root = argparse.ArgumentParser(prog="python3 -B -m runtwice", allow_abbrev=False)
+    root.add_argument("-V", "--version", action="version", version=f"runtwice {__version__}")
     commands = root.add_subparsers(dest="command", required=True)
 
     # check (existing contract preserved verbatim)
@@ -123,6 +124,10 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
     guidance_p.add_argument("topic", nargs="?", help="playbook topic id (omit to list the map)")
     guidance_p.add_argument("--all", action="store_true", help="print all playbooks")
     guidance_p.add_argument("--json", action="store_true")
+
+    # version
+    ver_p = commands.add_parser("version", help="print RunTwice version", allow_abbrev=False)
+    ver_p.add_argument("--json", action="store_true")
 
     # setup
     setup_p = commands.add_parser(
@@ -279,6 +284,10 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
             print(json.dumps(card))
         else:
             print(card["content"].rstrip())
+        return 0
+
+    if args.command == "version":
+        print(json.dumps({"version": __version__}) if args.json else f"runtwice {__version__}")
         return 0
 
     if args.command == "setup":

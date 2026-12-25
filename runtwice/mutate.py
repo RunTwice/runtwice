@@ -164,6 +164,7 @@ def enumerate_mutants(source: str, line_range: tuple[int, int] | None = None) ->
 
 _COMPILE_ERROR_PATTERNS = (
     re.compile(r"\[build failed\]|\[setup failed\]"),
+    re.compile(r"error obtaining VCS status:|Use -buildvcs=false"),
     re.compile(r"declared and not used:|imported and not used:"),
     re.compile(r"\bundefined:\s*\S+|cannot use .+ as .+ in"),
     re.compile(r"\bsyntax error:"),
@@ -186,15 +187,32 @@ def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
     """Distinguish compile/build/syntax errors from real test failures to prevent false kills."""
     combined = "\n".join(part for part in (out, err) if part)
     lines = [ln.strip() for ln in combined.splitlines() if ln.strip()]
-    for ln in lines:
+    for idx, ln in enumerate(lines):
         if any(pat.search(ln) for pat in _COMPILE_ERROR_PATTERNS):
-            return "compile_error", ln[:220]
-    for ln in lines:
+            # Preserve the preceding root-cause line for trailing hints like `[build failed]` or `Use -buildvcs=false`.
+            if idx > 0 and (
+                "[build failed]" in ln
+                or "[setup failed]" in ln
+                or "Use -buildvcs=false" in ln
+                or ln.startswith("could not compile")
+            ):
+                return "compile_error", f"{lines[idx - 1]} | {ln}"[:300]
+            if ln.startswith("error obtaining VCS status:") and idx + 1 < len(lines):
+                return "compile_error", f"{ln} | {lines[idx + 1]}"[:300]
+            return "compile_error", ln[:300]
+    for idx, ln in enumerate(lines):
         for pat in _FAILING_TEST_PATTERNS:
-            m = pat.search(ln)
-            if m:
-                return "fail", ln[:220]
-    tail = lines[-1][:220] if lines else f"exit {returncode}"
+            if pat.search(ln):
+                # Append short assertion context line if Go/pytest prints it right next to FAIL.
+                extra = ""
+                if ln.startswith("--- FAIL:") and idx + 1 < len(lines):
+                    nxt = lines[idx + 1]
+                    if nxt != "FAIL" and not nxt.startswith("--- ") and not nxt.startswith("FAIL\t"):
+                        extra = f" | {nxt}"
+                elif idx > 0 and ln.startswith("FAIL") and "_test.go:" in lines[idx - 1]:
+                    extra = f" | {lines[idx - 1]}"
+                return "fail", f"{ln}{extra}"[:300]
+    tail = lines[-1][:300] if lines else f"exit {returncode}"
     return "fail", tail
 
 
@@ -202,6 +220,10 @@ def _run_cmd(cmd: str, cwd: Path, timeout: float) -> tuple[str, float, str]:
     start = time.perf_counter()
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Hardlink sandboxes exclude .git; disable Go VCS stamping automatically if caller did not specify it.
+    goflags = env.get("GOFLAGS", "").strip()
+    if "-buildvcs" not in goflags:
+        env["GOFLAGS"] = f"{goflags} -buildvcs=false".strip()
     proc = subprocess.Popen(
         cmd,
         shell=True,

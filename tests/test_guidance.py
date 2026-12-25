@@ -63,6 +63,7 @@ class GuidanceMatrixTests(unittest.TestCase):
         sec_body = json.loads(sec)["content"]
         self.assertIn("semgrep", sec_body)
         self.assertIn("gitleaks", sec_body)
+        self.assertIn("zero-dependency white-box audit", sec_body)
 
         _, usa = invoke("guidance", "usability", "--json")
         usa_body = json.loads(usa)["content"]

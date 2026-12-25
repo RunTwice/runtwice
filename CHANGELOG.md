@@ -2,6 +2,15 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.1.7] - 2026-12-26
+### Fixed
+- `run patches` now automatically appends `-buildvcs=false` to `GOFLAGS` inside its `.git`-excluded hardlink sandbox so Go `go build ./...` works out of the box without VCS stamping failures.
+- `_classify_failure` preserves preceding root-cause lines for trailing build hints (`[build failed]`, `Use -buildvcs=false`) and appends assertion context right next to `--- FAIL:` lines.
+
+### Added
+- `--version` / `-V` flag and `runtwice version [--json]` subcommand (`__version__`).
+- Explicit fallback/install-on-demand guidance in `playbooks/security.md` when `semgrep`/`gitleaks`/`trivy`/`Schemathesis`/`z3` are absent locally.
+
 ## [0.1.6] - 2026-12-26
 ### Added
 - Added `security` (`12. Security, AuthZ Boundaries & Abuse Resistance`) and `usability` (`13. Usability, DX Blind-Trial & Operability`) playbooks to round out correctness, performance, security, and usability/DX coverage (16 topics total).
