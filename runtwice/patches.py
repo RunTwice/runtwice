@@ -13,11 +13,13 @@ import tempfile
 import time
 from pathlib import Path
 
+LINKED_DEP_DIRS = {"node_modules", ".venv", "venv"}
+
 EXCLUDED_DIRS = {
-    ".git", ".hg", ".svn", ".venv", "venv", "node_modules", "__pycache__",
+    ".git", ".hg", ".svn", "__pycache__",
     ".mypy_cache", ".pytest_cache", ".ruff_cache", ".runtwice", ".temp",
     "dist", "build", "target",
-}
+} | LINKED_DEP_DIRS
 
 _COMPILE_ERROR_PATTERNS = (
     re.compile(r"\[build failed\]|\[setup failed\]"),
@@ -113,11 +115,104 @@ def _hardlink_or_copy(src: str, dst: str) -> str:
         return shutil.copy2(src, dst)
 
 
+def _validate_patch_target(base: Path, rel: str, pid: str) -> tuple[Path, str]:
+    """Validate patch target stays inside base and never touches excluded/dep dirs or broken symlinks."""
+    rel_clean = rel.strip()
+    if not rel_clean:
+        raise ValueError(f"patch {pid!r}: file must be a nonempty relative path")
+    raw_path = Path(rel_clean)
+    if raw_path.is_absolute():
+        raise ValueError(f"patch {pid!r}: file must be a relative path inside root: {rel}")
+    if any(part in EXCLUDED_DIRS for part in raw_path.parts):
+        raise ValueError(f"patch {pid!r}: patching inside excluded/dependency directory is not allowed: {rel}")
+
+    joined = base / raw_path
+    try:
+        target_path = joined.resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        if joined.is_symlink():
+            raise ValueError(f"patch {pid!r}: broken or cyclic symlink: {rel}") from exc
+        raise ValueError(f"patch {pid!r}: target file not found: {rel}") from exc
+
+    if not target_path.is_file():
+        raise ValueError(f"patch {pid!r}: target file not found: {rel}")
+    try:
+        rel_posix = target_path.relative_to(base).as_posix()
+    except ValueError as exc:
+        raise ValueError(f"patch {pid!r}: file resolves outside root: {rel}") from exc
+    if any(part in EXCLUDED_DIRS for part in Path(rel_posix).parts):
+        raise ValueError(f"patch {pid!r}: file resolves into excluded/dependency directory: {rel}")
+    return target_path, rel_posix
+
+
+def _rewrite_internal_symlinks(src: Path, dst: Path) -> None:
+    """Rewrite absolute symlinks inside dst that targeted src so they point inside dst instead."""
+    src_resolved = src.resolve()
+    for dirpath, dirnames, filenames in os.walk(dst, followlinks=False):
+        dp = Path(dirpath)
+        for name in list(dirnames) + list(filenames):
+            entry = dp / name
+            if not entry.is_symlink():
+                continue
+            raw_target = os.readlink(entry)
+            if not os.path.isabs(raw_target):
+                continue
+            try:
+                resolved_target = Path(raw_target).resolve(strict=False)
+                rel_to_src = resolved_target.relative_to(src_resolved)
+            except (OSError, RuntimeError, ValueError):
+                continue
+            new_target = dst / rel_to_src
+            entry.unlink()
+            os.symlink(new_target, entry)
+
+
+def _link_dependency_dirs(src: Path, dst: Path) -> None:
+    """Recreate real or symlinked dependency dirs (node_modules/.venv/venv) with strict validation."""
+    for dirpath, dirnames, filenames in os.walk(src, followlinks=False):
+        dp = Path(dirpath)
+        next_dirnames: list[str] = []
+        candidates: list[str] = []
+        for name in dirnames:
+            if name in LINKED_DEP_DIRS:
+                candidates.append(name)
+            elif name in EXCLUDED_DIRS:
+                continue
+            else:
+                next_dirnames.append(name)
+        for name in filenames:
+            if name in LINKED_DEP_DIRS:
+                entry = dp / name
+                if entry.is_symlink():
+                    candidates.append(name)
+        dirnames[:] = next_dirnames
+
+        for name in candidates:
+            src_entry = dp / name
+            rel = src_entry.relative_to(src)
+            try:
+                resolved = src_entry.resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise ValueError(f"broken or cyclic dependency link {rel.as_posix()}: {exc}") from exc
+            if not resolved.is_dir():
+                raise ValueError(f"dependency link {rel.as_posix()} does not point to a directory")
+            dst_entry = dst / rel
+            dst_entry.parent.mkdir(parents=True, exist_ok=True)
+            if dst_entry.is_symlink() or dst_entry.exists():
+                if dst_entry.is_dir() and not dst_entry.is_symlink():
+                    shutil.rmtree(dst_entry)
+                else:
+                    dst_entry.unlink()
+            os.symlink(resolved, dst_entry)
+
+
 def _copy_workspace(src: Path, dst: Path) -> None:
     def _ignore(_dir: str, names: list[str]) -> set[str]:
         return {n for n in names if n in EXCLUDED_DIRS}
 
     shutil.copytree(src, dst, ignore=_ignore, symlinks=True, copy_function=_hardlink_or_copy)
+    _rewrite_internal_symlinks(src, dst)
+    _link_dependency_dirs(src, dst)
 
 
 def _load_patches(source: str | os.PathLike[str]) -> list[dict]:
@@ -174,13 +269,7 @@ def run_semantic_patches(
                 raise ValueError(f"patch {pid!r}: find must be a nonempty string")
             if not isinstance(rep_s, str) or rep_s == find_s:
                 raise ValueError(f"patch {pid!r}: replace must be a string different from find")
-            target_path = (base / rel).resolve()
-            if not target_path.is_file():
-                raise ValueError(f"patch {pid!r}: target file not found: {rel}")
-            try:
-                rel_posix = target_path.relative_to(base).as_posix()
-            except ValueError as exc:
-                raise ValueError(f"patch {pid!r}: file must be inside root") from exc
+            target_path, rel_posix = _validate_patch_target(base, rel, pid)
             orig = target_path.read_text(encoding="utf-8")
             hits = orig.count(find_s)
             if hits != 1:
@@ -192,12 +281,15 @@ def run_semantic_patches(
                 "original": orig,
                 "patched": orig.replace(find_s, rep_s, 1),
             })
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         return {"verdict": "invalid", "reason": str(exc)}
 
     with tempfile.TemporaryDirectory(prefix="runtwice-patches-") as tmp:
         work = Path(tmp) / "work"
-        _copy_workspace(base, work)
+        try:
+            _copy_workspace(base, work)
+        except (OSError, ValueError, RuntimeError) as exc:
+            return {"verdict": "invalid", "reason": str(exc)}
 
         build_sec = 0.0
         if build_cmd:
@@ -231,6 +323,8 @@ def run_semantic_patches(
                 budget_stopped = True
                 break
             wtarget = work / p["file"]
+            if wtarget.is_symlink():
+                return {"verdict": "invalid", "reason": f"patch {p['id']!r}: refusing to write through symlink {p['file']}"}
             # Always unlink first so hardlinked source files in the original repo are never mutated.
             wtarget.unlink(missing_ok=True)
             wtarget.write_text(p["patched"], encoding="utf-8")
