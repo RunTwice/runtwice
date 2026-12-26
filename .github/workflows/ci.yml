@@ -44,6 +44,7 @@ jobs:
       - name: Verify built wheel and sdist outside git checkout
         run: |
           set -euo pipefail
+          EXPECTED_VER="$(python3 -c 'import pathlib,re; print(re.search(r"version = \"([^\"]+)\"", pathlib.Path("pyproject.toml").read_text()).group(1))')"
           python3 -m pip install --disable-pip-version-check build
           rm -rf dist /tmp/rt_vw /tmp/rt_vs
           python3 -m build
@@ -52,7 +53,7 @@ jobs:
           /tmp/rt_vw/bin/pip install --disable-pip-version-check dist/runtwice-*.whl
           (
             cd /tmp
-            EXPECTED_VER="$(python3 -c 'import pathlib,re; print(re.search(r"version = \"([^\"]+)\"", pathlib.Path("'"$GITHUB_WORKSPACE"'/pyproject.toml").read_text()).group(1))')" && test "$(/tmp/rt_vw/bin/runtwice --version)" = "runtwice ${EXPECTED_VER}"
+            test "$(/tmp/rt_vw/bin/runtwice --version)" = "runtwice ${EXPECTED_VER}"
             /tmp/rt_vw/bin/runtwice map --json | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["topics"]) == 16'
             /tmp/rt_vw/bin/runtwice map dst | grep -q "runtwice audit"
             RUNTWICE_BIN=/tmp/rt_vw/bin/runtwice bash "$GITHUB_WORKSPACE/examples/01-catch-a-real-bug/run.sh"
