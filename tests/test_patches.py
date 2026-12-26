@@ -1,6 +1,7 @@
 """Tests for `runtwice patches` semantic fault sandbox."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -137,6 +138,132 @@ class PatchesSandboxTests(unittest.TestCase):
         self.assertIn("compile_error", hp.stdout)
         self.assertIn('"find"', hp.stdout)
 
+
+    def test_preserves_real_and_symlinked_node_modules_and_isolates_originals(self):
+        with tempfile.TemporaryDirectory(prefix="rt_nm_") as td:
+            base = Path(td)
+            shared_nm = base / "shared_nm"
+            (shared_nm / "helper_pkg").mkdir(parents=True)
+            marker = shared_nm / "helper_pkg" / "index.js"
+            marker.write_text("module.exports = (x) => x + 1;\n", encoding="utf-8")
+            marker_bytes = marker.read_bytes()
+
+            root = base / "repo"
+            (root / "web").mkdir(parents=True)
+            # 1) External absolute symlink (LangBot style)
+            os.symlink(shared_nm, root / "web" / "node_modules")
+            # 2) Real nested node_modules dir
+            real_nm = root / "node_modules" / "real_pkg"
+            real_nm.mkdir(parents=True)
+            (real_nm / "mod.py").write_text("VAL = 10\n", encoding="utf-8")
+
+            src = root / "web" / "calc.py"
+            src.write_text("def add(x):\n    return x + 1\n", encoding="utf-8")
+            orig_bytes = src.read_bytes()
+            orig_ino = src.stat().st_ino
+
+            # Test verifies BOTH real node_modules and symlinked web/node_modules are visible,
+            # and fails when calc.py is mutated.
+            (root / "test_deps.py").write_text(
+                "import os, sys, unittest\n"
+                "from pathlib import Path\n"
+                "sys.path.insert(0, str(Path('web').resolve()))\n"
+                "sys.path.insert(0, str(Path('node_modules/real_pkg').resolve()))\n"
+                "import calc, mod\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_all(self):\n"
+                "        self.assertTrue(Path('web/node_modules/helper_pkg/index.js').is_file())\n"
+                "        self.assertEqual(mod.VAL, 10)\n"
+                "        self.assertEqual(calc.add(2), 3)\n",
+                encoding="utf-8",
+            )
+            pfile = root / "p.json"
+            pfile.write_text(json.dumps([
+                {"id": "sub-one", "file": "web/calc.py", "find": "return x + 1", "replace": "return x - 1"}
+            ]), encoding="utf-8")
+
+            res = run_semantic_patches(root, pfile, f"{sys.executable} -B -m unittest test_deps")
+            self.assertEqual(res["verdict"], "pass", res)
+            self.assertEqual(res["killed"], 1)
+            self.assertEqual(src.read_bytes(), orig_bytes)
+            self.assertEqual(src.stat().st_ino, orig_ino)
+            self.assertEqual(marker.read_bytes(), marker_bytes)
+
+    def test_rewrites_internal_absolute_symlink_into_sandbox(self):
+        with tempfile.TemporaryDirectory(prefix="rt_abs_") as td:
+            root = Path(td)
+            src = root / "calc.py"
+            src.write_text("def f(x):\n    return x * 2\n", encoding="utf-8")
+            orig_bytes = src.read_bytes()
+            orig_ino = src.stat().st_ino
+            os.symlink(src.resolve(), root / "alias.py")
+            (root / "test_alias.py").write_text(
+                "import unittest, alias\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_f(self): self.assertEqual(alias.f(3), 6)\n",
+                encoding="utf-8",
+            )
+            pfile = root / "p.json"
+            pfile.write_text(json.dumps([
+                {"id": "wrong-op", "file": "calc.py", "find": "return x * 2", "replace": "return x + 2"}
+            ]), encoding="utf-8")
+            res = run_semantic_patches(root, pfile, f"{sys.executable} -B -m unittest test_alias")
+            self.assertEqual(res["verdict"], "pass", res)
+            self.assertEqual(res["killed"], 1)
+            self.assertEqual(src.read_bytes(), orig_bytes)
+            self.assertEqual(src.stat().st_ino, orig_ino)
+
+    def test_broken_or_cyclic_dep_symlink_returns_invalid_and_cleans_up(self):
+        before = set(Path(tempfile.gettempdir()).glob("runtwice-patches-*"))
+        with tempfile.TemporaryDirectory(prefix="rt_brk_") as td:
+            root = Path(td)
+            (root / "web").mkdir()
+            (root / "a.py").write_text("x = 1\n", encoding="utf-8")
+            os.symlink("/nonexistent/runtwice/missing_nm", root / "web" / "node_modules")
+            pfile = root / "p.json"
+            pfile.write_text(json.dumps([
+                {"id": "p1", "file": "a.py", "find": "x = 1", "replace": "x = 2"}
+            ]), encoding="utf-8")
+            res = run_semantic_patches(root, pfile, f"{sys.executable} -c 'pass'")
+            self.assertEqual(res["verdict"], "invalid", res)
+            self.assertIn("web/node_modules", res["reason"])
+
+            # Replace with cyclic symlink
+            (root / "web" / "node_modules").unlink()
+            os.symlink(root / "web" / "other_link", root / "web" / "node_modules")
+            os.symlink(root / "web" / "node_modules", root / "web" / "other_link")
+            res2 = run_semantic_patches(root, pfile, f"{sys.executable} -c 'pass'")
+            self.assertEqual(res2["verdict"], "invalid", res2)
+            self.assertIn("web/node_modules", res2["reason"])
+        after = set(Path(tempfile.gettempdir()).glob("runtwice-patches-*"))
+        self.assertEqual(after - before, set())
+
+    def test_rejects_patch_into_dep_dir_or_escaping_symlink(self):
+        with tempfile.TemporaryDirectory(prefix="rt_esc_") as td:
+            base = Path(td)
+            outside = base / "outside.py"
+            outside.write_text("SECRET = 1\n", encoding="utf-8")
+            root = base / "repo"
+            (root / "node_modules" / "pkg").mkdir(parents=True)
+            (root / "node_modules" / "pkg" / "index.js").write_text("a = 1;\n", encoding="utf-8")
+            os.symlink(outside, root / "escape.py")
+
+            p_dep = root / "dep.json"
+            p_dep.write_text(json.dumps([
+                {"id": "d1", "file": "node_modules/pkg/index.js", "find": "a = 1;", "replace": "a = 2;"}
+            ]), encoding="utf-8")
+            r_dep = run_semantic_patches(root, p_dep, f"{sys.executable} -c 'pass'")
+            self.assertEqual(r_dep["verdict"], "invalid", r_dep)
+            self.assertIn("dependency", r_dep["reason"])
+
+            p_esc = root / "esc.json"
+            p_esc.write_text(json.dumps([
+                {"id": "e1", "file": "escape.py", "find": "SECRET = 1", "replace": "SECRET = 2"}
+            ]), encoding="utf-8")
+            r_esc = run_semantic_patches(root, p_esc, f"{sys.executable} -c 'pass'")
+            self.assertEqual(r_esc["verdict"], "invalid", r_esc)
+            self.assertIn("outside root", r_esc["reason"])
+            self.assertEqual(outside.read_text(encoding="utf-8"), "SECRET = 1\n")
 
 if __name__ == "__main__":
     unittest.main()
