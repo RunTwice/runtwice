@@ -7,6 +7,7 @@
 - [`check.md`](check.md) — Single-observation checking (`runtwice check`)
 - [`verify.md`](verify.md) — Paired experiment verification (`runtwice verify`)
 - [`oracle.md`](oracle.md) — Type-sensitive `exact`, `bag`, and `near` oracle rules
+- [`dst.md`](dst.md) — Cross-language anti-false-green DST receipt audit, runner, and SHA-256 replay (`runtwice dst`)
 - [`prepare.md`](prepare.md) — Preparing paired `before`/`after` subjects from Git history
 - [`extract.md`](extract.md) — Extracting minimal reproducible selections
 - [`acceptance.md`](acceptance.md) — Acceptance criteria for verification runs

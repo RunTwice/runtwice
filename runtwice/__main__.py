@@ -9,10 +9,15 @@ def _exit_for_verdict(verdict: str) -> int:
         "pass": 0,
         "within_budget": 0,
         "no_violation_found": 0,
+        "reproduced": 0,
+        "reproduced_drifted": 0,
+        "fixed": 0,
         "fail": 1,
         "regression": 1,
+        "nondeterministic": 1,
         "inconclusive": 2,
         "invalid": 2,
+        "false_green_rejected": 2,
     }.get(verdict, 2)
 
 
@@ -87,6 +92,35 @@ def _print_blueprint(report: dict) -> None:
         if r["status"] != "pass" and r.get("excerpt"):
             first = r["excerpt"].splitlines()[-1][:140]
             print(f"      -> {first}")
+
+
+def _print_dst_audit(report: dict) -> None:
+    print(f"{report['verdict']}: {report['reason']}")
+    s = report.get("summary")
+    if s:
+        print(
+            f"seeds={s['executed_seeds']} sut_calls={s['sut_calls']} "
+            f"oracle_checks={s['oracle_checks']} faults={s['total_faults']} "
+            f"trace_hash={s['has_trace_hash']}"
+        )
+    for err in report.get("gate_errors", []):
+        print(f"  - {err}")
+
+
+def _print_dst_run(report: dict) -> None:
+    print(f"{report['verdict']}: {report['reason']}")
+    if report.get("bundle_path"):
+        print(f"bundle: {report['bundle_path']}")
+    for err in report.get("gate_errors", []):
+        print(f"  - {err}")
+
+
+def _print_dst_replay(report: dict) -> None:
+    status = report.get("replay_status") or report["verdict"]
+    print(f"{report['verdict']} [{status}]: {report['reason']}")
+    drifted = report.get("drifted_inputs") or []
+    if drifted:
+        print(f"drifted_inputs={len(drifted)}")
 
 
 def main():
@@ -226,6 +260,68 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
     hyp_p.add_argument("--python", dest="python_bin", help="Python interpreter with hypothesis installed")
     hyp_p.add_argument("--uv", action="store_true", help="opt-in to run via `uv run --with hypothesis`")
     hyp_p.add_argument("--json", action="store_true")
+
+    # dst {audit, run, replay}
+    dst_epilog = (
+        "Unified JSON receipt schema (compatible with subsim and any language DST runner):\n"
+        '  {"executed_seeds": 200, "passed_seeds": 200, "failed_seeds": 0,\n'
+        '   "sut_calls": 1800, "oracle_checks": 900, "total_faults": 42,\n'
+        '   "fault_sites": {"disk.pwrite": 12, "net.drop": 30},\n'
+        '   "sample_trace_hashes": {"1": "0xabc..."}, "failure_trace_hash": null}\n'
+        "Exit codes: 0=pass/reproduced/fixed, 1=fail/nondeterministic, 2=false_green_rejected/invalid/inconclusive."
+    )
+    dst_p = commands.add_parser(
+        "dst",
+        help="cross-language anti-false-green DST receipt audit, runner, and SHA-256 replayer",
+        epilog=dst_epilog,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
+    dst_sub = dst_p.add_subparsers(dest="dst_action", required=True)
+
+    dst_aud = dst_sub.add_parser(
+        "audit",
+        help="audit one DST receipt JSON (from subsim, Go, Rust, Java, Python, or TS)",
+        epilog=dst_epilog,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
+    dst_aud.add_argument("source", metavar="FILE_OR_DASH", help="receipt JSON file or - for stdin")
+    dst_aud.add_argument("--min-seeds", type=int, default=1)
+    dst_aud.add_argument("--require-faults", action="store_true")
+    dst_aud.add_argument("--require-fault-site", action="append", default=[], dest="require_fault_sites")
+    dst_aud.add_argument("--require-trace-hash", action="store_true")
+    dst_aud.add_argument("--json", action="store_true")
+
+    dst_run = dst_sub.add_parser(
+        "run",
+        help="execute any language's DST command, audit its receipt, and seal failure bundles",
+        allow_abbrev=False,
+    )
+    dst_run.add_argument("--cmd", required=True, help="shell command; supports {receipt} and sets RUNTWICE_DST_RECEIPT")
+    dst_run.add_argument("--replay-cmd", help="optional replay template supporting {seed} and {receipt}")
+    dst_run.add_argument("--receipt", help="receipt JSON path (defaults to a fresh temp path)")
+    dst_run.add_argument("--cwd", default=".", help="working directory for --cmd")
+    dst_run.add_argument("--sut", action="append", default=[], help="real SUT file/dir to SHA-256 seal (repeatable)")
+    dst_run.add_argument("--driver", action="append", default=[], help="DST driver file/dir to SHA-256 seal (repeatable)")
+    dst_run.add_argument("--min-seeds", type=int, default=1)
+    dst_run.add_argument("--require-faults", action="store_true")
+    dst_run.add_argument("--require-fault-site", action="append", default=[], dest="require_fault_sites")
+    dst_run.add_argument("--determinism-check", action="store_true", help="run twice and verify identical trace hashes")
+    dst_run.add_argument("--bundle-out", help="path to write SHA-256-sealed failure_bundle.json on failure")
+    dst_run.add_argument("--timeout", type=float, default=120.0)
+    dst_run.add_argument("--json", action="store_true")
+
+    dst_rep = dst_sub.add_parser(
+        "replay",
+        help="verify input SHA-256 digests and replay a sealed DST failure bundle",
+        allow_abbrev=False,
+    )
+    dst_rep.add_argument("--bundle", required=True, help="path to failure_bundle.json")
+    dst_rep.add_argument("--cmd", dest="cmd_override", help="override replay command template")
+    dst_rep.add_argument("--cwd", dest="cwd_override", help="override working directory")
+    dst_rep.add_argument("--timeout", type=float, default=120.0)
+    dst_rep.add_argument("--json", action="store_true")
 
     args = root.parse_args()
 
@@ -417,6 +513,45 @@ Exit codes are 0 for pass, 1 for fail and 2 for inconclusive or invalid.""",
                 print(json.dumps(report))
             else:
                 _print_hypothesis(report)
+            return _exit_for_verdict(report["verdict"])
+
+    if args.command == "dst":
+        from .dst import audit_receipt, replay_dst, run_dst
+        if args.dst_action == "audit":
+            report = audit_receipt(
+                args.source,
+                min_seeds=args.min_seeds,
+                require_faults=args.require_faults,
+                require_fault_sites=args.require_fault_sites,
+                require_trace_hash=args.require_trace_hash,
+            )
+            print(json.dumps(report)) if args.json else _print_dst_audit(report)
+            return _exit_for_verdict(report["verdict"])
+        if args.dst_action == "run":
+            report = run_dst(
+                args.cmd,
+                receipt_path=args.receipt,
+                cwd=args.cwd,
+                sut_paths=args.sut,
+                driver_paths=args.driver,
+                min_seeds=args.min_seeds,
+                require_faults=args.require_faults,
+                require_fault_sites=args.require_fault_sites,
+                determinism_check=args.determinism_check,
+                bundle_out=args.bundle_out,
+                replay_cmd=args.replay_cmd,
+                timeout_s=args.timeout,
+            )
+            print(json.dumps(report)) if args.json else _print_dst_run(report)
+            return _exit_for_verdict(report["verdict"])
+        if args.dst_action == "replay":
+            report = replay_dst(
+                args.bundle,
+                cmd_override=args.cmd_override,
+                cwd_override=args.cwd_override,
+                timeout_s=args.timeout,
+            )
+            print(json.dumps(report)) if args.json else _print_dst_replay(report)
             return _exit_for_verdict(report["verdict"])
 
     return 2

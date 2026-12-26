@@ -36,3 +36,8 @@ Companion standalone engines:
 - `entry`: `compose`, `baseline`, `mutation`, `property`, `e2e`, `usability`
 - `core`: `fuzz`, `differential`, `invariants`, `security`, `perf`, `compat`, `interop`
 - `systems`: `formal`, `concurrency`, `dst`
+
+## Cross-Language DST Gate
+- `runtwice dst audit <FILE_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] --json` — cross-language anti-false-green gate for DST receipts (`subsim`, Go `testing/synctest`, Rust `turmoil`/`madsim`, Java `OpenDST`/`Tickloom`, Python `detloop`, TS `Chronos`).
+- `runtwice dst run --cmd <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] --json` — clears stale receipts, verifies determinism across two runs, and SHA-256 seals failure bundles.
+- `runtwice dst replay --bundle <FILE> [--cmd <CMD>] --json` — detects SHA-256 drift, trace-hash mismatches, flaky replays, and cheating fixes that drop assertions.

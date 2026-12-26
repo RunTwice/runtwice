@@ -2,6 +2,12 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.1.9] - 2026-12-26
+### Added
+- Cross-language AI anti-false-green DST gate: `runtwice dst {audit, run, replay}` (`runtwice/dst.py` + `docs/dst.md` + `tests/test_dst.py`), 100% compatible with `RunTwice/subsim`'s `receipt.json` and usable with Go (`testing/synctest`), Rust (`turmoil`/`madsim`), Java (`OpenDST`/`Tickloom`/`Fray`), Python (`detloop`), and TypeScript (`Chronos`/`Determined`).
+- Enforces stale-receipt removal before execution, `executed_seeds`/`sut_calls`/`oracle_checks`/`total_faults`/`fault_sites` checks, strict JSON parsing (no duplicate keys, no `NaN`/`Infinity`, no booleans masquerading as ints), `--determinism-check` dual-run trace-hash verification, SHA-256 input sealing, and replay anti-cheating checks (`FALSE_GREEN_REJECTED` when an edit passes without valid SUT/oracle execution).
+- Updated `playbooks/dst.md` and `guidance.py` (`dst` topic `status: "native"`) with all 6 language ecosystems and process-level simulators.
+
 ## [0.1.8] - 2026-12-26
 ### Added
 - Self-dogfooding regression suite (`tests/test_dogfood.py`) proving `runtwice run patches` kills real semantic faults in `runtwice/oracle.py`, rejects weak no-op tests as `survived`, and isolates syntax errors as `compile_error`.

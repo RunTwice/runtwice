@@ -137,8 +137,19 @@ TOPICS = (
         "tier": "systems",
         "title": "6. Submodule Deterministic Simulation (DST)",
         "situation": "Rare state corruption under timers, retries, network drops, and crashes",
-        "status": "guide",
-        "recommended_tools": ("RunTwice/subsim", "madsim", "turmoil", "testing/synctest", "Shadow", "Hermit"),
+        "status": "native",
+        "recommended_tools": (
+            "runtwice dst",
+            "RunTwice/subsim",
+            "turmoil",
+            "madsim",
+            "testing/synctest",
+            "OpenDST",
+            "Tickloom",
+            "detloop",
+            "Chronos",
+            "Shadow",
+        ),
     },
 )
 

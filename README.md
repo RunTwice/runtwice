@@ -65,7 +65,7 @@ Run `python3 -B -m runtwice guidance` to list the matrix, or `python3 -B -m runt
 | 10 | `core` | `interop` | Edge encodings from other tools, 429/503 glitches | Cross-engine edge files & fault-proxy rules | `Toxiproxy`, `DuckDB`/`PyArrow`, independent parsers |
 | 3 | `systems` | `formal` | State deadlocks, ACL/arithmetic edge leaks | Throwaway Z3 / Quint / TLA+ specs + real repro | `z3-solver`, `Quint`, `TLC` / `Apalache`, `CrossHair` |
 | 7 | `systems` | `concurrency` | Microsecond thread/async race windows | Suspected racing function/suspension pairs | [`racepin`](https://github.com/RunTwice/racepin), `testing/synctest`, `Frontrun`, `loom`, `Fray`, `rr` |
-| 6 | `systems` | `dst` | Multi-step timer/retry/crash corruption | Extracted submodule harness + fault schedule | [`subsim`](https://github.com/RunTwice/subsim), `madsim`, `testing/synctest`, `Shadow`, `Hermit` |
+| 6 | `systems` | `dst` | Multi-step timer/retry/crash corruption | Extracted submodule harness + `receipt.json` | `runtwice dst`, [`subsim`](https://github.com/RunTwice/subsim), `turmoil`/`madsim`, `testing/synctest`, `OpenDST`/`Tickloom`, `detloop`, `Chronos` |
 
 Plus `compose` (Discover → Reproduce → Verify loop, S/M/L scaling, 3-step evidence-first OSS recommendation protocol, and cost-tiered `blueprint` setup).
 
@@ -98,7 +98,10 @@ python3 -B -m runtwice run patches faults.json --root . --test-cmd '<your-test-c
 # 4. Run cost-tiered project checks (fast / gate / soak) with first-failure bundle capture
 python3 -B -m runtwice blueprint run .runtwice/blueprint.json --tier fast --save-failures .runtwice/failures
 
-# 5. Install the thin (~20-line) skill into the current project
+# 5. Enforce anti-false-green DST receipts across C++, Rust, Go, Java, Python, or TS
+python3 -B -m runtwice dst audit receipt.json --min-seeds 100 --require-faults --json
+
+# 6. Install the thin (~20-line) skill into the current project
 python3 -B -m runtwice setup --client project --dry-run
 ```
 
@@ -123,7 +126,7 @@ python3 -B -m runtwice verify examples/racekit --before examples/racekit/before 
 - **External judges keep their own runtimes**: `runtwice` stays zero-dependency Python 3.10+ stdlib. Frameworks listed in the 16-topic matrix (`z3-solver`, `Quint`, `Hypothesis`, `go test -fuzz`, `Playwright`, `semgrep`, etc.) are installed and executed via their native ecosystems.
 - **Contract verification scope**: `runtwice verify` checks declared inputs, event orders, and independent expectations against paired `before`/`after` subjects; it cannot detect flaws absent from the declared contract.
 
-See the [docs index](docs/README.md) — including [bridges, sandboxes, and blueprints](docs/bridges.md), [single checks](docs/check.md), [oracle](docs/oracle.md), [paired verification](docs/verify.md), and [source preparation](docs/prepare.md).
+See the [docs index](docs/README.md) — including [bridges, sandboxes, and blueprints](docs/bridges.md), [single checks](docs/check.md), [oracle](docs/oracle.md), [cross-language DST gate](docs/dst.md), [paired verification](docs/verify.md), and [source preparation](docs/prepare.md).
 
 ## License
 

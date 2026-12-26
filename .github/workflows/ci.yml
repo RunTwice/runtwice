@@ -108,6 +108,13 @@ jobs:
             python3 -c 'import json; w=json.load(open("weak.json")); assert w["verdict"]=="fail" and w["survived"]==1, w'
 
             /tmp/rt_vw/bin/runtwice run patches fault.json --root . --test-cmd "python3 -B -m unittest test_calc" --json > strong.json
+            set +e
+            echo '{"executed_seeds":10,"sut_calls":10,"oracle_checks":0,"total_faults":0}' | /tmp/rt_vw/bin/runtwice dst audit - --require-faults --json > dst_bad.json
+            rc_dst_bad=$?
+            set -e
+            test "$rc_dst_bad" -eq 2
+            echo '{"executed_seeds":10,"sut_calls":20,"oracle_checks":10,"total_faults":2}' | /tmp/rt_vw/bin/runtwice dst audit - --min-seeds 5 --require-faults --json > dst_ok.json
+            python3 -c 'import json; assert json.load(open("dst_ok.json"))["verdict"]=="pass"'
             python3 -c 'import json; s=json.load(open("strong.json")); assert s["verdict"]=="pass" and s["killed"]==1, s'
           )
 
