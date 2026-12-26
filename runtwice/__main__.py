@@ -33,6 +33,12 @@ def _print_map(data: dict) -> None:
 
 def _print_patches(report: dict) -> None:
     print(f"{report['verdict']}: {report['reason']}")
+    for err in report.get("errors", []):
+        print(f"  [invalid      ] {err.get('id', '?')} ({err.get('reason')}): {err.get('message')}")
+        for cand in err.get("candidates", []):
+            print(f"    line {cand['line']} ({cand['difference']}): {cand['exact']!r}")
+        if err.get("matched_lines"):
+            print(f"    matched_lines: {err['matched_lines']}")
     for r in report.get("results", []):
         desc = f" — {r['description']}" if r.get("description") else ""
         detail = f" | {r['detail']}" if r.get("detail") and r["outcome"] in ("killed", "compile_error", "timeout") else ""
@@ -114,9 +120,10 @@ def build_parser() -> argparse.ArgumentParser:
     pat_p.add_argument("source", metavar="FILE_OR_DASH", help="JSON patch list file or - for stdin")
     pat_p.add_argument("--root", default=".", help="workspace root to clone via hardlinks")
     pat_p.add_argument("--build-cmd", help="optional build/typecheck command run before --test-cmd")
-    pat_p.add_argument("--test-cmd", required=True, help="shell command that exits 0 on pass")
+    pat_p.add_argument("--test-cmd", default="", help="shell command that exits 0 on pass (optional with --check)")
     pat_p.add_argument("--budget", type=float, default=60.0)
     pat_p.add_argument("--timeout", type=float, default=15.0, help="per-patch timeout in seconds")
+    pat_p.add_argument("--check", action="store_true", help="batch-validate all patches without running tests")
     pat_p.add_argument("--json", action="store_true")
 
     # 3. audit
@@ -209,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
             build_cmd=args.build_cmd,
             budget_s=args.budget,
             per_test_timeout_s=args.timeout,
+            check_only=args.check,
         )
         print(json.dumps(report)) if args.json else _print_patches(report)
         return _exit_for_verdict(report["verdict"])

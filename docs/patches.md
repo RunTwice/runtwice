@@ -39,3 +39,10 @@ runtwice patches faults.json --root . --build-cmd 'go build ./...' --test-cmd 'g
 ```
 
 See [`examples/01-catch-a-real-bug/`](../examples/01-catch-a-real-bug/) for a runnable demo.
+
+## Validation & Workspace Boundary Notes
+
+- Pass `--check` to batch-validate every patch upfront without running tests. All invalid patches are returned together under `errors`.
+- On `find_not_found`, `errors[].candidates` returns up to 3 exact lines from the target file (JSON-escaped tabs/spaces) with `difference` (`leading_whitespace`, `whitespace`, or `near_match`). `runtwice patches` **never** silently applies fuzzy matches.
+- On `ambiguous_find` (`hits > 1`), `errors[].matched_lines` lists the 1-based line numbers of duplicates.
+- **Isolation note**: Only patched target files are unlinked before writing (so original repo inodes are never mutated). Unpatched files are hardlinked for speed, so `--test-cmd` / `--build-cmd` must not mutate unpatched repo files in place.

@@ -265,5 +265,45 @@ class PatchesSandboxTests(unittest.TestCase):
             self.assertIn("outside root", r_esc["reason"])
             self.assertEqual(outside.read_text(encoding="utf-8"), "SECRET = 1\n")
 
+
+    def test_check_only_batch_errors_candidates_and_ambiguous(self):
+        with tempfile.TemporaryDirectory(prefix="rt_chk_") as td:
+            root = Path(td)
+            go_file = root / "reader.go"
+            go_file.write_text(
+                "package r\nfunc f(x int) int {\n\tif x < 0 {\n\t\treturn 0\n\t}\n\tif x < 0 {\n\t\treturn 0\n\t}\n\treturn x + 1\n}\n",
+                encoding="utf-8",
+            )
+            pfile = root / "bad.json"
+            pfile.write_text(json.dumps([
+                {"id": "ws-miss", "file": "reader.go", "find": "    return x + 1", "replace": "    return x"},
+                {"id": "dup-hit", "file": "reader.go", "find": "\tif x < 0 {", "replace": "\tif x <= 0 {"},
+                {"id": "missing-file", "file": "nope.go", "find": "a", "replace": "b"},
+            ]), encoding="utf-8")
+
+            res = run_semantic_patches(root, pfile, "", check_only=True)
+            self.assertEqual(res["verdict"], "invalid", res)
+            self.assertEqual(len(res["errors"]), 3, res)
+            by_id = {e["id"]: e for e in res["errors"]}
+            self.assertEqual(by_id["ws-miss"]["reason"], "find_not_found")
+            cands = by_id["ws-miss"]["candidates"]
+            self.assertTrue(cands, res)
+            self.assertEqual(cands[0]["exact"], "\treturn x + 1")
+            self.assertEqual(cands[0]["difference"], "leading_whitespace")
+            self.assertEqual(cands[0]["line"], 9)
+            self.assertEqual(by_id["dup-hit"]["reason"], "ambiguous_find")
+            self.assertEqual(by_id["dup-hit"]["matched_lines"], [3, 6])
+            self.assertEqual(by_id["missing-file"]["reason"], "invalid_target")
+
+            ok_file = root / "ok.json"
+            ok_file.write_text(json.dumps([
+                {"id": "good", "file": "reader.go", "find": "\treturn x + 1", "replace": "\treturn x"},
+            ]), encoding="utf-8")
+            proc = _cli("patches", str(ok_file), "--root", str(root), "--check", "--json")
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            ok_res = json.loads(proc.stdout)
+            self.assertTrue(ok_res["checked_only"])
+            self.assertEqual(ok_res["total_patches"], 1)
+
 if __name__ == "__main__":
     unittest.main()

@@ -232,16 +232,64 @@ def _load_patches(source: str | os.PathLike[str]) -> list[dict]:
     return items
 
 
+def _find_candidates(orig: str, find_s: str, limit: int = 3) -> list[dict]:
+    """Return exact source lines close to find_s so callers can retry without fuzzy auto-patching."""
+    target_line = ""
+    for ln in find_s.splitlines():
+        if ln.strip():
+            target_line = ln
+            break
+    if not target_line:
+        target_line = find_s
+    t_strip = target_line.strip()
+    t_norm = " ".join(target_line.split())
+    candidates: list[dict] = []
+    exact_norm_hits: list[tuple[int, str, str]] = []
+    sub_hits: list[tuple[int, str, str]] = []
+    lines = orig.splitlines()
+    for lineno, raw in enumerate(lines, start=1):
+        r_strip = raw.strip()
+        if not r_strip:
+            continue
+        r_norm = " ".join(raw.split())
+        if r_strip == t_strip:
+            exact_norm_hits.append((lineno, raw, "leading_whitespace"))
+        elif r_norm == t_norm:
+            exact_norm_hits.append((lineno, raw, "whitespace"))
+        elif t_norm and (t_norm in r_norm or (len(r_norm) >= 6 and r_norm in t_norm)):
+            sub_hits.append((lineno, raw, "near_match"))
+    for lineno, raw, diff in (exact_norm_hits + sub_hits)[:limit]:
+        candidates.append({"line": lineno, "exact": raw, "difference": diff})
+    return candidates
+
+
+def _matched_lines(orig: str, find_s: str, limit: int = 10) -> list[int]:
+    lines: list[int] = []
+    start = 0
+    while len(lines) < limit:
+        pos = orig.find(find_s, start)
+        if pos < 0:
+            break
+        lines.append(orig.count("\n", 0, pos) + 1)
+        start = pos + len(find_s)
+    return lines
+
+
 def run_semantic_patches(
     root: str | os.PathLike[str],
     patches_source: str | os.PathLike[str],
-    test_cmd: str,
+    test_cmd: str = "",
     *,
     build_cmd: str | None = None,
     budget_s: float = 60.0,
     per_test_timeout_s: float = 15.0,
+    check_only: bool = False,
 ) -> dict:
-    """Apply semantic fault patches one-by-one in an isolated hardlink copy (any language)."""
+    """Apply semantic fault patches one-by-one in an isolated hardlink copy (any language).
+
+    Note: Non-patched files are hardlinked for speed, so --test-cmd/--build-cmd must not mutate
+    unpatched workspace files in place. Patched files are always unlinked before writing.
+    """
     started = time.perf_counter()
     try:
         base = Path(root).resolve()
@@ -250,39 +298,84 @@ def run_semantic_patches(
         if budget_s <= 0 or per_test_timeout_s <= 0:
             raise ValueError("budget_s and per_test_timeout_s must be > 0")
         raw_patches = _load_patches(patches_source)
-        validated: list[dict] = []
-        seen_ids: set[str] = set()
-        for idx, item in enumerate(raw_patches):
-            if not isinstance(item, dict):
-                raise ValueError(f"patches[{idx}] must be an object")
-            pid = str(item.get("id") or f"patch-{idx + 1}").strip()
-            if not pid or pid in seen_ids:
-                raise ValueError(f"duplicate or empty patch id: {pid!r}")
-            seen_ids.add(pid)
-            rel = item.get("file")
-            find_s = item.get("find")
-            rep_s = item.get("replace")
-            desc = str(item.get("description") or "").strip()
-            if not isinstance(rel, str) or not rel.strip():
-                raise ValueError(f"patch {pid!r}: file must be a nonempty relative path")
-            if not isinstance(find_s, str) or not find_s:
-                raise ValueError(f"patch {pid!r}: find must be a nonempty string")
-            if not isinstance(rep_s, str) or rep_s == find_s:
-                raise ValueError(f"patch {pid!r}: replace must be a string different from find")
-            target_path, rel_posix = _validate_patch_target(base, rel, pid)
-            orig = target_path.read_text(encoding="utf-8")
-            hits = orig.count(find_s)
-            if hits != 1:
-                raise ValueError(f"patch {pid!r}: find matched {hits} time(s) in {rel_posix} (expected exactly 1)")
-            validated.append({
-                "id": pid,
-                "file": rel_posix,
-                "description": desc,
-                "original": orig,
-                "patched": orig.replace(find_s, rep_s, 1),
-            })
     except (OSError, ValueError, RuntimeError) as exc:
         return {"verdict": "invalid", "reason": str(exc)}
+
+    validated: list[dict] = []
+    errors: list[dict] = []
+    seen_ids: set[str] = set()
+    for idx, item in enumerate(raw_patches):
+        if not isinstance(item, dict):
+            errors.append({"index": idx, "reason": "patch_must_be_object", "message": f"patches[{idx}] must be an object"})
+            continue
+        pid = str(item.get("id") or f"patch-{idx + 1}").strip()
+        if not pid or pid in seen_ids:
+            errors.append({"id": pid, "reason": "duplicate_or_empty_id", "message": f"duplicate or empty patch id: {pid!r}"})
+            continue
+        seen_ids.add(pid)
+        rel = item.get("file")
+        find_s = item.get("find")
+        rep_s = item.get("replace")
+        desc = str(item.get("description") or "").strip()
+        if not isinstance(rel, str) or not rel.strip():
+            errors.append({"id": pid, "reason": "invalid_file", "message": f"patch {pid!r}: file must be a nonempty relative path"})
+            continue
+        if not isinstance(find_s, str) or not find_s:
+            errors.append({"id": pid, "reason": "empty_find", "message": f"patch {pid!r}: find must be a nonempty string"})
+            continue
+        if not isinstance(rep_s, str) or rep_s == find_s:
+            errors.append({"id": pid, "reason": "invalid_replace", "message": f"patch {pid!r}: replace must be a string different from find"})
+            continue
+        try:
+            target_path, rel_posix = _validate_patch_target(base, rel, pid)
+            orig = target_path.read_text(encoding="utf-8")
+        except (OSError, ValueError, RuntimeError) as exc:
+            errors.append({"id": pid, "file": rel, "reason": "invalid_target", "message": str(exc)})
+            continue
+        hits = orig.count(find_s)
+        if hits == 0:
+            errors.append({
+                "id": pid,
+                "file": rel_posix,
+                "reason": "find_not_found",
+                "message": f"patch {pid!r}: find matched 0 time(s) in {rel_posix} (expected exactly 1)",
+                "candidates": _find_candidates(orig, find_s),
+                "applied": False,
+            })
+            continue
+        if hits > 1:
+            errors.append({
+                "id": pid,
+                "file": rel_posix,
+                "reason": "ambiguous_find",
+                "message": f"patch {pid!r}: find matched {hits} time(s) in {rel_posix} (expected exactly 1)",
+                "matched_lines": _matched_lines(orig, find_s),
+                "applied": False,
+            })
+            continue
+        validated.append({
+            "id": pid,
+            "file": rel_posix,
+            "description": desc,
+            "original": orig,
+            "patched": orig.replace(find_s, rep_s, 1),
+        })
+
+    if errors:
+        summary = errors[0]["message"]
+        if len(errors) > 1:
+            summary = f"{len(errors)} invalid patch(es); first: {summary}"
+        return {"verdict": "invalid", "reason": summary, "errors": errors}
+
+    if check_only:
+        return {
+            "verdict": "pass",
+            "reason": f"all {len(validated)} patch(es) validated",
+            "total_patches": len(validated),
+            "checked_only": True,
+        }
+    if not test_cmd:
+        return {"verdict": "invalid", "reason": "--test-cmd is required unless --check is set"}
 
     with tempfile.TemporaryDirectory(prefix="runtwice-patches-") as tmp:
         work = Path(tmp) / "work"
