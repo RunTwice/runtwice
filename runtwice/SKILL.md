@@ -16,6 +16,7 @@ Use the 3 flat commands:
    `runtwice map [topic]`
 2. **Prove tests catch real semantic faults** (any language; `.git`-excluded hardlink sandbox; `compile_error` never falsely counted as `killed`):
    `runtwice patches <faults.json_or_-> --root . [--build-cmd '<cmd>'] --test-cmd '<cmd>' --json`
+   - Patch JSON: `[{"id":"...","file":"path/to/file","find":"exact unique snippet","replace":"mutated snippet"}]` (use `--timeout 60` for compiled/multi-package tests such as Go/Rust).
 3. **Audit DST/test receipts against false greens** (compatible with `RunTwice/subsim`, Go `testing/synctest`, Rust `turmoil`/`madsim`, Java `OpenDST`/`Tickloom`, Python `detloop`, TS `Chronos`):
    - Offline: `runtwice audit <receipt.json_or_-> --min-seeds 100 --require-faults --json`
    - Run + determinism check: `runtwice audit --run '<cmd>' --sut <path> --driver <path> --min-seeds 100 --require-faults --determinism-check --bundle-out failure.json --json`
