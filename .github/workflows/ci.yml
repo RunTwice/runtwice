@@ -52,7 +52,7 @@ jobs:
           /tmp/rt_vw/bin/pip install --disable-pip-version-check dist/runtwice-*.whl
           (
             cd /tmp
-            test "$(/tmp/rt_vw/bin/runtwice --version)" = "runtwice 0.2.0"
+            EXPECTED_VER="$(python3 -c 'import pathlib,re; print(re.search(r"version = \"([^\"]+)\"", pathlib.Path("'"$GITHUB_WORKSPACE"'/pyproject.toml").read_text()).group(1))')" && test "$(/tmp/rt_vw/bin/runtwice --version)" = "runtwice ${EXPECTED_VER}"
             /tmp/rt_vw/bin/runtwice map --json | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["topics"]) == 16'
             /tmp/rt_vw/bin/runtwice map dst | grep -q "runtwice audit"
             RUNTWICE_BIN=/tmp/rt_vw/bin/runtwice bash "$GITHUB_WORKSPACE/examples/01-catch-a-real-bug/run.sh"
@@ -63,7 +63,7 @@ jobs:
           /tmp/rt_vs/bin/pip install --disable-pip-version-check dist/runtwice-*.tar.gz
           (
             cd /tmp
-            test "$(/tmp/rt_vs/bin/runtwice --version)" = "runtwice 0.2.0"
+            test "$(/tmp/rt_vs/bin/runtwice --version)" = "runtwice ${EXPECTED_VER}"
             /tmp/rt_vs/bin/runtwice map --json | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["topics"]) == 16'
           )
 

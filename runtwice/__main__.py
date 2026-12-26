@@ -134,7 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
         allow_abbrev=False,
     )
     aud_p.add_argument("source", nargs="?", metavar="FILE_OR_DASH", help="receipt JSON file or - for stdin")
-    aud_p.add_argument("--run", dest="run_cmd", help="execute any language's DST command and audit its receipt")
+    aud_p.add_argument("--run", dest="run_cmd", help="execute any language's DST command (supports {receipt} and sets RUNTWICE_DST_RECEIPT) and audit its receipt")
     aud_p.add_argument("--replay", dest="replay_bundle", help="verify SHA-256 digests and replay a failure bundle")
     aud_p.add_argument("--cmd", dest="cmd_override", help="override replay command template (with --replay)")
     aud_p.add_argument("--replay-cmd", help="optional replay template supporting {seed} and {receipt} (with --run)")

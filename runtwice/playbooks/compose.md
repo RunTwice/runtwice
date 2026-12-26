@@ -3,6 +3,10 @@
 **Core formula: White-box LLM synthesis x Deterministic open-source judge.**
 Use the LLM to read real code and synthesize gate-breaking seeds, semantic faults, equivalent pairs, formal specs, and skewed inputs; rely on mature open-source tools and physical execution to render the verdict.
 
+**Two Operating Modes (choose one—never mix ad-hoc)**
+- **Mode A — Global Quality Assessment**: when asked how strong a repository's QA really is, map its real code and existing tests across the 16 topics (`Covered` / `Hollow` / `Missing` / `N/A`) with exact `file:line` risk evidence, then propose the top 1–3 highest-ROI structural upgrades.
+- **Mode B — Targeted QA Execution**: when given a concrete QA goal, PR diff, or suspected bug, jump straight into **Discover → Reproduce → Verify**, land the minimal native check, and prove liveness with `runtwice patches` or `runtwice audit`.
+
 **3-Stage Closed Loop: Discover → Reproduce → Verify**
 Apply this loop across **correctness**, **performance**, **security**, and **usability/DX**:
 1. **Discover**: inspect code/diffs against the 16-topic map (`runtwice map`) to spot missing paradigms.

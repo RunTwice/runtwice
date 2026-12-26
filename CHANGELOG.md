@@ -2,6 +2,13 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.2.1] - 2026-12-26
+### Improved
+- Added **Two Operating Modes** (Global Quality Scorecard vs. Targeted Execution) to `SKILL.md` and `playbooks/compose.md` so coding agents both assess repository-wide quality and land concrete QA checks quickly without ad-hoc spot-poking.
+- Clarified `{receipt}` and `RUNTWICE_DST_RECEIPT` in `runtwice audit --help` for `--run`.
+- Added `--min-seeds 100` to the `audit --run` example in `SKILL.md` and reminded agents to check existing repo mutation/fuzz scripts before adding redundant ones.
+- Read expected package version dynamically from `pyproject.toml` in CI `dist-smoke`.
+
 ## [0.2.0] - 2026-12-26
 ### Breaking Changes (Architectural Slimming)
 - Converged the CLI from 9 top-level / 16 nested commands (18 modules, 3,985 LOC) to **3 flat commands** (`map`, `patches`, `audit`; 6 modules, 1,525 LOC).

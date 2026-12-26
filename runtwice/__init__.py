@@ -5,7 +5,7 @@ from .guidance import get_topic, list_topics
 from .install import setup_skill
 from .patches import run_semantic_patches
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "__version__",
