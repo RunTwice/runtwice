@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "runtwice"
-version = "0.1.7"
+version = "0.1.8"
 description = "White-box LLM synthesis x deterministic open-source judges: verification playbooks, semantic fault sandboxes, and paired evidence for coding agents."
 readme = "README.md"
 license = {text = "MIT"}
@@ -34,3 +34,7 @@ include = ["runtwice*"]
 
 [tool.setuptools.package-data]
 runtwice = ["playbooks/*.md", "SKILL.md"]
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "B"]
+ignore = ["E501", "B905", "E741"]

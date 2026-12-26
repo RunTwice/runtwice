@@ -117,7 +117,13 @@ echo '{"basis":"Empty queue has size zero","rule":{"kind":"exact","expected":0},
 python3 -B -m runtwice verify examples/racekit --before examples/racekit/before --after examples/racekit/after
 ```
 
-See [bridges, sandboxes, and blueprints](docs/bridges.md), [single checks](docs/check.md), [oracle](docs/oracle.md), [paired verification](docs/verify.md), and [source preparation](docs/prepare.md).
+## Limitations
+
+- **Fault injection is not exhaustive proof**: `runtwice run patches` proves your tests reject the injected semantic faults; it does not guarantee absence of unmodeled bugs.
+- **External judges keep their own runtimes**: `runtwice` stays zero-dependency Python 3.10+ stdlib. Frameworks listed in the 16-topic matrix (`z3-solver`, `Quint`, `Hypothesis`, `go test -fuzz`, `Playwright`, `semgrep`, etc.) are installed and executed via their native ecosystems.
+- **Contract verification scope**: `runtwice verify` checks declared inputs, event orders, and independent expectations against paired `before`/`after` subjects; it cannot detect flaws absent from the declared contract.
+
+See the [docs index](docs/README.md) — including [bridges, sandboxes, and blueprints](docs/bridges.md), [single checks](docs/check.md), [oracle](docs/oracle.md), [paired verification](docs/verify.md), and [source preparation](docs/prepare.md).
 
 ## License
 

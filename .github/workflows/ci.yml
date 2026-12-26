@@ -5,19 +5,127 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Run ruff check
+        run: |
+          python3 -m pip install --disable-pip-version-check ruff
+          ruff check runtwice tests
+
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.24"
-      - name: Run unit tests
+          cache: false
+      - name: Run unit and dogfooding tests
         run: python3 -B -m unittest discover -s tests -v
+      - name: Live CLI dogfooding check against runtwice/oracle.py
+        run: |
+          set -euo pipefail
+          python3 -B -m runtwice run patches - --root . --test-cmd "python3 -B -m unittest tests.test_oracle" --json <<'EOF' > /tmp/dogfood.json
+          [
+            {
+              "id": "oracle-near-strict-lt",
+              "file": "runtwice/oracle.py",
+              "description": "Reject boundary equality in near oracle",
+              "find": "return _result(distance <= tolerance, \"absolute difference exceeds abs_tol\")",
+              "replace": "return _result(distance < tolerance, \"absolute difference exceeds abs_tol\")"
+            }
+          ]
+          EOF
+          python3 - <<'PY'
+          import json
+          r = json.load(open("/tmp/dogfood.json"))
+          assert r["verdict"] == "pass" and r["killed"] == 1 and r["survived"] == 0, r
+          print("DOGFOOD_CLI_OK:", r["reason"])
+          PY
+
+  dist-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify built wheel and sdist outside git checkout
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check build
+          rm -rf dist /tmp/rt_vw /tmp/rt_vs /tmp/rt_smoke
+          python3 -m build
+
+          python3 -m venv /tmp/rt_vw
+          /tmp/rt_vw/bin/pip install --disable-pip-version-check dist/runtwice-*.whl
+
+          mkdir -p /tmp/rt_smoke
+          cat > /tmp/rt_smoke/calc.py <<'PY'
+          def is_adult(age):
+              return age >= 18
+          PY
+          cat > /tmp/rt_smoke/test_calc.py <<'PY'
+          import unittest
+          from calc import is_adult
+          class T(unittest.TestCase):
+              def test_boundary(self):
+                  self.assertTrue(is_adult(18))
+                  self.assertFalse(is_adult(17))
+          PY
+          cat > /tmp/rt_smoke/fault.json <<'JSON'
+          [{"id":"off-by-one","file":"calc.py","find":">= 18","replace":"> 18"}]
+          JSON
+
+          (
+            cd /tmp/rt_smoke
+            EXPECTED_VER="$(python3 -c 'import pathlib,re; print(re.search(r"version = \"([^\"]+)\"", pathlib.Path("'"$GITHUB_WORKSPACE"'/pyproject.toml").read_text()).group(1))')"
+            test "$(/tmp/rt_vw/bin/runtwice --version)" = "runtwice ${EXPECTED_VER}"
+            /tmp/rt_vw/bin/runtwice guidance --json > guidance.json
+            python3 -c 'import json; d=json.load(open("guidance.json")); assert len(d["topics"]) == 16, len(d["topics"])'
+            /tmp/rt_vw/bin/runtwice guidance compose | grep -q "Discover"
+
+            set +e
+            /tmp/rt_vw/bin/runtwice run patches fault.json --root . --test-cmd "python3 -c 'pass'" --json > weak.json
+            rc_weak=$?
+            set -e
+            test "$rc_weak" -ne 0
+            python3 -c 'import json; w=json.load(open("weak.json")); assert w["verdict"]=="fail" and w["survived"]==1, w'
+
+            /tmp/rt_vw/bin/runtwice run patches fault.json --root . --test-cmd "python3 -B -m unittest test_calc" --json > strong.json
+            python3 -c 'import json; s=json.load(open("strong.json")); assert s["verdict"]=="pass" and s["killed"]==1, s'
+          )
+
+          python3 -m venv /tmp/rt_vs
+          /tmp/rt_vs/bin/pip install --disable-pip-version-check dist/runtwice-*.tar.gz
+          (
+            cd /tmp
+            test -n "$(/tmp/rt_vs/bin/runtwice --version)"
+            /tmp/rt_vs/bin/runtwice guidance --json | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["topics"]) == 16'
+          )
+
+  ci-gate:
+    needs: [lint, test, dist-smoke]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all jobs succeeded
+        run: |
+          test "${{ needs.lint.result }}" = "success"
+          test "${{ needs.test.result }}" = "success"
+          test "${{ needs.dist-smoke.result }}" = "success"

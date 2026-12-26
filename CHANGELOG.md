@@ -2,6 +2,16 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.1.8] - 2026-12-26
+### Added
+- Self-dogfooding regression suite (`tests/test_dogfood.py`) proving `runtwice run patches` kills real semantic faults in `runtwice/oracle.py`, rejects weak no-op tests as `survived`, and isolates syntax errors as `compile_error`.
+- `docs/README.md` separating active architecture/command guides from historical evaluation reports.
+- Explicit `Limitations` section in `README.md`, focused `[tool.ruff.lint]` config in `pyproject.toml`, `.github/release.yml`, and grouped monthly Dependabot config.
+- Zero-warning CI upgrades: SHA-pinned Actions v7, `cache: false` on `setup-go` (fixes missing `go.sum` annotation), `ruff check`, live dogfooding CLI step, installed wheel/sdist smoke test outside the git checkout, and `ci-gate`.
+
+### Fixed
+- Removed unused local variable `it` in `tests/test_compare.py` flagged by `ruff`.
+
 ## [0.1.7] - 2026-12-26
 ### Fixed
 - `run patches` now automatically appends `-buildvcs=false` to `GOFLAGS` inside its `.git`-excluded hardlink sandbox so Go `go build ./...` works out of the box without VCS stamping failures.

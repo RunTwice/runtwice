@@ -58,7 +58,6 @@ class CompareTests(unittest.TestCase):
         seq = []
         for _ in range(8):
             seq.extend([(True, 10.0, ""), (True, 9.0, ""), (True, 10.0, ""), (True, 13.0, "")])
-        it = iter(seq)
 
         def fake_run(cmd, cwd, timeout):
             # Side encoded in cmd string
