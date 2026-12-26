@@ -7,7 +7,7 @@
 - Read cost/selectivity estimators, loop accumulators, cache eviction policies, and hash/sort assumptions in source code, then synthesize **pathological skewed inputs** (e.g., predicate reordering, worst-case collisions, hot-key skew) specifically designed to break those assumptions.
 
 **First-choice open-source engines & RunTwice comparator**
-- CLI / command benchmarking: `hyperfine` (mature OSS) or built-in `python3 -m runtwice compare --before '<cmd>' --after '<cmd>' --rounds 12 --budget-pct 10 --json` (randomized AB/BA interleaving + 95% bootstrap CI).
+- CLI / command benchmarking: `hyperfine`, `pytest-benchmark`, `go test -bench`, or `criterion` (warmup + interleaved runs + statistical spread).
 - Language microbenchmarks: `pytest-benchmark`, Go `testing.B`, Criterion (Rust).
 
 **Deterministic judge & anti-false-green**

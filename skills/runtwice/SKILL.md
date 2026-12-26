@@ -1,20 +1,21 @@
 ---
 name: runtwice
-description: Scale Discover-Reproduce-Verify across correctness, performance, security, and usability—from small scripts and full-stack web apps to distributed systems kernels—using mature OSS judges and anti-false-green receipts.
+description: Guide coding agents from S/M/L repositories to the right OSS testing tools and prove green tests actually catch real bugs (anti-false-green).
 ---
 
 # RunTwice
 
-Skip RunTwice for trivial edits—run the project's focused unit test or command directly.
+Skip RunTwice for trivial edits—run the project's focused test directly.
 
-Read the repository directly, run **Discover → Reproduce → Verify**, scale effort to project size (**S**: `baseline` + 2–3 `run patches`, <30s · **M**: adopt 1–2 missing OSS frameworks + tiered `blueprint` · **L**: surgical submodule checks via `subsim`/`racepin`/differential/formal), and use:
-- **16-topic verification matrix & on-demand playbooks** (`entry`: `compose`, `baseline`, `mutation`, `property`, `e2e`, `usability` · `core`: `fuzz`, `differential`, `invariants`, `security`, `perf`, `compat`, `interop` · `systems`: `formal`, `concurrency`, `dst`):
-  `python3 -m runtwice guidance [topic]`
-- **Adopt missing OSS frameworks cleanly**: (1) cite exact file/function risk evidence, (2) state minimal footprint (1 tool, 1–2 files) and confirm, (3) prove the first test fails on a real/injected fault before passing.
-- **Zero-dependency sandboxes & judges**:
-  - Cross-language semantic fault sandbox (`compile_error` isolated to prevent false kills): `python3 -m runtwice run patches <file_or_-> --root . [--build-cmd '<cmd>'] --test-cmd '<cmd>' --json`
-  - Paired AB/BA latency guard: `python3 -m runtwice compare --before '<cmd>' --after '<cmd>' --budget-pct 10 --json`
-  - Independent oracle & paired fix proof: `python3 -m runtwice check - --json` · `python3 -m runtwice verify <exp> --before <old> --after <new> --json`
-  - Cost-tiered blueprint runner: `python3 -m runtwice blueprint run <file> --tier fast|gate|soak --save-failures .runtwice/failures --json`
+Use the 3 flat commands (**Discover → Reproduce → Verify**):
+1. **Map missing verification paradigms** (16 topics, `entry` → `core` → `systems`, S/M/L scaling):
+   `runtwice map [topic]`
+   Before adding any OSS framework: cite concrete file/function risk evidence, state minimal footprint (1 tool, 1–2 files), and prove the first test fails on a real/injected fault before passing.
+2. **Prove tests catch real semantic faults** (any language; `.git`-excluded hardlink sandbox; `compile_error` never falsely counted as `killed`):
+   `runtwice patches <faults.json_or_-> --root . [--build-cmd '<cmd>'] --test-cmd '<cmd>' --json`
+3. **Audit DST/test receipts against false greens** (compatible with `RunTwice/subsim`, Go `testing/synctest`, Rust `turmoil`/`madsim`, Java `OpenDST`/`Tickloom`, Python `detloop`, TS `Chronos`):
+   - Offline: `runtwice audit <receipt.json_or_-> --min-seeds 100 --require-faults --json`
+   - Run + determinism check: `runtwice audit --run '<cmd>' --sut <path> --driver <path> --require-faults --determinism-check --bundle-out failure.json --json`
+   - SHA-256 replay (catches cheating fixes): `runtwice audit --replay failure.json --json`
 
-Always keep expectations independent, prove tests are not false-green, and report `inconclusive` honestly.
+Exit codes: `0` pass/reproduced/fixed · `1` fail/nondeterministic · `2` false_green_rejected/inconclusive/invalid.

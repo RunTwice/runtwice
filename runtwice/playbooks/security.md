@@ -13,8 +13,8 @@
 - API auth & malformed-input fuzzing: `Schemathesis` (unauthorized/4xx/5xx contracts)
 - Authorization matrix contradiction solving: `z3-solver` (find role/policy combinations that unexpectedly grant access)
 - Native regression tests reproducing the exact negative case (assert `401`/`403`/`400`, zero leaked stack/secret tokens, and unchanged state)
-- **If scanners (`semgrep`/`gitleaks`/`trivy`/`Schemathesis`/`z3`) are not installed**: either propose installing them on demand (following `compose`'s 3-step protocol) or execute a minimal zero-dependency white-box audit (targeted regex scan for hardcoded secrets/dangerous sinks, auth-guard `runtwice run patches`, and direct HTTP/CLI negative probes). Never skip security verification or fabricate tool results.
+- **If scanners (`semgrep`/`gitleaks`/`trivy`/`Schemathesis`/`z3`) are not installed**: either propose installing them on demand (following `compose`'s 3-step protocol) or execute a minimal zero-dependency white-box audit (targeted regex scan for hardcoded secrets/dangerous sinks, auth-guard `runtwice patches`, and direct HTTP/CLI negative probes). Never skip security verification or fabricate tool results.
 
 **Deterministic judge & anti-false-green**
-- Reproduce the real failure on the unpatched code (or verify the check kills a semantic patch that drops the auth/path guard via `runtwice run patches`).
+- Reproduce the real failure on the unpatched code (or verify the check kills a semantic patch that drops the auth/path guard via `runtwice patches`).
 - Confirm **negative** enforcement (rejected request leaves persisted state unchanged and never emits secrets/internal paths in response or logs) alongside a valid **positive** control so overly strict "always 403" bugs don't slip through.

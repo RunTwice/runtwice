@@ -10,7 +10,7 @@
 **First-choice open-source engines**
 - Protobuf / gRPC breaking checks: `buf breaking`
 - JSON / OpenAPI schema diffs: `jsonschema`, `oasdiff`
-- Git dual-revision checkout: `git worktree` or `python3 -m runtwice.prepare` to run old-write -> new-read golden corpus tests.
+- Git dual-revision checkout: `git worktree` to run old-write -> new-read golden corpus tests.
 
 **Deterministic judge & anti-false-green**
 - Pin real bytes produced by the actual `before` revision (never hand-fabricate what you guess the old format looked like).

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "language": "go",
+  "engine": "testing/synctest",
+  "executed_seeds": 200,
+  "passed_seeds": 200,
+  "failed_seeds": 0,
+  "sut_calls": 1800,
+  "oracle_checks": 0,
+  "total_faults": 0
+}

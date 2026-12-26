@@ -16,5 +16,5 @@
 
 **Deterministic judge & anti-false-green**
 - Immediately verify the new baseline is not hollow by synthesizing 2–3 targeted semantic fault patches (e.g., flip a boundary condition, drop a guard, swap a fallback) and running:
-  `python3 -m runtwice run patches faults.json --root . --test-cmd '<test-cmd>' --json`
+  `python3 -m runtwice patches faults.json --root . --test-cmd '<test-cmd>' --json`
 - Every semantic fault must be killed (`fail` under the patch) while the unmodified baseline passes cleanly.

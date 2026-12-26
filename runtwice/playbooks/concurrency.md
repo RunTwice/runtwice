@@ -11,7 +11,7 @@
 - Python: `Frontrun` (thread & `asyncio` interleaving exploration + replay)
 - Rust: `loom`, `shuttle` · JVM: `Fray`
 - Linux x86_64 native binaries (zero-recompile, unprivileged): [`RunTwice/racepin`](https://github.com/RunTwice/racepin) (`ptrace` + `DR0–DR3` hardware-breakpoint delay, two-thread rendezvous barrier, and external hold with JSON receipts), alongside `bpftrace` (`uprobe`) and `rr` (deterministic record/replay).
-- Paired fix verification: `python3 -m runtwice verify <exp> --before <old> --after <new> --json` (enforces target, control, and missed-trigger `inconclusive` probe).
+- Paired fix verification: capture before-fails / after-passes runs using `RunTwice/racepin` JSON receipts (`verdict: "triggered"` proves the race breakpoint actually fired).
 
 **Deterministic judge & anti-false-green**
 - Never treat an unhit race window or an unexecutable old bytecode schedule on fixed code as `FIXED`.

@@ -13,4 +13,4 @@
 
 **Deterministic judge & anti-false-green**
 - Assert both external return values AND post-failure internal conservation/leak ledgers.
-- Prove the fault actually triggered (`target_faults_hit > 0` or required event order via `runtwice check`); an unhit fault is `inconclusive`.
+- Prove the fault actually triggered (`total_faults > 0` via `runtwice audit` or explicit fault counters); an unhit fault is `inconclusive`.

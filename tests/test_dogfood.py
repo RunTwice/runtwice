@@ -1,4 +1,4 @@
-"""Self-dogfooding checks proving `runtwice run patches` rejects weak tests and broken patches."""
+"""Self-dogfooding checks proving `runtwice patches` rejects weak tests and broken patches."""
 
 import json
 import sys
@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from runtwice.mutate import run_semantic_patches
+from runtwice.patches import run_semantic_patches
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -17,29 +17,29 @@ class DogfoodTests(unittest.TestCase):
         path.write_text(json.dumps({"patches": patches}), encoding="utf-8")
         return path
 
-    def test_oracle_faults_killed_by_real_tests(self):
+    def test_audit_faults_killed_by_real_tests(self):
         patches = [
             {
-                "id": "oracle-near-strict-lt",
-                "file": "runtwice/oracle.py",
-                "description": "Reject boundary equality in near oracle",
-                "find": "return _result(distance <= tolerance, \"absolute difference exceeds abs_tol\")",
-                "replace": "return _result(distance < tolerance, \"absolute difference exceeds abs_tol\")",
+                "id": "allow-zero-oracle",
+                "file": "runtwice/audit.py",
+                "description": "Allow hollow runs with zero oracle checks",
+                "find": "if oracle_checks <= 0:",
+                "replace": "if oracle_checks < 0:",
             },
             {
-                "id": "oracle-bag-ignores-counts",
-                "file": "runtwice/oracle.py",
-                "description": "Ignore duplicate counts in bag oracle",
-                "find": "return _result(Counter(target[1]) == Counter(actual[1]),",
-                "replace": "return _result(set(target[1]) == set(actual[1]),",
+                "id": "keep-stale-receipt",
+                "file": "runtwice/audit.py",
+                "description": "Allow stale receipt.json from prior runs to survive",
+                "find": "rec_path.unlink(missing_ok=True)",
+                "replace": "pass  # stale receipt kept",
             },
         ]
-        with tempfile.TemporaryDirectory(prefix="runtwice_dogfood_") as td:
+        with tempfile.TemporaryDirectory(prefix="rt_dogfood_") as td:
             pfile = self._write_patches(td, patches)
             report = run_semantic_patches(
                 REPO_ROOT,
                 pfile,
-                f"{sys.executable} -B -m unittest tests.test_oracle",
+                f"{sys.executable} -B -m unittest tests.test_audit",
                 budget_s=30.0,
                 per_test_timeout_s=15.0,
             )
@@ -51,14 +51,13 @@ class DogfoodTests(unittest.TestCase):
     def test_weak_noop_test_is_rejected_as_survived(self):
         patches = [
             {
-                "id": "oracle-near-strict-lt",
-                "file": "runtwice/oracle.py",
-                "description": "Reject boundary equality in near oracle",
-                "find": "return _result(distance <= tolerance, \"absolute difference exceeds abs_tol\")",
-                "replace": "return _result(distance < tolerance, \"absolute difference exceeds abs_tol\")",
+                "id": "allow-zero-oracle",
+                "file": "runtwice/audit.py",
+                "find": "if oracle_checks <= 0:",
+                "replace": "if oracle_checks < 0:",
             },
         ]
-        with tempfile.TemporaryDirectory(prefix="runtwice_dogfood_weak_") as td:
+        with tempfile.TemporaryDirectory(prefix="rt_dogfood_weak_") as td:
             pfile = self._write_patches(td, patches)
             report = run_semantic_patches(
                 REPO_ROOT,
@@ -69,27 +68,29 @@ class DogfoodTests(unittest.TestCase):
             )
         self.assertEqual(report["verdict"], "fail", report)
         self.assertEqual(report["survived"], 1, report)
-        self.assertEqual(report["killed"], 0, report)
 
-    def test_syntax_error_patch_is_isolated_not_killed(self):
+    def test_syntax_error_patch_isolated_not_killed(self):
         patches = [
             {
-                "id": "oracle-broken-syntax",
-                "file": "runtwice/oracle.py",
-                "description": "Broken syntax must not be counted as killed",
-                "find": "return _result(distance <= tolerance, \"absolute difference exceeds abs_tol\")",
-                "replace": "return _result(distance <= ,",
+                "id": "syntax-error",
+                "file": "runtwice/audit.py",
+                "find": "if oracle_checks <= 0:",
+                "replace": "if oracle_checks <= :",
             },
         ]
-        with tempfile.TemporaryDirectory(prefix="runtwice_dogfood_syn_") as td:
+        with tempfile.TemporaryDirectory(prefix="rt_dogfood_syn_") as td:
             pfile = self._write_patches(td, patches)
             report = run_semantic_patches(
                 REPO_ROOT,
                 pfile,
-                f"{sys.executable} -B -m unittest tests.test_oracle",
+                f"{sys.executable} -B -m unittest tests.test_audit",
                 budget_s=30.0,
                 per_test_timeout_s=15.0,
             )
         self.assertEqual(report["verdict"], "inconclusive", report)
         self.assertEqual(report["compile_errors"], 1, report)
         self.assertEqual(report["killed"], 0, report)
+
+
+if __name__ == "__main__":
+    unittest.main()

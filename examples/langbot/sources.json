@@ -1,7 +1,0 @@
-{
-  "before": "a5a05497e77b8b5a8e582753c2748e5c893ba314",
-  "after": "69e0995464e01f00fd85b54422235614bfb41b13",
-  "paths": [
-    "src/langbot/pkg/workflow/interaction.py"
-  ]
-}

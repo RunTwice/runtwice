@@ -1,43 +1,26 @@
 # RunTwice
 
-> White-box LLM synthesis × deterministic open-source verification judges for coding agents. Pure Python 3.10+ stdlib (zero third-party runtime dependencies).
+> Help coding agents choose the right tests and prove they catch bugs. Three flat commands (`map`, `patches`, `audit`). Zero runtime dependencies (Python 3.10+ stdlib only).
 
 Repository: https://github.com/RunTwice/runtwice
 License: MIT
 Companion standalone engines:
-- https://github.com/RunTwice/racepin (Rust, Linux x86_64 `ptrace` + `DR0-DR3` race window amplifier & rendezvous barrier)
-- https://github.com/RunTwice/subsim (C++17 header-only submodule DST kernel + `-MMD` anti-shadowing build auditor)
+- https://github.com/RunTwice/racepin (Rust, Linux x86_64 ptrace + DR0-DR3 race amplifier)
+- https://github.com/RunTwice/subsim (C++17 header-only submodule DST kernel + -MMD anti-shadowing auditor)
 
-## When to use RunTwice
-- Guiding a coding agent beyond mock-heavy unit tests and happy-path integration tests using a clean 16-topic verification matrix (`guidance`, ordered `entry` -> `core` -> `systems` with S/M/L scaling).
-- Identifying missing verification paradigms for a repository (e.g., recommending and introducing a fuzzing, property-based, formal, concurrency, or DST framework when the codebase warrants it).
-- Checking whether green tests actually kill 2-5 LLM-authored high-semantic business fault patches on ANY language (`run patches`).
-- Measuring paired latency regressions without noise (`compare`, randomized AB/BA rounds).
-- Checking one observation against an independent rule (`check`) or verifying a paired before/after fix (`verify`).
-- Orchestrating cost-tiered (`fast` / `gate` / `soak`) verification suites with first-failure bundles (`blueprint`).
+## Commands (v0.2.0)
+- `runtwice map [topic] [--all] [--json]` — 16-topic verification matrix (`entry` -> `core` -> `systems`) and on-demand playbooks. Add `--install-skill [--client project|codex|claude|gemini]` to install the thin `SKILL.md`.
+- `runtwice patches <FILE_OR_-> --test-cmd <CMD> [--root .] [--build-cmd <CMD>] [--budget 60] [--timeout 15] [--json]` — cross-language semantic fault sandbox in an isolated `.git`-excluded hardlink copy. Automatically sets `GOFLAGS=-buildvcs=false` and `PYTHONDONTWRITEBYTECODE=1`. Classifies build/syntax errors as `compile_error` (never false `killed`).
+- `runtwice audit <RECEIPT_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] [--json]` — offline anti-false-green audit for `subsim` or any language DST receipt (Go, Rust, Java, Python, TS). Rejects duplicate keys, NaN/Inf, booleans-as-ints, zero SUT/oracle/faults.
+- `runtwice audit --run <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] [--json]` — clears stale receipts, verifies dual-run trace hashes, and SHA-256 seals failure bundles.
+- `runtwice audit --replay <BUNDLE> [--cmd <CMD>] [--json]` — checks SHA-256 input drift, catches trace-hash mismatches, flaky replays, and cheating fixes that drop assertions (`FALSE_GREEN_REJECTED`).
 
-## When NOT to use RunTwice
-- Do not wrap or replace mature open-source judges (`z3-solver`, `Quint`, `Hypothesis`, `fast-check`, `go test -fuzz`, `testing/synctest`, `Schemathesis`, `Frontrun`, `loom`, `mutmut`, `Stryker`, `hyperfine`, `buf`, `Toxiproxy`). Call them directly and check local availability only for the specific tool you adopt.
-- Do not trust `inconclusive` or zero-exercise runs as `pass` or `FIXED`.
+## Exit Codes
+- `0`: `pass`, `reproduced`, `reproduced_drifted`, `fixed`
+- `1`: `fail`, `nondeterministic`
+- `2`: `false_green_rejected`, `inconclusive`, `invalid`
 
-## CLI Reference
-- `python3 -B -m runtwice --version` / `version [--json]` — Print installed RunTwice version.
-- `python3 -B -m runtwice guidance [--json]` — Static 16-topic verification matrix (with `tier`: `entry`|`core`|`systems`) with representative OSS/RunTwice tools (no host probing).
-- `python3 -B -m runtwice guidance <topic> [--json]` — Fetch one playbook card on demand.
-- `python3 -B -m runtwice run patches <faults.json|-> --root <DIR> [--build-cmd '<CMD>'] --test-cmd '<CMD>' [--json]` — Cross-language hardlink semantic fault sandbox (`[{"id","file","description","find","replace"}]`; reports `compile_error` separately to prevent false kills and extracts failing test names into `detail`).
-- `python3 -B -m runtwice run mutate ...` — Built-in Python AST diff mutator.
-- `python3 -B -m runtwice compare ...` — Randomized AB/BA paired latency comparator with CI straddling checks.
-- `python3 -B -m runtwice check <spec.json|-> [--json]` — Single independent observation verdict (`pass` / `fail` / `inconclusive` / `invalid`).
-- `python3 -B -m runtwice verify <exp_dir> --before <dir> --after <dir> [--json]` — Paired before/after verification enforcing target, control, and missed-trigger `inconclusive` probe.
-- `python3 -B -m runtwice blueprint run <blueprint.json> --tier fast|gate|soak [--save-failures <dir>]`
-- `python3 -B -m runtwice setup --client project [--dry-run]` — Install thin `SKILL.md`.
-
-## All 16 Guidance Topics (Entry -> Core -> Systems)
-- `entry`: `compose`, `baseline`, `mutation`, `property`, `e2e`, `usability`
-- `core`: `fuzz`, `differential`, `invariants`, `security`, `perf`, `compat`, `interop`
-- `systems`: `formal`, `concurrency`, `dst`
-
-## Cross-Language DST Gate
-- `runtwice dst audit <FILE_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] --json` — cross-language anti-false-green gate for DST receipts (`subsim`, Go `testing/synctest`, Rust `turmoil`/`madsim`, Java `OpenDST`/`Tickloom`, Python `detloop`, TS `Chronos`).
-- `runtwice dst run --cmd <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] --json` — clears stale receipts, verifies determinism across two runs, and SHA-256 seals failure bundles.
-- `runtwice dst replay --bundle <FILE> [--cmd <CMD>] --json` — detects SHA-256 drift, trace-hash mismatches, flaky replays, and cheating fixes that drop assertions.
+## Docs
+- https://github.com/RunTwice/runtwice/blob/main/docs/patches.md
+- https://github.com/RunTwice/runtwice/blob/main/docs/audit.md
+- https://github.com/RunTwice/runtwice/blob/main/docs/migration-0.2.md

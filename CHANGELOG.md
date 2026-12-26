@@ -2,6 +2,17 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.2.0] - 2026-12-26
+### Breaking Changes (Architectural Slimming)
+- Converged the CLI from 9 top-level / 16 nested commands (18 modules, 3,985 LOC) to **3 flat commands** (`map`, `patches`, `audit`; 6 modules, 1,525 LOC).
+- Removed historical `0.1.x` modules (`blueprint`, `bridges`, `compare`, `check`, `verify`, `prepare`, `extract`, `oracle`, `order`, `schedule`, `identity`, `provenance`, `gotest`) and Python-only AST `mutate` path. All prior code, examples, and round2/round3 reports remain preserved on git tag `v0.1.9`.
+- See [`docs/migration-0.2.md`](docs/migration-0.2.md) for the exact command mapping table.
+
+### Added
+- Replaced 8 historical research examples with 2 self-contained teaching examples: `examples/01-catch-a-real-bug/` and `examples/02-reject-a-false-green/`.
+- Unified docs into `docs/patches.md`, `docs/audit.md`, and `docs/migration-0.2.md`.
+- Consolidated `SKILL.md` installation under `runtwice map --install-skill`.
+
 ## [0.1.9] - 2026-12-26
 ### Added
 - Cross-language AI anti-false-green DST gate: `runtwice dst {audit, run, replay}` (`runtwice/dst.py` + `docs/dst.md` + `tests/test_dst.py`), 100% compatible with `RunTwice/subsim`'s `receipt.json` and usable with Go (`testing/synctest`), Rust (`turmoil`/`madsim`), Java (`OpenDST`/`Tickloom`/`Fray`), Python (`detloop`), and TypeScript (`Chronos`/`Determined`).

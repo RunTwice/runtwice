@@ -8,8 +8,8 @@
 
 **First-choice open-source engines & RunTwice sandbox**
 - Cross-language semantic patch sandbox (works on Go, Python, Rust, TS, C++, SQL; zero external deps; never mutates working tree):
-  `python3 -m runtwice run patches <patches.json_or_dash> --root . --test-cmd '<cmd>' --json`
-- Exhaustive language-specific OSS mutators: `mutmut` (Python), `Stryker` (TS/JS), `cargo-mutants` (Rust), `gremlins` (Go), or built-in `runtwice run mutate` (Python AST).
+  `runtwice patches <patches.json_or_dash> --root . --test-cmd '<cmd>' --json`
+- Exhaustive language-specific OSS mutators: `mutmut` (Python), `Stryker` (TS/JS), `cargo-mutants` (Rust), `gremlins` (Go).
 
 **Deterministic judge & anti-false-green**
 - Baseline `--test-cmd` must pass first (`invalid` otherwise).

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "discount-boundary-off-by-one",
+    "file": "pricing.py",
+    "description": "Reject boundary equality on VIP discount threshold",
+    "find": "if total >= 100:",
+    "replace": "if total > 100:"
+  }
+]

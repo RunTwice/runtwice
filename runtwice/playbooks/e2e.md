@@ -10,7 +10,7 @@
 **First-choice open-source engines**
 - **Playwright** (preferred across JS/TS/Python; built-in `page.route()` for deterministic network fault and latency injection, trace viewer, and auto-waiting locators)
 - **Cypress** (alternative when already standardized in the repository)
-- Combine with `runtwice run patches` on a critical frontend/backend handler to verify E2E assertions actually fail when behavior regresses.
+- Combine with `runtwice patches` on a critical frontend/backend handler to verify E2E assertions actually fail when behavior regresses.
 
 **Deterministic judge & anti-false-green**
 - Fail the test on any unexpected uncaught `pageerror`, `console.error`, or HTTP `5xx` response during the journey.

@@ -9,7 +9,7 @@
 
 **First-choice open-source engines**
 - Project-native differential test harnesses (`go test`, `pytest`, `vitest`) paired with `Hypothesis` / `fast-check` / `rapid` to generate & shrink divergent inputs.
-- Use `python3 -m runtwice check - --json` to judge strict type/bag/tolerance equality.
+- Use strict type-sensitive equality assertions in the project's native test suite (distinguish booleans, ints, floats, and duplicates).
 
 **Deterministic judge & anti-false-green**
 - Compare both **observable results** and **error/conflict classifications** (e.g. `409` vs `500`).

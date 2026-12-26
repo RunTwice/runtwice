@@ -7,7 +7,7 @@
 - Read uncovered or newly changed branch guards in source code, solve the entry conditions by reasoning, and synthesize valid "gate-breaking" seed inputs or schema examples that reach deep logic immediately.
 
 **First-choice open-source engines**
-- Go: built-in `go test -fuzz` (noise-sliced via `python3 -m runtwice run go-fuzz <Target> --budget 10 --json`)
+- Go: built-in `go test -fuzz=FuzzXxx -fuzztime=10s` (extract minimized corpus files directly from `testdata/fuzz/`)
 - OpenAPI / GraphQL: `Schemathesis` (`schemathesis run <schema_or_url> --max-examples=100`)
 - Python / Rust / C++: `Atheris`, `cargo-fuzz`, `libFuzzer`
 

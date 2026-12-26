@@ -1,10 +1,9 @@
-# RunTwice Contributor Guide
+# AGENTS.md
 
-RunTwice pairs **white-box LLM synthesis** with **deterministic open-source judges** while keeping its own core minimal and dependency-free.
+RunTwice stays intentionally small: 3 flat commands (`map`, `patches`, `audit`), pure Python 3.10+ stdlib, zero runtime dependencies.
 
-## Core Engineering Rules
-
-- **Pure Python 3.10+ standard library**: do not add third-party runtime dependencies to `runtwice/`.
-- **OSS-first**: keep `guidance` as a clean, non-exhaustive verification matrix that helps agents spot missing paradigms and recommend/introduce mature open-source tools directly (never build fragile host-probing scripts or heavy wrappers).
-- **Independent expectations & honest verdicts**: keep observations separate from expectations, never treat a missed trigger or noisy confidence interval as a pass (`inconclusive`), and keep `skills/runtwice/SKILL.md` and `runtwice/SKILL.md` byte-identical.
-- **Verification**: run `python3 -B -m unittest discover -s tests -v` before committing changes.
+- Do not add wrappers around third-party fuzzers/benchmarks or generic JSON task orchestrators.
+- Keep `skills/runtwice/SKILL.md` and `runtwice/SKILL.md` byte-identical.
+- Run before committing:
+  - `ruff check runtwice tests`
+  - `python3 -B -m unittest discover -s tests -v`
