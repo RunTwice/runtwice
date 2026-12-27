@@ -14,7 +14,6 @@ keywords = ["testing", "verification", "coding-agents", "fuzzing", "mutation-tes
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
@@ -24,6 +23,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/RunTwice/runtwice"
+Documentation = "https://runtwice.github.io/runtwice/"
 Repository = "https://github.com/RunTwice/runtwice"
 
 [project.scripts]
