@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "runtwice"
 version = "0.2.1"
-description = "Help coding agents choose the right tests and prove they catch bugs: map, patches, audit. Zero runtime dependencies."
+description = "A CLI for developers and AI coding agents to choose tests, check whether they catch bugs with targeted mutation testing, and audit simulation results."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"

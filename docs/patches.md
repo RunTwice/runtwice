@@ -1,6 +1,6 @@
-# Semantic Fault Sandbox (`runtwice patches`)
+# Targeted mutation testing with `runtwice patches`
 
-`runtwice patches` proves that a green test suite actually catches real bugs—in **any language** (Python, Go, Rust, TypeScript, C++, SQL)—without modifying your working tree.
+Give `runtwice patches` a small change that introduces a specific bug and your usual test command. It checks whether the tests pass on the original code and fail after the change. This works across languages because you supply both the patch and the test command. [Try the discount example](../examples/01-catch-a-real-bug/README.md).
 
 ## How it works
 
@@ -38,11 +38,11 @@ runtwice patches faults.json --root . --test-cmd 'pytest -q' --json
 runtwice patches faults.json --root . --build-cmd 'go build ./...' --test-cmd 'go test ./...' --json
 ```
 
-See [`examples/01-catch-a-real-bug/`](../examples/01-catch-a-real-bug/) for a runnable demo.
+Inspect the failing assertion to verify that the intended change caused it. Also check `tested` against `total_patches` and review `timeout` and `budget_stopped` before drawing conclusions about the full batch.
 
-## Validation & Workspace Boundary Notes
+## Patch validation and workspace boundaries
 
-- Pass `--check` to batch-validate every patch upfront without running tests. All invalid patches are returned together under `errors`.
+- On `main`, pass `--check` to validate every patch without running tests. The command reports invalid patches together under `errors`. The v0.2.1 release lacks this flag and the detailed match diagnostics below. See `runtwice patches --help` for available options.
 - On `find_not_found`, `errors[].candidates` returns up to 3 exact lines from the target file (JSON-escaped tabs/spaces) with `difference` (`leading_whitespace`, `whitespace`, or `near_match`). `runtwice patches` **never** silently applies fuzzy matches.
 - On `ambiguous_find` (`hits > 1`), `errors[].matched_lines` lists the 1-based line numbers of duplicates.
 - **Isolation note**: Only patched target files are unlinked before writing (so original repo inodes are never mutated). Unpatched files are hardlinked for speed, so `--test-cmd` / `--build-cmd` must not mutate unpatched repo files in place.
