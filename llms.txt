@@ -1,19 +1,33 @@
 # RunTwice
 
-> Help coding agents choose the right tests and prove they catch bugs. Three flat commands (`map`, `patches`, `audit`). Zero runtime dependencies (Python 3.10+ stdlib only).
+> A CLI for developers and AI coding agents to choose tests, check whether they catch bugs with targeted mutation testing, and audit simulation results.
 
-Repository: https://github.com/RunTwice/runtwice
-License: MIT
-Companion standalone engines:
+## Two ways to use RunTwice
+
+- Review a project. Trace test discovery and CI failure handling. Use `runtwice map` to identify the highest-risk gaps and cite the code and tests behind each finding. The map provides playbooks. The agent inspects the repository.
+- Verify one change. Start from a requirement, pick a plausible regression and check that a focused test detects it. Use the project's existing tools first. For a targeted mutation, supply your own patch and test command to `runtwice patches`. Inspect the failing assertion.
+
+For deterministic simulation testing (DST), audit a compatible JSON report with `runtwice audit`. The runner supplies the counters. Check how it records calls, independent assertions and injected faults.
+
+[RunTwice on GitHub](https://github.com/RunTwice/runtwice) · Python 3.10+ · MIT
+
+## Choose the matching documentation
+On `main`, `runtwice patches --check` validates a patch list without running tests. The v0.2.1 release lacks this flag. Confirm availability with `runtwice patches --help`. The separate `map --check` option checks an installed skill.
+- v0.2.1: https://github.com/RunTwice/runtwice/blob/v0.2.1/skills/runtwice/SKILL.md
+- Development branch: https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md
+- Worked example: https://github.com/RunTwice/runtwice/blob/main/examples/01-catch-a-real-bug/README.md
+- Simulation audit example: https://github.com/RunTwice/runtwice/blob/main/examples/02-reject-a-false-green/README.md
+
+## Companion tools
 - https://github.com/RunTwice/racepin (Rust, Linux x86_64 ptrace + DR0-DR3 race amplifier)
 - https://github.com/RunTwice/subsim (C++17 header-only submodule DST kernel + -MMD anti-shadowing auditor)
 
-## Commands (v0.2.0)
+## Commands
 - `runtwice map [topic] [--all] [--json]` — 16-topic verification matrix (`entry` -> `core` -> `systems`) and on-demand playbooks. Add `--install-skill [--client project|codex|claude|gemini]` to install the thin `SKILL.md`.
-- `runtwice patches <FILE_OR_-> --test-cmd <CMD> [--root .] [--build-cmd <CMD>] [--budget 60] [--timeout 15] [--json]` — cross-language semantic fault sandbox in an isolated `.git`-excluded hardlink copy. Automatically sets `GOFLAGS=-buildvcs=false` and `PYTHONDONTWRITEBYTECODE=1`. Classifies build/syntax errors as `compile_error` (never false `killed`).
-- `runtwice audit <RECEIPT_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] [--json]` — offline anti-false-green audit for `subsim` or any language DST receipt (Go, Rust, Java, Python, TS). Rejects duplicate keys, NaN/Inf, booleans-as-ints, zero SUT/oracle/faults.
-- `runtwice audit --run <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] [--json]` — clears stale receipts, verifies dual-run trace hashes, and SHA-256 seals failure bundles.
-- `runtwice audit --replay <BUNDLE> [--cmd <CMD>] [--json]` — checks SHA-256 input drift, catches trace-hash mismatches, flaky replays, and cheating fixes that drop assertions (`FALSE_GREEN_REJECTED`).
+- `runtwice patches <FILE_OR_-> --test-cmd <CMD> [--root .] [--build-cmd <CMD>] [--budget 60] [--timeout 15] [--json]` — cross-language semantic fault sandbox in a temporary copy. Unpatched files can be hardlinked, so avoid in-place writes to them. Sets `PYTHONDONTWRITEBYTECODE=1` and adds `-buildvcs=false` to `GOFLAGS` if no such flag was specified. Reports recognized build and syntax errors separately as `compile_error`.
+- `runtwice audit <RECEIPT_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] [--json]` — checks a receipt from `subsim` or a runner that implements the same JSON schema. Rejects duplicate keys, NaN/Inf, booleans-as-ints, zero SUT or oracle counters. Require faults explicitly with `--require-faults`.
+- `runtwice audit --run <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] [--json]` — clears stale receipts and runs the command. Add `--determinism-check` to compare trace hashes across two runs. Use `--bundle-out` to save failure details and input hashes.
+- `runtwice audit --replay <BUNDLE> [--cmd <CMD>] [--json]` — checks for changed inputs and compares recorded failures. A passing replay after an edit needs a valid receipt with recorded calls and independent checks.
 
 ## Exit Codes
 - `0`: `pass`, `reproduced`, `reproduced_drifted`, `fixed`

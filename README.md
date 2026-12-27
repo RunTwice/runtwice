@@ -1,56 +1,89 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img alt="RunTwice" src="assets/logo-light.svg" width="260">
+    <img alt="RunTwice" src="assets/logo-light.svg" width="184">
   </picture>
 </p>
 
-<p align="center">
-  <strong>Help coding agents choose the right tests—and prove they catch bugs.</strong><br>
-  Three flat commands. Zero runtime dependencies (Python 3.10+ stdlib only).
-</p>
+# Would your tests catch the bug if it came back?
 
-<p align="center">
-  <a href="https://github.com/RunTwice/runtwice/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RunTwice/runtwice/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/RunTwice/runtwice/releases"><img alt="Release" src="https://img.shields.io/github/v/release/RunTwice/runtwice"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
-  <img alt="Python 3.10+ stdlib" src="https://img.shields.io/badge/Python-3.10%2B%20stdlib-0284c7">
-</p>
+An AI coding agent can write a change and its tests in minutes. If both share the same mistaken assumption, the tests can pass while the bug ships.
 
-> Using a coding agent? Point it at [`llms.txt`](llms.txt) or install [`skills/runtwice/SKILL.md`](skills/runtwice/SKILL.md) with `runtwice map --install-skill`.
+**RunTwice** helps developers and coding agents choose checks that match the risk of a change. Use the CLI to explore testing strategies, check whether a specific regression slips past your tests, or audit the results of a deterministic simulation.
 
-## Three Commands
+[Releases](https://github.com/RunTwice/runtwice/releases) · [CI](https://github.com/RunTwice/runtwice/actions/workflows/ci.yml) · [MIT](LICENSE) · [Agent guide](llms.txt)
 
-| Command | What it does |
-| --- | --- |
-| **`runtwice map`** | Browse the 16-topic verification map (`entry` → `core` → `systems`) and pick mature OSS tools |
-| **`runtwice patches`** | Inject semantic bug patches in a hardlink sandbox (any language) to prove green tests aren't hollow |
-| **`runtwice audit`** | Reject false-green DST/test receipts (`sut_calls == 0`, `oracle_checks == 0`, unhit faults) across C++, Rust, Go, Java, Python, and TS—with optional `--run` determinism checks and `--replay` anti-cheating verification |
+<a id="quick-start"></a>
 
-Exit codes: `0` pass / reproduced / fixed · `1` fail / nondeterministic · `2` `false_green_rejected` / `inconclusive` / `invalid`.
+## Try targeted mutation testing
 
-## Quick Start
+Orders of 100 or more get 10% off. Change `>= 100` to `> 100` and exactly one order total loses the discount. Would your tests notice?
+
+`runtwice patches` runs your tests on the original code, applies a change you supply in a temporary copy, then reruns the tests.
+
+| Order totals tested | Did the tests catch the bug? | Result from `runtwice patches` |
+| --- | --- | --- |
+| 50 and 200 | No. Both totals still look correct. | `survived: 1` · exit 1 |
+| 99, 100 and 200 | Yes. At 100, the test expected 90 and got 100. | `killed: 1` · exit 0 |
+
+Try both suites with Git, Bash and Python 3.10+ (`python3`) on Linux or macOS. The example runs from the checkout without installing the CLI.
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice
-# or: pip install git+https://github.com/RunTwice/runtwice
-
-# 1. Discover which verification paradigm your repo is missing (and load one playbook)
-runtwice map
-runtwice map dst
-
-# 2. Prove green tests actually catch a real bug (works on Go, Python, Rust, TS, C++)
-runtwice patches faults.json --root . --test-cmd 'pytest -q' --json
-
-# 3. Reject a false-green DST receipt from any language (or RunTwice/subsim)
-runtwice audit receipt.json --min-seeds 100 --require-faults --json
+git clone --depth 1 --branch v0.2.1 https://github.com/RunTwice/runtwice.git
+cd runtwice
+bash examples/01-catch-a-real-bug/run.sh
 ```
 
-Try the two self-contained examples:
-- [`examples/01-catch-a-real-bug/`](examples/01-catch-a-real-bug/) — weak test lets an off-by-one bug survive (`exit 1`); boundary test kills it (`exit 0`).
-- [`examples/02-reject-a-false-green/`](examples/02-reject-a-false-green/) — seemingly green receipt with `oracle_checks=0` is rejected (`exit 2`).
+The script checks both outcomes and prints `EXAMPLE_01_OK`. [See the patch and the failing assertion](examples/01-catch-a-real-bug/README.md).
 
-## The 16-Topic Verification Map
+## Use RunTwice on your project
+
+Install the CLI with [uv](https://docs.astral.sh/uv/). RunTwice uses only the Python standard library. Your build and tests still need their usual tools.
+
+```sh
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.2.1
+runtwice map mutation
+```
+
+With pip, use `pip install git+https://github.com/RunTwice/runtwice.git@v0.2.1` in a virtual environment.
+
+| Question | Command | What you supply |
+| --- | --- | --- |
+| Which testing strategy fits this risk? | `runtwice map` | An optional [playbook topic](#verification-map). You or your agent inspect the code and pick a strategy. |
+| Would these tests catch a specific regression? | [`runtwice patches`](docs/patches.md) | A patch list, a project directory and your test command. |
+| What did a passing simulation actually check? | [`runtwice audit`](docs/audit.md) | A compatible JSON report (a *receipt*) or a command that writes one. |
+
+### Two ways to work with a coding agent
+
+From your project root, run `runtwice map --install-skill` to install the bundled agent skill at `.agents/skills/runtwice/SKILL.md`. Try one of these requests.
+
+**Review the project.** “Trace what CI actually runs and how it reports failures. Pick the two riskiest assumptions in our tests. Show me which checks would catch a regression, cite the files and lines, and recommend the first fix.”
+
+**Verify one change.** “Review the discount change in this PR. Check the exact threshold against the pricing rule. Show me a test that fails when you reintroduce the old bug and passes with the fix.”
+
+For a simple edit, run the existing focused test directly. For a higher-risk change, keep the failing input, the expected result and the command a reviewer can rerun.
+
+The [v0.2.1 skill](https://github.com/RunTwice/runtwice/blob/v0.2.1/skills/runtwice/SKILL.md) ships with the install above. The [skill on `main`](skills/runtwice/SKILL.md) also describes `patches --check`, which v0.2.1 lacks. Check the available flags with `runtwice patches --help`.
+
+### How can 200 passing simulations fail an audit?
+
+The [second example](examples/02-reject-a-false-green/README.md) reports 200 passing seeds and 1,800 calls to the system under test. It records zero independent checks and zero injected faults. With faults required, `audit` returns `false_green_rejected`. Compare the two sample receipts from the repository root.
+
+```sh
+bash examples/02-reject-a-false-green/run.sh
+```
+
+## What the results tell you
+
+- A caught mutation is evidence for the exact change you supplied. Check that the right assertion failed. Review any timeouts, build errors or untested patches separately.
+- Unchanged files may be hardlinked to your working tree. Use build and test commands that leave those files intact.
+- The audit relies on counters reported by the runner. Inspect the driver to check what it counted. For deterministic simulation testing (DST), [compare repeated runs or replay a failure](docs/audit.md).
+
+<a id="the-16-topic-verification-map"></a>
+
+## Verification map
+
+Use `runtwice map` to browse 16 topics. Each playbook suggests tools to run in their own environment.
 
 | Tier | Topic | Blind spot ordinary tests miss | Recommended OSS / built-in |
 | --- | --- | --- | --- |
@@ -71,19 +104,9 @@ Try the two self-contained examples:
 | `systems` | `concurrency` | Microsecond thread/async race windows | [`RunTwice/racepin`](https://github.com/RunTwice/racepin), `testing/synctest`, `Frontrun`, `loom`, `Fray`, `rr` |
 | `systems` | `dst` | Multi-step timer/retry/crash corruption | `runtwice audit`, [`RunTwice/subsim`](https://github.com/RunTwice/subsim), `turmoil`/`madsim`, `testing/synctest`, `OpenDST`/`Tickloom`, `detloop`, `Chronos`, `Shadow` |
 
-## Companion Engines
+[Documentation](docs/README.md) · [Migrating from 0.1.x](docs/migration-0.2.md)
 
-- [`RunTwice/racepin`](https://github.com/RunTwice/racepin) — Unprivileged, zero-recompile Linux x86_64 race amplifier (`ptrace` + `DR0–DR3`).
-- [`RunTwice/subsim`](https://github.com/RunTwice/subsim) — Clean-room C++17 header-only submodule DST kernel + `-MMD` anti-shadowing auditor.
+## More from [RunTwice](https://github.com/RunTwice)
 
-## Limitations
-
-- **Fault injection is not exhaustive proof**: `runtwice patches` proves your tests catch the injected semantic faults—not every possible bug.
-- **External judges keep their own runtimes**: `runtwice` never wraps third-party fuzzers or benchmarks; agents call native tools directly.
-- **Receipt integrity vs. truth**: `runtwice audit` verifies receipt consistency, non-zero execution/oracle/fault counters, dual-run determinism, and SHA-256 input drift—it trusts the runner to accurately report counters unless paired with `subsim` or native instrumentation.
-
-See [`docs/`](docs/README.md) ([`patches.md`](docs/patches.md), [`audit.md`](docs/audit.md), [`migration-0.2.md`](docs/migration-0.2.md)). Historical `0.1.x` commands and research benchmarks remain on git tag [`v0.1.9`](https://github.com/RunTwice/runtwice/releases/tag/v0.1.9).
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+- [racepin](https://github.com/RunTwice/racepin) helps reproduce a suspected thread race in an existing Linux x86_64 binary.
+- [subsim](https://github.com/RunTwice/subsim) simulates crashes and network partitions in C++17 modules.
