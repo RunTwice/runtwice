@@ -13,16 +13,15 @@ run_rt() {
 
 echo "=== 1. False-green receipt (oracle_checks=0, total_faults=0) ==="
 set +e
-run_rt audit "$DIR/false_green_receipt.json" --min-seeds 100 --require-faults --json > /tmp/rt_ex02_bad.json
+report="$(run_rt audit "$DIR/false_green_receipt.json" --min-seeds 100 --require-faults --json)"
 rc_bad=$?
 set -e
-cat /tmp/rt_ex02_bad.json
+printf '%s\n' "$report"
 test "$rc_bad" -eq 2
-python3 -c 'import json; r=json.load(open("/tmp/rt_ex02_bad.json")); assert r["verdict"]=="false_green_rejected", r'
+python3 -c 'import json, sys; r=json.load(sys.stdin); assert r["verdict"]=="false_green_rejected", r' <<< "$report"
 
 echo "=== 2. Valid receipt (verified seeds, SUT calls, oracle checks, faults) ==="
-run_rt audit "$DIR/valid_receipt.json" --min-seeds 100 --require-faults --require-fault-site net.drop --json > /tmp/rt_ex02_ok.json
-cat /tmp/rt_ex02_ok.json
-python3 -c 'import json; r=json.load(open("/tmp/rt_ex02_ok.json")); assert r["verdict"]=="pass", r'
-rm -f /tmp/rt_ex02_bad.json /tmp/rt_ex02_ok.json
+report="$(run_rt audit "$DIR/valid_receipt.json" --min-seeds 100 --require-faults --require-fault-site net.drop --json)"
+printf '%s\n' "$report"
+python3 -c 'import json, sys; r=json.load(sys.stdin); assert r["verdict"]=="pass", r' <<< "$report"
 echo "EXAMPLE_02_OK: false green rejected (exit 2), valid receipt passed (exit 0)"

@@ -11,7 +11,7 @@ An AI coding agent can write a change and its tests in minutes. If both share th
 
 **RunTwice** helps developers and coding agents choose checks that match the risk of a change. Use the CLI to explore testing strategies, check whether a specific regression slips past your tests, or audit the results of a deterministic simulation.
 
-[Releases](https://github.com/RunTwice/runtwice/releases) · [CI](https://github.com/RunTwice/runtwice/actions/workflows/ci.yml) · [MIT](LICENSE) · [Agent guide](llms.txt)
+[Quickstart](https://runtwice.github.io/runtwice/) · [Releases](https://github.com/RunTwice/runtwice/releases) · [CI](https://github.com/RunTwice/runtwice/actions/workflows/ci.yml) · [MIT](LICENSE) · [Agent guide](llms.txt)
 
 <a id="quick-start"></a>
 
@@ -26,26 +26,18 @@ Orders of 100 or more get 10% off. Change `>= 100` to `> 100` and exactly one or
 | 50 and 200 | No. Both totals still look correct. | `survived: 1` · exit 1 |
 | 99, 100 and 200 | Yes. At 100, the test expected 90 and got 100. | `killed: 1` · exit 0 |
 
-Try both suites with Git, Bash and Python 3.10+ (`python3`) on Linux or macOS. The example runs from the checkout without installing the CLI.
+With Git, [uv](https://docs.astral.sh/uv/) and Python 3.10+, try both suites in an isolated temporary directory.
 
 ```sh
-git clone --depth 1 --branch v0.2.1 https://github.com/RunTwice/runtwice.git
-cd runtwice
-bash examples/01-catch-a-real-bug/run.sh
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
+runtwice patches --demo
 ```
 
-The script checks both outcomes and prints `EXAMPLE_01_OK`. [See the patch and the failing assertion](examples/01-catch-a-real-bug/README.md).
+The demo runs both comparisons. It exits 0 when the weak suite misses the bug **and** the strong suite catches it. This checks the example only. [Inspect the mutation and rerun each suite](examples/01-catch-a-real-bug/README.md).
 
 ## Use RunTwice on your project
 
-Install the CLI with [uv](https://docs.astral.sh/uv/). RunTwice uses only the Python standard library. Your build and tests still need their usual tools.
-
-```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.2.1
-runtwice map mutation
-```
-
-With pip, use `pip install git+https://github.com/RunTwice/runtwice.git@v0.2.1` in a virtual environment.
+With pip, install `pip install git+https://github.com/RunTwice/runtwice.git@v0.3.0` in a virtual environment. The CLI uses only the standard library. Your project still needs its usual build tools and test dependencies.
 
 | Question | Command | What you supply |
 | --- | --- | --- |
@@ -63,11 +55,11 @@ From your project root, run `runtwice map --install-skill` to install the bundle
 
 For a simple edit, run the existing focused test directly. For a higher-risk change, keep the failing input, the expected result and the command a reviewer can rerun.
 
-The [v0.2.1 skill](https://github.com/RunTwice/runtwice/blob/v0.2.1/skills/runtwice/SKILL.md) ships with the install above. The [skill on `main`](skills/runtwice/SKILL.md) also describes `patches --check`, which v0.2.1 lacks. Check the available flags with `runtwice patches --help`.
+Use `runtwice map --check` to compare the installed skill with the CLI's bundled version. Review local edits before reinstalling. [Review template and worked example](docs/agent-review.md) · [Migration from 0.2](docs/migration-0.3.md)
 
 ### How can 200 passing simulations fail an audit?
 
-The [second example](examples/02-reject-a-false-green/README.md) reports 200 passing seeds and 1,800 calls to the system under test. It records zero independent checks and zero injected faults. With faults required, `audit` returns `false_green_rejected`. Compare the two sample receipts from the repository root.
+The [second example](examples/02-reject-a-false-green/README.md) reports 200 passing seeds and 1,800 calls to the system under test. It records zero independent checks and zero injected faults. With faults required, `audit` returns `false_green_rejected`. Run the two samples from a source checkout with Bash and `python3`.
 
 ```sh
 bash examples/02-reject-a-false-green/run.sh
@@ -75,6 +67,7 @@ bash examples/02-reject-a-false-green/run.sh
 
 ## What the results tell you
 
+- A survivor fails the batch. Without a survivor, untested patches, timeouts, compile errors or unrecognized failures make the run inconclusive. `patches --check` validates the patch definitions only.
 - A caught mutation is evidence for the exact change you supplied. Check that the right assertion failed. Review any timeouts, build errors or untested patches separately.
 - Unchanged files may be hardlinked to your working tree. Use build and test commands that leave those files intact.
 - The audit relies on counters reported by the runner. Inspect the driver to check what it counted. For deterministic simulation testing (DST), [compare repeated runs or replay a failure](docs/audit.md).
@@ -105,6 +98,10 @@ Use `runtwice map` to browse 16 topics. Each playbook suggests tools to run in t
 | `systems` | `dst` | Multi-step timer/retry/crash corruption | `runtwice audit`, [`RunTwice/subsim`](https://github.com/RunTwice/subsim), `turmoil`/`madsim`, `testing/synctest`, `OpenDST`/`Tickloom`, `detloop`, `Chronos`, `Shadow` |
 
 [Documentation](docs/README.md) · [Migrating from 0.1.x](docs/migration-0.2.md)
+
+## How we check RunTwice
+
+[Run ten offline cases](benchmarks/README.md) covering missed regressions, incomplete batches and repeated simulations. The optional agent evaluation compares the same tasks with native checks, skill guidance and CLI evidence. [Contribute a missed case](https://github.com/RunTwice/.github/issues/new?template=verification_case.yml).
 
 ## More from [RunTwice](https://github.com/RunTwice)
 

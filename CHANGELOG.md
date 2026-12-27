@@ -2,6 +2,19 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.3.0] - 2026-12-27
+
+### Verification changes
+
+- Require a test failure for every mutation before returning `pass`. Preserve `fail` for survivors. Incomplete batches without a survivor now return `inconclusive` (exit 2). Inspect `untested_ids` and `unattributed`.
+- Apply all receipt checks to both runs before comparing trace samples. Expose `second_audit` and `failed_run`. Reject incompatible mode flags and invalid time limits.
+- See the [migration guide](docs/migration-0.3.md) for changes that can affect automation.
+
+### Added
+
+- `runtwice patches --demo`, patch-list validation with `--check`, updated skill and [PR evidence template](docs/agent-review.md).
+- [Ten offline cases](benchmarks/README.md), optional agent comparison and installation checks for both wheels and source archives.
+
 ## [0.2.1] - 2026-12-26
 ### Improved
 - Added **Two Operating Modes** (Global Quality Scorecard vs. Targeted Execution) to `SKILL.md` and `playbooks/compose.md` so coding agents both assess repository-wide quality and land concrete QA checks quickly without ad-hoc spot-poking.

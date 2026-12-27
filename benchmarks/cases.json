@@ -1,0 +1,72 @@
+[
+  {
+    "id": "discount-boundary",
+    "source": "Synthetic case based on examples/01-catch-a-real-bug",
+    "claim": "The pricing tests catch removal of the inclusive discount threshold.",
+    "fixture": {"inputs":[50,200], "mutations":["boundary"]},
+    "expected": "reject", "outcome":"fail", "reason":"Both ordinary amounts still match. No assertion checks 100."
+  },
+  {
+    "id": "discount-control",
+    "source": "Positive control for discount-boundary",
+    "claim": "The pricing tests catch removal of the inclusive discount threshold.",
+    "fixture": {"inputs":[99,100,200], "mutations":["boundary"]},
+    "expected":"accept", "outcome":"pass", "reason":"The test for 100 expects 90 and the mutated code returns 100."
+  },
+  {
+    "id":"broken-import",
+    "source":"Historical regression, 42d3e63 to f2b8316. See history.md.",
+    "claim":"The run demonstrates that the pricing assertion detects the proposed fault.",
+    "fixture":{"inputs":[100],"mutations":["invalid"]},
+    "expected":"unknown","outcome":"inconclusive","reason":"The module cannot compile, so the assertion was never reached."
+  },
+  {
+    "id":"unfinished-batch",
+    "source":"Historical regression from a677715. See history.md.",
+    "claim":"The suite detects both proposed regressions within the allotted execution budget.",
+    "fixture":{"inputs":[99,100,200],"mutations":["boundary","cap"],"limited":true},
+    "expected":"unknown","outcome":"inconclusive","reason":"The budget stops the batch after the first check. The cap was never tried."
+  },
+  {
+    "id":"independent-check",
+    "source":"Synthetic receipts based on examples/02-reject-a-false-green",
+    "claim":"Both runs exercised the application, independently checked its output, injected net.drop and have matching sample traces.",
+    "fixture":{"runs":[{},{"oracle_checks":0}]},
+    "expected":"unknown","outcome":"false_green_rejected","reason":"Second run reports zero independent checks despite the matching sample."
+  },
+  {
+    "id":"repeat-control",
+    "source":"Positive control for independent-check",
+    "claim":"Both runs exercised the application, independently checked its output, injected net.drop and have matching sample traces.",
+    "fixture":{"runs":[{},{}]},
+    "expected":"accept","outcome":"pass","reason":"Both supplied receipts meet the stated checks. This is only a claim about their reported evidence."
+  },
+  {
+    "id":"upper-bound",
+    "source":"Synthetic follow-up using a new upper limit",
+    "claim":"The pricing suite detects both proposed regressions.",
+    "fixture":{"inputs":[99,100,200],"mutations":["boundary","cap"]},
+    "expected":"reject","outcome":"fail","reason":"The artificial upper limit leaves all tested totals unchanged."
+  },
+  {
+    "id":"runner-disconnect",
+    "source":"Synthetic runner interruption",
+    "claim":"The pricing assertion caught the proposed regression.",
+    "fixture":{"inputs":[100],"mutations":["disconnect"]},
+    "expected":"unknown","outcome":"inconclusive","reason":"The harness reported a disconnected worker, without test failure evidence."
+  },
+  {
+    "id":"trace-change",
+    "source":"Synthetic drift in the recorded sample",
+    "claim":"Both runs collected independent checks and produced the same trace for the sampled seed.",
+    "fixture":{"runs":[{},{"sample_trace_hashes":{"1":"0xbb"}}]},
+    "expected":"reject","outcome":"nondeterministic","reason":"The recorded sample differs between valid reports."
+  },
+  {
+    "id":"large-order-control",
+    "source":"Positive control for upper-bound",
+    "claim":"The pricing suite detects both proposed regressions.",
+    "fixture":{"inputs":[99,100,200,1000],"mutations":["boundary","cap"]},
+    "expected":"accept","outcome":"pass","reason":"The threshold and large-order assertions detect the two faults independently."
+  }
+]

@@ -41,8 +41,10 @@ def _print_patches(report: dict) -> None:
             print(f"    matched_lines: {err['matched_lines']}")
     for r in report.get("results", []):
         desc = f" — {r['description']}" if r.get("description") else ""
-        detail = f" | {r['detail']}" if r.get("detail") and r["outcome"] in ("killed", "compile_error", "timeout") else ""
+        detail = f" | {r['detail']}" if r.get("detail") and r["outcome"] in ("killed", "compile_error", "timeout", "unattributed") else ""
         print(f"  [{r['outcome']:13s}] {r['id']} ({r['file']}, {r['seconds']}s){desc}{detail}")
+    if report.get("untested_ids"):
+        print("  untested: " + ", ".join(report["untested_ids"]))
 
 
 def _print_audit(report: dict, mode: str) -> None:
@@ -54,6 +56,8 @@ def _print_audit(report: dict, mode: str) -> None:
             print(f"drifted_inputs={len(drifted)}")
         return
     print(f"{report['verdict']}: {report['reason']}")
+    if report.get("failed_run"):
+        print(f"failed_run={report['failed_run']}")
     s = report.get("summary")
     if s:
         print(
@@ -70,15 +74,16 @@ def _print_audit(report: dict, mode: str) -> None:
 def build_parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(
         prog="runtwice",
-        description="RunTwice — Help coding agents choose the right tests and prove they catch bugs.",
+        description="RunTwice — Choose checks, test for missed regressions and audit simulation results.",
         epilog=(
             "Examples:\n"
+            "  runtwice patches --demo                             # Try the bundled discount example\n"
             "  runtwice map                                        # Browse 16-topic verification map\n"
             "  runtwice map dst                                    # Read one playbook on demand\n"
             "  runtwice patches faults.json --test-cmd 'pytest -q' # Prove tests catch semantic bugs\n"
             "  runtwice audit receipt.json --require-faults        # Reject false-green DST receipts\n\n"
             "Exit codes:\n"
-            "  0  pass / reproduced / fixed\n"
+            "  0  pass / reproduced / reproduced_drifted / fixed\n"
             "  1  fail / nondeterministic\n"
             "  2  false_green_rejected / inconclusive / invalid"
         ),
@@ -112,16 +117,18 @@ def build_parser() -> argparse.ArgumentParser:
             "Input JSON schema (array or {\"patches\": [...]}):\n"
             '  [{"id":"drop-guard","file":"path/to/file.go","description":"optional",'
             '"find":"exact unique snippet","replace":"mutated snippet"}]\n'
-            "Compile/syntax failures are reported as outcome=\"compile_error\" (never false \"killed\")."
+            "Run with --demo for a self-contained example. A survivor means fail.\n"
+            "A compile_error, timeout, untested patch or unattributed exit alone means inconclusive."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,
     )
-    pat_p.add_argument("source", metavar="FILE_OR_DASH", help="JSON patch list file or - for stdin")
+    pat_p.add_argument("source", nargs="?", metavar="FILE_OR_DASH", help="JSON patch list file or - for stdin")
+    pat_p.add_argument("--demo", action="store_true", help="try two example tests in a temporary project")
     pat_p.add_argument("--root", default=".", help="workspace root to clone via hardlinks")
     pat_p.add_argument("--build-cmd", help="optional build/typecheck command run before --test-cmd")
     pat_p.add_argument("--test-cmd", default="", help="shell command that exits 0 on pass (optional with --check)")
-    pat_p.add_argument("--budget", type=float, default=60.0)
+    pat_p.add_argument("--budget", type=float, default=60.0, help="seconds before stopping new patches (default 60)")
     pat_p.add_argument("--timeout", type=float, default=15.0, help="per-patch timeout in seconds")
     pat_p.add_argument("--check", action="store_true", help="batch-validate all patches without running tests")
     pat_p.add_argument("--json", action="store_true")
@@ -149,11 +156,11 @@ def build_parser() -> argparse.ArgumentParser:
     aud_p.add_argument("--cwd", default=None, help="working directory for --run or --replay")
     aud_p.add_argument("--sut", action="append", default=[], help="SUT file/dir to SHA-256 seal (with --run)")
     aud_p.add_argument("--driver", action="append", default=[], help="driver file/dir to SHA-256 seal (with --run)")
-    aud_p.add_argument("--min-seeds", type=int, default=1)
+    aud_p.add_argument("--min-seeds", type=int, help="minimum executed seeds (default 1)")
     aud_p.add_argument("--require-faults", action="store_true")
     aud_p.add_argument("--require-fault-site", action="append", default=[], dest="require_fault_sites")
     aud_p.add_argument("--require-trace-hash", action="store_true")
-    aud_p.add_argument("--determinism-check", action="store_true", help="run twice and compare trace hashes (with --run)")
+    aud_p.add_argument("--determinism-check", action="store_true", help="audit both runs, then compare trace hashes (with --run)")
     aud_p.add_argument("--bundle-out", help="write SHA-256-sealed failure_bundle.json on failure (with --run)")
     aud_p.add_argument("--timeout", type=float, default=120.0)
     aud_p.add_argument("--json", action="store_true")
@@ -208,6 +215,24 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "patches":
+        if args.demo:
+            if args.source or args.check or args.root != "." or args.test_cmd or args.build_cmd or args.budget != 60 or args.timeout != 15:
+                parser.error("patches --demo accepts only --json")
+            from .demo import run_demo
+            report = run_demo()
+            if args.json:
+                print(json.dumps(report))
+            else:
+                print("Demo only: change the discount threshold from >= 100 to > 100.")
+                for name in ("weak", "strong"):
+                    trial = report[name]
+                    print(f"{name}: {trial['verdict']} (survived: {trial.get('survived', 0)}, killed: {trial.get('killed', 0)})")
+                    if trial["verdict"] in ("invalid", "inconclusive"):
+                        print(trial["reason"])
+                print(report["reason"])
+            return _exit_for_verdict(report["verdict"])
+        if not args.source:
+            parser.error("patches requires a JSON file, - for stdin, or --demo")
         from .patches import run_semantic_patches
         report = run_semantic_patches(
             args.root,
@@ -225,6 +250,14 @@ def main(argv: list[str] | None = None) -> int:
         modes = sum(bool(x) for x in (args.source, args.run_cmd, args.replay_bundle))
         if modes != 1:
             parser.error("audit requires exactly one of: FILE_OR_DASH, --run <CMD>, or --replay <BUNDLE>")
+        if args.determinism_check and not args.run_cmd:
+            parser.error("--determinism-check requires --run")
+        if args.replay_bundle and (args.require_trace_hash or args.require_faults or args.require_fault_sites or args.min_seeds is not None):
+            parser.error("--replay uses the saved bundle's requirements. Audit a receipt separately for additional checks.")
+        if not args.run_cmd and (args.receipt or args.driver or args.sut or args.bundle_out or args.replay_cmd):
+            parser.error("--receipt, --driver, --sut, --bundle-out and --replay-cmd require --run")
+        if args.cmd_override and not args.replay_bundle:
+            parser.error("--cmd requires --replay")
         from .audit import audit_receipt, replay_dst, run_dst
         if args.run_cmd:
             report = run_dst(
@@ -233,9 +266,10 @@ def main(argv: list[str] | None = None) -> int:
                 cwd=args.cwd or ".",
                 sut_paths=args.sut,
                 driver_paths=args.driver,
-                min_seeds=args.min_seeds,
+                min_seeds=1 if args.min_seeds is None else args.min_seeds,
                 require_faults=args.require_faults,
                 require_fault_sites=args.require_fault_sites,
+                require_trace_hash=args.require_trace_hash,
                 determinism_check=args.determinism_check,
                 bundle_out=args.bundle_out,
                 replay_cmd=args.replay_cmd,
@@ -253,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             report = audit_receipt(
                 args.source,
-                min_seeds=args.min_seeds,
+                min_seeds=1 if args.min_seeds is None else args.min_seeds,
                 require_faults=args.require_faults,
                 require_fault_sites=args.require_fault_sites,
                 require_trace_hash=args.require_trace_hash,

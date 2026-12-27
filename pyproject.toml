@@ -1,13 +1,13 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "runtwice"
-version = "0.2.1"
+version = "0.3.0"
 description = "A CLI for developers and AI coding agents to choose tests, check whether they catch bugs with targeted mutation testing, and audit simulation results."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = []
 keywords = ["testing", "verification", "coding-agents", "fuzzing", "mutation-testing", "property-based-testing"]

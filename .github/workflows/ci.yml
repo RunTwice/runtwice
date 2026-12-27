@@ -19,7 +19,7 @@ jobs:
       - name: Run ruff check
         run: |
           python3 -m pip install --disable-pip-version-check ruff
-          ruff check runtwice tests
+          ruff check runtwice tests benchmarks
 
   test:
     runs-on: ubuntu-latest
@@ -33,6 +33,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run unit, dogfood, and example tests
         run: python3 -B -m unittest discover -s tests -v
+
+      - name: Check ten local verification cases (no model calls)
+        if: matrix.python-version == '3.12'
+        run: python3 -B benchmarks/run.py
 
   dist-smoke:
     runs-on: ubuntu-latest
@@ -49,6 +53,15 @@ jobs:
           rm -rf dist /tmp/rt_vw /tmp/rt_vs
           python3 -m build
 
+          verify_installed_skill() {
+            local cli="$1/bin/runtwice" project="$1/skill-project"
+            mkdir -p "$project"
+            "$cli" map --install-skill --cwd "$project"
+            cmp "$GITHUB_WORKSPACE/skills/runtwice/SKILL.md" "$project/.agents/skills/runtwice/SKILL.md"
+            "$cli" map --check --cwd "$project"
+            "$cli" patches --demo --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["demo"] and d["weak"]["survived"] == d["strong"]["killed"] == 1'
+          }
+
           python3 -m venv /tmp/rt_vw
           /tmp/rt_vw/bin/pip install --disable-pip-version-check dist/runtwice-*.whl
           (
@@ -56,6 +69,7 @@ jobs:
             test "$(/tmp/rt_vw/bin/runtwice --version)" = "runtwice ${EXPECTED_VER}"
             /tmp/rt_vw/bin/runtwice map --json | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["topics"]) == 16'
             /tmp/rt_vw/bin/runtwice map dst | grep -q "runtwice audit"
+            verify_installed_skill /tmp/rt_vw
             RUNTWICE_BIN=/tmp/rt_vw/bin/runtwice bash "$GITHUB_WORKSPACE/examples/01-catch-a-real-bug/run.sh"
             RUNTWICE_BIN=/tmp/rt_vw/bin/runtwice bash "$GITHUB_WORKSPACE/examples/02-reject-a-false-green/run.sh"
           )
@@ -66,6 +80,7 @@ jobs:
             cd /tmp
             test "$(/tmp/rt_vs/bin/runtwice --version)" = "runtwice ${EXPECTED_VER}"
             /tmp/rt_vs/bin/runtwice map --json | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["topics"]) == 16'
+            verify_installed_skill /tmp/rt_vs
           )
 
   ci-gate:

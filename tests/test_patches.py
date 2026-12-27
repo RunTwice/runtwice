@@ -115,7 +115,7 @@ class PatchesSandboxTests(unittest.TestCase):
                 Path(td),
                 5.0,
             )
-            self.assertEqual(status, "fail")
+            self.assertEqual(status, "unattributed")
             self.assertIn("-buildvcs=false", out)
 
     def test_invalid_inputs_and_cli_version_help(self):
