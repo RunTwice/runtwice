@@ -12,8 +12,8 @@ For deterministic simulation testing (DST), audit a compatible JSON report with 
 [RunTwice on GitHub](https://github.com/RunTwice/runtwice) · Python 3.10+ · MIT
 
 ## Choose the matching documentation
-On `main`, `runtwice patches --check` validates a patch list without running tests. The v0.2.1 release lacks this flag. Confirm availability with `runtwice patches --help`. The separate `map --check` option checks an installed skill.
-- v0.2.1: https://github.com/RunTwice/runtwice/blob/v0.2.1/skills/runtwice/SKILL.md
+Use `runtwice --version` to select the matching guide. In 0.3.0, `patches --check` validates changes without executing tests and `map --check` checks the installed skill. `patches --demo` runs the bundled example only.
+- v0.3.0: https://github.com/RunTwice/runtwice/blob/v0.3.0/skills/runtwice/SKILL.md
 - Development branch: https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md
 - Worked example: https://github.com/RunTwice/runtwice/blob/main/examples/01-catch-a-real-bug/README.md
 - Simulation audit example: https://github.com/RunTwice/runtwice/blob/main/examples/02-reject-a-false-green/README.md
@@ -24,9 +24,9 @@ On `main`, `runtwice patches --check` validates a patch list without running tes
 
 ## Commands
 - `runtwice map [topic] [--all] [--json]` — 16-topic verification matrix (`entry` -> `core` -> `systems`) and on-demand playbooks. Add `--install-skill [--client project|codex|claude|gemini]` to install the thin `SKILL.md`.
-- `runtwice patches <FILE_OR_-> --test-cmd <CMD> [--root .] [--build-cmd <CMD>] [--budget 60] [--timeout 15] [--json]` — cross-language semantic fault sandbox in a temporary copy. Unpatched files can be hardlinked, so avoid in-place writes to them. Sets `PYTHONDONTWRITEBYTECODE=1` and adds `-buildvcs=false` to `GOFLAGS` if no such flag was specified. Reports recognized build and syntax errors separately as `compile_error`.
+- `runtwice patches <FILE_OR_-> --test-cmd <CMD> [--root .] [--build-cmd <CMD>] [--budget 60] [--timeout 15] [--json]` — cross-language semantic fault sandbox in a temporary copy. Unpatched files can be hardlinked, so avoid in-place writes to them. Sets `PYTHONDONTWRITEBYTECODE=1` and adds `-buildvcs=false` to `GOFLAGS` if no such flag was specified. An executed batch passes only if every patch is killed. A surviving patch fails it. Without a survivor, timeouts, untested IDs, compile errors or unexplained nonzero exits (`unattributed`) make it inconclusive. Inspect `results`, `untested_ids`, `tested` and `total_patches`.
 - `runtwice audit <RECEIPT_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] [--json]` — checks a receipt from `subsim` or a runner that implements the same JSON schema. Rejects duplicate keys, NaN/Inf, booleans-as-ints, zero SUT or oracle counters. Require faults explicitly with `--require-faults`.
-- `runtwice audit --run <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] [--json]` — clears stale receipts and runs the command. Add `--determinism-check` to compare trace hashes across two runs. Use `--bundle-out` to save failure details and input hashes.
+- `runtwice audit --run <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] [--json]` — clears stale receipts and runs the command. Use `--require-trace-hash` to require a trace on one run. Add `--determinism-check` to audit both reports independently before comparing recorded traces. On failure inspect `failed_run` and `second_audit` if available. Use `--bundle-out` to save failure details and input hashes.
 - `runtwice audit --replay <BUNDLE> [--cmd <CMD>] [--json]` — checks for changed inputs and compares recorded failures. A passing replay after an edit needs a valid receipt with recorded calls and independent checks.
 
 ## Exit Codes
@@ -38,3 +38,7 @@ On `main`, `runtwice patches --check` validates a patch list without running tes
 - https://github.com/RunTwice/runtwice/blob/main/docs/patches.md
 - https://github.com/RunTwice/runtwice/blob/main/docs/audit.md
 - https://github.com/RunTwice/runtwice/blob/main/docs/migration-0.2.md
+
+- https://github.com/RunTwice/runtwice/blob/main/docs/migration-0.3.md
+- https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md
+- https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md

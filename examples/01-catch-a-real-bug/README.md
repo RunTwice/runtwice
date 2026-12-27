@@ -2,9 +2,9 @@
 
 Both suites pass against the original discount function. Only one checks the exact amount at which the discount starts. Targeted mutation testing exposes the gap by rerunning each suite with the same one-character change.
 
-## Reproduce with runtwice v0.2.1
+## Reproduce with runtwice v0.3.0
 
-From the repository root (`main` or `v0.2.1`), use Bash and Python 3.10+ (`python3`) on Linux or macOS. The script loads RunTwice directly from the checkout.
+From the repository root (`main` or `v0.3.0`), use Bash and Python 3.10+ (`python3`) on Linux or macOS. The script loads RunTwice directly from the checkout.
 
 ```sh
 bash examples/01-catch-a-real-bug/run.sh
@@ -36,4 +36,4 @@ python3 -B -m runtwice patches examples/01-catch-a-real-bug/faults.json \
 
 To adapt this to your project, start with a regression you have fixed. Change only the condition that caused it, verify that the original code passes and check which assertion fails after the change. Other mistakes may still go undetected.
 
-[Example script](run.sh) · [Patch format for v0.2.1](https://github.com/RunTwice/runtwice/blob/v0.2.1/docs/patches.md) · [Back to runtwice](../../README.md)
+[Example script](run.sh) · [Patch format for v0.3.0](https://github.com/RunTwice/runtwice/blob/v0.3.0/docs/patches.md) · [Back to runtwice](../../README.md)

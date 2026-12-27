@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
+
+from ._process import stop_command
 
 LINKED_DEP_DIRS = {"node_modules", ".venv", "venv"}
 
@@ -35,16 +37,24 @@ _COMPILE_ERROR_PATTERNS = (
 
 _FAILING_TEST_PATTERNS = (
     re.compile(r"^--- FAIL:\s+(\S+.*)"),
-    re.compile(r"^FAILED\s+(\S+.*)"),
-    re.compile(r"^(?:FAIL|ERROR):\s+(\S+\s*\(.+\))"),
+    re.compile(r"^FAILED\s+.+::\S+"),  # pytest node ID
+    re.compile(r"^FAIL:\s+(\S+\s*\(.+\))"),  # unittest assertion, not a setup ERROR
     re.compile(r"^test\s+(\S+)\s+\.\.\.\s+FAILED"),
-    re.compile(r"^[×✕]\s+(.+)"),
+    re.compile(r"^[×✕]\s+\S+"),  # Node's ✖ also marks module load errors.
+    re.compile(r"^\[\s*FAILED\s*\]\s+(?:\w+/)*\w+\.\w+(?:/\w+)*(?=[,\s]|$)"),  # GoogleTest
+    re.compile(r"^AssertionError(?:$|:|\s+\[ERR_ASSERTION\])"),
 )
+_ANSI_COLOR = re.compile(r"\x1b\[[0-9;]*m")
+_UNITTEST_NO_RESULT = re.compile(r"^(?:Ran\s+0\s+tests?\b|ERROR:\s+(?:setUp|tearDown)(?:Class|Module)\b)")
+_TAP_RESULT = re.compile(r"^(?:not )?ok\s+\d+\b")
+_NODE_DEFERRED = re.compile(r"\s+#\s*(?:TODO|SKIP)\b", re.IGNORECASE)
+_TAP_TEST_FAILURE = re.compile(r"""^failureType:\s*['"]?testCodeFailure['"]?$""")
+_TAP_ASSERTION = re.compile(r"""^(?:code:\s*['"]?ERR_ASSERTION|name:\s*['"]?AssertionError)['"]?$""")
 
 
 def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
     """Distinguish compile/build/syntax errors from real test failures to prevent false kills."""
-    combined = "\n".join(part for part in (out, err) if part)
+    combined = _ANSI_COLOR.sub("", "\n".join(part for part in (out, err) if part))
     lines = [ln.strip() for ln in combined.splitlines() if ln.strip()]
     for idx, ln in enumerate(lines):
         if any(pat.search(ln) for pat in _COMPILE_ERROR_PATTERNS):
@@ -58,7 +68,35 @@ def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
             if ln.startswith("error obtaining VCS status:") and idx + 1 < len(lines):
                 return "compile_error", f"{ln} | {lines[idx + 1]}"[:300]
             return "compile_error", ln[:300]
+    # A failed unittest fixture can print AssertionError before any test ran.
+    for ln in lines:
+        if _UNITTEST_NO_RESULT.match(ln):
+            return "unattributed", f"exit {returncode} without a reliable test result: {ln}"[:300]
+
+    # A TAP "not ok" can also mean a missing module or a failed hook. Require
+    # the Node test failure and its assertion in the same diagnostic block.
+    tap_case = None
+    tap_test_failure = False
+    deferred = False
     for idx, ln in enumerate(lines):
+        if _TAP_RESULT.match(ln):
+            tap_case = ln if ln.startswith("not ok ") else None
+            tap_test_failure = False
+            deferred = bool(_NODE_DEFERRED.search(ln))
+            continue
+        # An expected TODO failure may accompany a different runner error.
+        if ln.startswith(("✖ ", "test at ")) or "ms) #" in ln:
+            deferred = bool(_NODE_DEFERRED.search(ln))
+        if deferred:
+            continue
+        if tap_case is not None:
+            if ln == "...":
+                tap_case = None
+            elif _TAP_TEST_FAILURE.match(ln):
+                tap_test_failure = True
+            elif tap_test_failure and _TAP_ASSERTION.match(ln):
+                return "fail", f"{tap_case} | {ln}"[:300]
+            continue
         for pat in _FAILING_TEST_PATTERNS:
             if pat.search(ln):
                 extra = ""
@@ -69,8 +107,9 @@ def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
                 elif idx > 0 and ln.startswith("FAIL") and "_test.go:" in lines[idx - 1]:
                     extra = f" | {lines[idx - 1]}"
                 return "fail", f"{ln}{extra}"[:300]
-    tail = lines[-1][:300] if lines else f"exit {returncode}"
-    return "fail", tail
+    # A process failure alone says nothing about which test caught the mutation.
+    tail = f": {lines[-1]}" if lines else ""
+    return "unattributed", f"exit {returncode} without a recognized test failure{tail}"[:300]
 
 
 def _run_cmd(cmd: str, cwd: Path, timeout: float) -> tuple[str, float, str]:
@@ -81,24 +120,24 @@ def _run_cmd(cmd: str, cwd: Path, timeout: float) -> tuple[str, float, str]:
     goflags = env.get("GOFLAGS", "").strip()
     if "-buildvcs" not in goflags:
         env["GOFLAGS"] = f"{goflags} -buildvcs=false".strip()
-    proc = subprocess.Popen(
-        cmd,
-        shell=True,
-        cwd=str(cwd),
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        start_new_session=True,
-    )
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            shell=True,
+            cwd=str(cwd),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            errors="replace",
+            start_new_session=os.name != "nt",
+        )
+    except OSError as exc:
+        return "unattributed", time.perf_counter() - start, f"could not start command: {exc}"
     try:
         out, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        proc.communicate()
+        stop_command(proc)
         return "timeout", time.perf_counter() - start, f"timed out after {timeout:.2f}s"
     elapsed = time.perf_counter() - start
     if proc.returncode == 0:
@@ -295,8 +334,8 @@ def run_semantic_patches(
         base = Path(root).resolve()
         if not base.is_dir():
             raise ValueError(f"root is not a directory: {root}")
-        if budget_s <= 0 or per_test_timeout_s <= 0:
-            raise ValueError("budget_s and per_test_timeout_s must be > 0")
+        if not all(math.isfinite(n) and n > 0 for n in (budget_s, per_test_timeout_s)):
+            raise ValueError("budget_s and per_test_timeout_s must be finite and > 0")
         raw_patches = _load_patches(patches_source)
     except (OSError, ValueError, RuntimeError) as exc:
         return {"verdict": "invalid", "reason": str(exc)}
@@ -406,6 +445,7 @@ def run_semantic_patches(
         killed = 0
         survived = 0
         compile_errors = 0
+        unattributed = 0
         timeouts = 0
         tested = 0
         results: list[dict] = []
@@ -446,9 +486,12 @@ def run_semantic_patches(
             elif status == "timeout":
                 timeouts += 1
                 outcome = "timeout"
-            else:
+            elif status == "pass":
                 survived += 1
                 outcome = "survived"
+            else:
+                unattributed += 1
+                outcome = "unattributed"
             results.append({
                 "id": p["id"],
                 "file": p["file"],
@@ -459,27 +502,21 @@ def run_semantic_patches(
             })
 
     elapsed = round(time.perf_counter() - started, 4)
-    if tested == 0:
-        verdict = "inconclusive"
-        reason = "budget expired before testing any patch"
-    elif survived > 0:
+    untested_ids = [p["id"] for p in validated[tested:]]
+    counts = (
+        f"killed={killed}, compile_error={compile_errors}, timeout={timeouts}, "
+        f"unattributed={unattributed}, untested={len(untested_ids)}"
+    )
+    if survived > 0:
         verdict = "fail"
-        reason = (
-            f"{survived} of {tested} semantic fault patch(es) survived "
-            f"(killed={killed}, compile_error={compile_errors}, timeout={timeouts})"
-        )
-    elif compile_errors > 0:
-        verdict = "inconclusive"
-        reason = (
-            f"{compile_errors} of {tested} semantic fault patch(es) failed to compile "
-            f"(killed={killed}, timeout={timeouts}); fix non-compiling patches and re-run"
-        )
-    elif killed > 0:
+        reason = f"{survived} of {tested} attempted patch(es) survived ({counts})"
+    elif killed == len(validated):
         verdict = "pass"
-        reason = f"all {killed} non-timeout semantic fault patch(es) killed (tested={tested}, timeout={timeouts})"
+        reason = f"all {killed} semantic fault patch(es) killed"
     else:
         verdict = "inconclusive"
-        reason = f"no semantic fault cleanly killed (tested={tested}, timeout={timeouts})"
+        cause = "budget expired" if budget_stopped else "incomplete evidence"
+        reason = f"{cause} for {len(validated)} patch(es) ({counts})"
 
     return {
         "verdict": verdict,
@@ -491,7 +528,9 @@ def run_semantic_patches(
         "killed": killed,
         "survived": survived,
         "compile_errors": compile_errors,
+        "unattributed": unattributed,
         "timeout": timeouts,
         "budget_stopped": budget_stopped,
+        "untested_ids": untested_ids,
         "results": results,
     }

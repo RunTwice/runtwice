@@ -6,13 +6,14 @@ import hashlib
 import json
 import math
 import os
-import signal
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
+from ._process import stop_command
 
 EXCLUDED_DIRS = {
     ".git", ".hg", ".svn", ".venv", "venv", "node_modules", "__pycache__",
@@ -23,6 +24,19 @@ EXCLUDED_DIRS = {
 
 def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _valid_timeout(value: float) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and 0 < value < math.inf
+
+
+def _output_path(value: str | os.PathLike[str]) -> Path:
+    path = Path(value).resolve()
+    if path.exists() and not path.is_file():
+        raise ValueError(f"expected an output file: {path}")
+    if path.parent.exists() and not path.parent.is_dir():
+        raise ValueError(f"output parent is not a directory: {path.parent}")
+    return path
 
 
 def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -176,6 +190,10 @@ def audit_receipt(
         if not isinstance(sth, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in sth.items()):
             schema_errors.append("field 'sample_trace_hashes' must be an object mapping seed ids to hash strings")
 
+    fail_hash = receipt.get("failure_trace_hash")
+    if fail_hash is not None and not isinstance(fail_hash, str):
+        schema_errors.append("field 'failure_trace_hash' must be a string or null")
+
     if schema_errors:
         return {
             "verdict": "invalid",
@@ -214,8 +232,8 @@ def audit_receipt(
             gate_errors.append(f"required_fault_site_unhit: {site} (count={cnt})")
 
     sample_hashes = receipt.get("sample_trace_hashes") if isinstance(receipt.get("sample_trace_hashes"), dict) else {}
-    fail_hash = receipt.get("failure_trace_hash")
-    has_trace_hash = bool(sample_hashes) or (isinstance(fail_hash, str) and bool(fail_hash.strip()))
+    has_samples = any(seed.strip() and value.strip() for seed, value in sample_hashes.items())
+    has_trace_hash = has_samples or (isinstance(fail_hash, str) and bool(fail_hash.strip()))
     if require_trace_hash and not has_trace_hash:
         gate_errors.append("missing_trace_hash: --require-trace-hash set but no trace hashes recorded")
 
@@ -282,16 +300,13 @@ def _exec_once(cmd_tpl: str, cwd: Path, rec_path: Path, timeout_s: float, *, see
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        start_new_session=True,
+        errors="replace",
+        start_new_session=os.name != "nt",
     )
     try:
         out, err = proc.communicate(timeout=timeout_s)
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        proc.communicate()
+        stop_command(proc)
         return None, "", f"timed out after {timeout_s:.2f}s", time.perf_counter() - t0, True
     return proc.returncode, out, err, time.perf_counter() - t0, False
 
@@ -339,6 +354,7 @@ def run_dst(
     min_seeds: int = 1,
     require_faults: bool = False,
     require_fault_sites: tuple[str, ...] | list[str] = (),
+    require_trace_hash: bool = False,
     determinism_check: bool = False,
     bundle_out: str | os.PathLike[str] | None = None,
     replay_cmd: str | None = None,
@@ -349,29 +365,53 @@ def run_dst(
         return {"verdict": "invalid", "reason": "cmd must be non-empty"}
     if not _is_int(min_seeds) or min_seeds < 1:
         return {"verdict": "invalid", "reason": f"min_seeds must be >= 1 (got {min_seeds!r})"}
-    if timeout_s <= 0:
-        return {"verdict": "invalid", "reason": f"timeout_s must be > 0 (got {timeout_s!r})"}
-
-    cwd_p = Path(cwd).resolve()
-    if not cwd_p.is_dir():
-        return {"verdict": "invalid", "reason": f"cwd is not a directory: {cwd}"}
+    if not _valid_timeout(timeout_s):
+        return {"verdict": "invalid", "reason": f"timeout_s must be finite and > 0 (got {timeout_s!r})"}
 
     try:
+        cwd_p = Path(cwd).resolve()
+        if not cwd_p.is_dir():
+            return {"verdict": "invalid", "reason": f"cwd is not a directory: {cwd}"}
+        receipt_out = _output_path(receipt_path) if receipt_path is not None else None
+        bundle_path = _output_path(bundle_out) if bundle_out is not None else None
+        if receipt_out is not None and receipt_out == bundle_path:
+            return {"verdict": "invalid", "reason": "--receipt and --bundle-out need distinct output files"}
         input_digests = _collect_input_digests([*sut_paths, *driver_paths], cwd_p)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         return {"verdict": "invalid", "reason": str(exc)}
 
+    def check_receipt(data: dict[str, Any]) -> dict[str, Any]:
+        return audit_receipt(
+            data,
+            min_seeds=min_seeds,
+            require_faults=require_faults,
+            require_fault_sites=require_fault_sites,
+            require_trace_hash=require_trace_hash or determinism_check,
+        )
+
     started = time.perf_counter()
+
+    def report(verdict: str, reason: str, *, run: int = 1, **details: Any) -> dict[str, Any]:
+        if determinism_check or verdict == "pass":
+            details["determinism_verified"] = determinism_check and verdict == "pass"
+        if determinism_check and verdict != "pass":
+            details["failed_run"] = run
+        return {
+            "verdict": verdict,
+            "reason": reason,
+            "input_digests": input_digests,
+            "elapsed_seconds": round(time.perf_counter() - started, 4),
+            **details,
+        }
+
     with tempfile.TemporaryDirectory(prefix="runtwice-dst-") as td:
-        rec_p = Path(receipt_path).resolve() if receipt_path else (Path(td) / "receipt.json")
-        rc, _out, err, _sec, timed_out = _exec_once(cmd, cwd_p, rec_p, timeout_s)
+        rec_p = receipt_out or (Path(td) / "receipt.json")
+        try:
+            rc, _out, err, _sec, timed_out = _exec_once(cmd, cwd_p, rec_p, timeout_s)
+        except OSError as exc:
+            return report("invalid", f"could not start run or prepare receipt: {exc}")
         if timed_out:
-            return {
-                "verdict": "inconclusive",
-                "reason": err,
-                "elapsed_seconds": round(time.perf_counter() - started, 4),
-                "input_digests": input_digests,
-            }
+            return report("inconclusive", err)
 
         receipt, parse_err = _try_load_receipt(rec_p)
         if rc != 0:
@@ -380,9 +420,7 @@ def run_dst(
             fail_reason = (receipt.get("failure_reason") if receipt else None) or _tail(err) or f"command exited {rc}"
             fail_hash = receipt.get("failure_trace_hash") if receipt else None
             shrunk_ops = receipt.get("shrunk_ops") if receipt else None
-            if bundle_out:
-                bp = Path(bundle_out).resolve()
-                bp.parent.mkdir(parents=True, exist_ok=True)
+            if bundle_path is not None:
                 bundle = {
                     "schema_version": 1,
                     "cmd": cmd,
@@ -399,107 +437,71 @@ def run_dst(
                     "returncode": rc,
                     "receipt": receipt,
                 }
-                bp.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
-                bundle_written = str(bp)
-            return {
-                "verdict": "fail",
-                "reason": f"DST command failed (exit {rc}): {fail_reason}",
-                "returncode": rc,
-                "bundle_path": bundle_written,
-                "input_digests": input_digests,
-                "receipt": receipt,
-                "receipt_parse_error": parse_err,
-                "stderr_tail": _tail(err),
-                "elapsed_seconds": round(time.perf_counter() - started, 4),
-            }
+                try:
+                    bundle_path.parent.mkdir(parents=True, exist_ok=True)
+                    bundle_path.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
+                except OSError as exc:
+                    return report("invalid", f"could not write failure bundle: {exc}", returncode=rc, receipt=receipt)
+                bundle_written = str(bundle_path)
+            return report(
+                "fail", f"DST command failed (exit {rc}): {fail_reason}",
+                returncode=rc, bundle_path=bundle_written, receipt=receipt,
+                receipt_parse_error=parse_err, stderr_tail=_tail(err),
+            )
 
         if parse_err is not None:
-            return {
-                "verdict": "false_green_rejected",
-                "reason": f"invalid receipt despite exit code 0: {parse_err}",
-                "gate_errors": [f"invalid receipt JSON: {parse_err}"],
-                "input_digests": input_digests,
-                "elapsed_seconds": round(time.perf_counter() - started, 4),
-            }
+            return report(
+                "false_green_rejected", f"invalid receipt despite exit code 0: {parse_err}",
+                gate_errors=[f"invalid receipt JSON: {parse_err}"],
+            )
 
         if receipt is None:
             msg = "missing receipt.json despite exit code 0"
-            return {
-                "verdict": "false_green_rejected",
-                "reason": msg,
-                "gate_errors": [msg],
-                "input_digests": input_digests,
-                "elapsed_seconds": round(time.perf_counter() - started, 4),
-            }
+            return report("false_green_rejected", msg, gate_errors=[msg])
 
-        audit = audit_receipt(
-            receipt,
-            min_seeds=min_seeds,
-            require_faults=require_faults,
-            require_fault_sites=require_fault_sites,
-            require_trace_hash=determinism_check,
-        )
-        if audit["verdict"] != "pass":
-            return {
-                "verdict": audit["verdict"],
-                "reason": audit["reason"],
-                "gate_errors": audit.get("gate_errors", []),
-                "audit": audit,
-                "input_digests": input_digests,
-                "receipt": receipt,
-                "elapsed_seconds": round(time.perf_counter() - started, 4),
-            }
+        audit = check_receipt(receipt)
+        evidence = {"audit": audit, "receipt": receipt}
+        if audit["verdict"] != "pass" or not determinism_check:
+            return report(audit["verdict"], audit["reason"], gate_errors=audit["gate_errors"], **evidence)
 
-        if determinism_check:
-            rec2_p = Path(td) / "receipt_run2.json"
+        # Keep the first receipt intact even when the caller supplied --receipt.
+        rec2_p = Path(td) / "receipt_run2.json"
+        try:
             rc2, _out2, err2, _sec2, timed_out2 = _exec_once(cmd, cwd_p, rec2_p, timeout_s)
-            if timed_out2:
-                return {
-                    "verdict": "nondeterministic",
-                    "reason": f"determinism check run 2 timed out: {err2}",
-                    "input_digests": input_digests,
-                    "receipt": receipt,
-                    "elapsed_seconds": round(time.perf_counter() - started, 4),
-                }
-            if rc2 != 0:
-                return {
-                    "verdict": "nondeterministic",
-                    "reason": f"determinism check run 2 exited {rc2} after run 1 passed",
-                    "stderr_tail": _tail(err2),
-                    "input_digests": input_digests,
-                    "receipt": receipt,
-                    "elapsed_seconds": round(time.perf_counter() - started, 4),
-                }
-            receipt2, parse_err2 = _try_load_receipt(rec2_p)
-            if parse_err2 is not None or receipt2 is None:
-                return {
-                    "verdict": "nondeterministic",
-                    "reason": f"determinism check run 2 produced missing/invalid receipt: {parse_err2 or 'missing'}",
-                    "input_digests": input_digests,
-                    "receipt": receipt,
-                    "elapsed_seconds": round(time.perf_counter() - started, 4),
-                }
-            diffs = _compare_hashes(receipt, receipt2)
-            if diffs:
-                return {
-                    "verdict": "nondeterministic",
-                    "reason": f"trace hash mismatch across identical runs: {'; '.join(diffs[:5])}",
-                    "hash_diffs": diffs,
-                    "input_digests": input_digests,
-                    "receipt": receipt,
-                    "elapsed_seconds": round(time.perf_counter() - started, 4),
-                }
+        except OSError as exc:
+            return report("invalid", f"could not start run 2 or prepare receipt: {exc}", run=2, **evidence)
+        if timed_out2:
+            return report("nondeterministic", f"determinism check run 2 {err2}", run=2, **evidence)
 
-    return {
-        "verdict": "pass",
-        "reason": audit["reason"] + (" (determinism verified)" if determinism_check else ""),
-        "determinism_verified": bool(determinism_check),
-        "gate_errors": [],
-        "audit": audit,
-        "input_digests": input_digests,
-        "receipt": receipt,
-        "elapsed_seconds": round(time.perf_counter() - started, 4),
-    }
+        receipt2, parse_err2 = _try_load_receipt(rec2_p)
+        if receipt2 is not None:
+            evidence["second_audit"] = check_receipt(receipt2)
+        if rc2 != 0:
+            return report(
+                "nondeterministic", f"determinism check run 2 exited {rc2} after run 1 passed",
+                run=2, returncode=rc2, stderr_tail=_tail(err2), **evidence,
+            )
+        if receipt2 is None:
+            return report(
+                "nondeterministic", f"determinism check run 2 produced missing/invalid receipt: {parse_err2 or 'missing'}",
+                run=2, **evidence,
+            )
+
+        second = evidence["second_audit"]
+        if second["verdict"] != "pass":
+            return report(
+                second["verdict"], f"determinism check run 2: {second['reason']}",
+                run=2, gate_errors=second["gate_errors"], **evidence,
+            )
+
+        diffs = _compare_hashes(receipt, receipt2)
+        if diffs:
+            return report(
+                "nondeterministic", f"determinism check run 2: trace hash mismatch across identical runs: {'; '.join(diffs[:5])}",
+                run=2, hash_diffs=diffs, **evidence,
+            )
+
+        return report("pass", audit["reason"] + " (determinism verified)", gate_errors=[], **evidence)
 
 
 def _check_drift(orig_digests: dict[str, str], cwd: Path) -> list[dict[str, str]]:
@@ -524,8 +526,8 @@ def replay_dst(
     timeout_s: float = 120.0,
 ) -> dict[str, Any]:
     """Verify input SHA-256 digests and replay a sealed DST failure bundle with anti-cheating checks."""
-    if timeout_s <= 0:
-        return {"verdict": "invalid", "reason": f"timeout_s must be > 0 (got {timeout_s!r})"}
+    if not _valid_timeout(timeout_s):
+        return {"verdict": "invalid", "reason": f"timeout_s must be finite and > 0 (got {timeout_s!r})"}
 
     try:
         bundle = _parse_json_strict(Path(bundle_path).read_bytes())
@@ -533,11 +535,10 @@ def replay_dst(
         return {"verdict": "invalid", "reason": f"invalid bundle: {exc}"}
     if not isinstance(bundle, dict):
         return {"verdict": "invalid", "reason": "failure bundle JSON must be an object"}
+    if bundle.get("failure_trace_hash") is not None and not isinstance(bundle["failure_trace_hash"], str):
+        return {"verdict": "invalid", "reason": "bundle failure_trace_hash must be a string or null"}
 
     cwd_raw = cwd_override if cwd_override is not None else (bundle.get("cwd") or ".")
-    cwd_p = Path(cwd_raw).resolve()
-    if not cwd_p.is_dir():
-        return {"verdict": "invalid", "reason": f"replay cwd is not a directory: {cwd_raw}"}
 
     replay_cmd = cmd_override or bundle.get("replay_cmd") or bundle.get("cmd")
     if not isinstance(replay_cmd, str) or not replay_cmd.strip():
@@ -546,14 +547,23 @@ def replay_dst(
     orig_digests = bundle.get("input_digests") or {}
     if not isinstance(orig_digests, dict):
         return {"verdict": "invalid", "reason": "bundle input_digests must be an object"}
-    drifted = _check_drift(orig_digests, cwd_p)
+    try:
+        cwd_p = Path(cwd_raw).resolve()
+        if not cwd_p.is_dir():
+            return {"verdict": "invalid", "reason": f"replay cwd is not a directory: {cwd_raw}"}
+        drifted = _check_drift(orig_digests, cwd_p)
+    except (OSError, TypeError, ValueError, RuntimeError) as exc:
+        return {"verdict": "invalid", "reason": f"invalid replay inputs: {exc}"}
 
     seed = bundle.get("first_failing_seed")
     orig_hash = bundle.get("failure_trace_hash") or bundle.get("trace_hash")
 
     with tempfile.TemporaryDirectory(prefix="runtwice-dst-replay-") as td:
         rec_p = Path(td) / "replay_receipt.json"
-        rc, _out, err, elapsed, timed_out = _exec_once(replay_cmd, cwd_p, rec_p, timeout_s, seed=seed)
+        try:
+            rc, _out, err, elapsed, timed_out = _exec_once(replay_cmd, cwd_p, rec_p, timeout_s, seed=seed)
+        except OSError as exc:
+            return {"verdict": "invalid", "reason": f"could not start replay or prepare receipt: {exc}"}
         if timed_out:
             return {
                 "verdict": "inconclusive",
@@ -571,6 +581,8 @@ def replay_dst(
         and receipt["failed_seeds"] > 0
     )
     replay_hash = receipt.get("failure_trace_hash") if isinstance(receipt, dict) else None
+    if replay_hash is not None and not isinstance(replay_hash, str):
+        return {"verdict": "invalid", "reason": "replay failure_trace_hash must be a string or null"}
 
     if replay_failed:
         if not drifted and orig_hash and replay_hash and orig_hash != replay_hash:

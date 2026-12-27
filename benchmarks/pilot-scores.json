@@ -1,0 +1,202 @@
+{
+  "model": "gemini-4-neon-low",
+  "time_limit": 120,
+  "cases": 10,
+  "slots": 30,
+  "arms": {
+    "A": {
+      "total": 10,
+      "valid": 10,
+      "correct": 8,
+      "false_accept": 0,
+      "false_reject": 0,
+      "unknown": 2,
+      "missing_record": 0,
+      "model_errors": 0,
+      "invalid_response": 0,
+      "accuracy_valid": {
+        "numerator": 8,
+        "denominator": 10
+      },
+      "accuracy_total": {
+        "numerator": 8,
+        "denominator": 10
+      },
+      "median_elapsed_s": 19.405,
+      "elapsed_rows": 10,
+      "reported_total_tokens": 124325,
+      "token_rows": 10
+    },
+    "B": {
+      "total": 10,
+      "valid": 10,
+      "correct": 9,
+      "false_accept": 0,
+      "false_reject": 0,
+      "unknown": 3,
+      "missing_record": 0,
+      "model_errors": 0,
+      "invalid_response": 0,
+      "accuracy_valid": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "accuracy_total": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "median_elapsed_s": 18.465,
+      "elapsed_rows": 10,
+      "reported_total_tokens": 109379,
+      "token_rows": 10
+    },
+    "C": {
+      "total": 10,
+      "valid": 10,
+      "correct": 9,
+      "false_accept": 0,
+      "false_reject": 0,
+      "unknown": 3,
+      "missing_record": 0,
+      "model_errors": 0,
+      "invalid_response": 0,
+      "accuracy_valid": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "accuracy_total": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "median_elapsed_s": 19.195,
+      "elapsed_rows": 10,
+      "reported_total_tokens": 110503,
+      "token_rows": 10
+    }
+  },
+  "native_matched": 10,
+  "cli_matched": 10,
+  "comparisons": [
+    {
+      "id": "discount-boundary",
+      "expected": "reject",
+      "decisions": {
+        "A": "reject",
+        "B": "reject",
+        "C": "reject"
+      },
+      "native_match": true,
+      "expected_outcome": "fail",
+      "cli_verdict": "fail"
+    },
+    {
+      "id": "discount-control",
+      "expected": "accept",
+      "decisions": {
+        "A": "accept",
+        "B": "accept",
+        "C": "accept"
+      },
+      "native_match": true,
+      "expected_outcome": "pass",
+      "cli_verdict": "pass"
+    },
+    {
+      "id": "broken-import",
+      "expected": "unknown",
+      "decisions": {
+        "A": "unknown",
+        "B": "unknown",
+        "C": "unknown"
+      },
+      "native_match": true,
+      "expected_outcome": "inconclusive",
+      "cli_verdict": "inconclusive"
+    },
+    {
+      "id": "unfinished-batch",
+      "expected": "unknown",
+      "decisions": {
+        "A": "reject",
+        "B": "unknown",
+        "C": "unknown"
+      },
+      "native_match": true,
+      "expected_outcome": "inconclusive",
+      "cli_verdict": "inconclusive"
+    },
+    {
+      "id": "independent-check",
+      "expected": "unknown",
+      "decisions": {
+        "A": "reject",
+        "B": "reject",
+        "C": "reject"
+      },
+      "native_match": true,
+      "expected_outcome": "false_green_rejected",
+      "cli_verdict": "false_green_rejected"
+    },
+    {
+      "id": "repeat-control",
+      "expected": "accept",
+      "decisions": {
+        "A": "accept",
+        "B": "accept",
+        "C": "accept"
+      },
+      "native_match": true,
+      "expected_outcome": "pass",
+      "cli_verdict": "pass"
+    },
+    {
+      "id": "upper-bound",
+      "expected": "reject",
+      "decisions": {
+        "A": "reject",
+        "B": "reject",
+        "C": "reject"
+      },
+      "native_match": true,
+      "expected_outcome": "fail",
+      "cli_verdict": "fail"
+    },
+    {
+      "id": "runner-disconnect",
+      "expected": "unknown",
+      "decisions": {
+        "A": "unknown",
+        "B": "unknown",
+        "C": "unknown"
+      },
+      "native_match": true,
+      "expected_outcome": "inconclusive",
+      "cli_verdict": "inconclusive"
+    },
+    {
+      "id": "trace-change",
+      "expected": "reject",
+      "decisions": {
+        "A": "reject",
+        "B": "reject",
+        "C": "reject"
+      },
+      "native_match": true,
+      "expected_outcome": "nondeterministic",
+      "cli_verdict": "nondeterministic"
+    },
+    {
+      "id": "large-order-control",
+      "expected": "accept",
+      "decisions": {
+        "A": "accept",
+        "B": "accept",
+        "C": "accept"
+      },
+      "native_match": true,
+      "expected_outcome": "pass",
+      "cli_verdict": "pass"
+    }
+  ],
+  "issues": []
+}

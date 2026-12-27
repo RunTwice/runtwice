@@ -13,16 +13,15 @@ run_rt() {
 
 echo "=== 1. Weak test (misses off-by-one at 100) ==="
 set +e
-run_rt patches "$DIR/faults.json" --root "$DIR" --test-cmd "python3 -B -m unittest test_weak" --json > /tmp/rt_ex01_weak.json
+report="$(run_rt patches "$DIR/faults.json" --root "$DIR" --test-cmd "python3 -B -m unittest test_weak" --json)"
 rc_weak=$?
 set -e
-cat /tmp/rt_ex01_weak.json
+printf '%s\n' "$report"
 test "$rc_weak" -eq 1
-python3 -c 'import json; r=json.load(open("/tmp/rt_ex01_weak.json")); assert r["verdict"]=="fail" and r["survived"]==1, r'
+python3 -c 'import json, sys; r=json.load(sys.stdin); assert r["verdict"]=="fail" and r["survived"]==1, r' <<< "$report"
 
 echo "=== 2. Strong test (catches off-by-one at 100) ==="
-run_rt patches "$DIR/faults.json" --root "$DIR" --test-cmd "python3 -B -m unittest test_strong" --json > /tmp/rt_ex01_strong.json
-cat /tmp/rt_ex01_strong.json
-python3 -c 'import json; r=json.load(open("/tmp/rt_ex01_strong.json")); assert r["verdict"]=="pass" and r["killed"]==1, r'
-rm -f /tmp/rt_ex01_weak.json /tmp/rt_ex01_strong.json
+report="$(run_rt patches "$DIR/faults.json" --root "$DIR" --test-cmd "python3 -B -m unittest test_strong" --json)"
+printf '%s\n' "$report"
+python3 -c 'import json, sys; r=json.load(sys.stdin); assert r["verdict"]=="pass" and r["killed"]==1, r' <<< "$report"
 echo "EXAMPLE_01_OK: weak test survived, strong test killed the bug"

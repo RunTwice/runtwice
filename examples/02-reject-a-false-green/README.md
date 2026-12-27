@@ -4,7 +4,7 @@ A test can call the code under test without checking its answers. In this exampl
 
 ## Compare the two receipts
 
-From the repository root (`main` or `v0.2.1`), use Bash and Python 3.10+ (`python3`) on Linux or macOS. The script loads RunTwice directly from the checkout.
+From the repository root (`main` or `v0.3.0`), use Bash and Python 3.10+ (`python3`) on Linux or macOS. The script loads RunTwice directly from the checkout.
 
 ```sh
 bash examples/02-reject-a-false-green/run.sh
@@ -32,4 +32,4 @@ python3 -B -m runtwice audit examples/02-reject-a-false-green/valid_receipt.json
 
 These are prepared fixtures. The script reads JSON files without running a Go simulation. For a real harness, confirm that the runner increments the counters only when a check executes or a fault fires.
 
-[Example script](run.sh) · [Audit contract for v0.2.1](https://github.com/RunTwice/runtwice/blob/v0.2.1/docs/audit.md) · [Back to runtwice](../../README.md)
+[Example script](run.sh) · [Audit contract for v0.3.0](https://github.com/RunTwice/runtwice/blob/v0.3.0/docs/audit.md) · [Back to runtwice](../../README.md)

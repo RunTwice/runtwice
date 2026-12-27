@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RunTwice | Test selection, targeted mutation testing and simulation audits</title>
+  <meta name="description" content="RunTwice helps developers and AI coding agents choose tests, check whether a specific regression would slip through, and audit deterministic simulation results.">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/">
+  <meta property="og:title" content="RunTwice | Would your tests catch the bug?">
+  <meta property="og:description" content="Try a one-character regression, compare two passing test suites and see which one catches it.">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="logo-light.svg" width="160" height="32" alt="RunTwice"></a>
+    <nav aria-label="Main">
+      <a href="#start">Quickstart</a>
+      <a href="#guides">Guides</a>
+      <a href="#examples">Examples</a>
+      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a></p>
+        <h1>AI speeds up coding. <span>Can verification keep up?</span></h1>
+        <p class="intro">An agent can write a fix and a test that share the same mistake. RunTwice helps you choose what to test and check whether a specific bug would slip through.</p>
+        <a class="cta" href="#start">Try the demo <span aria-hidden="true">↓</span></a>
+        <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">Review a PR <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure>
+        <div class="file"><span>pricing.py</span><span>One character changed</span></div>
+        <table>
+          <caption>10% off orders of 100 or more</caption>
+          <thead>
+            <tr><th scope="col">Order</th><th scope="col">Original<br><code>&gt;= 100</code></th><th scope="col">Mutated<br><code>&gt; 100</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">99</th><td>99</td><td>99</td></tr>
+            <tr class="boundary"><th scope="row">100</th><td>90</td><td>100</td></tr>
+            <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Only the order at exactly 100 loses its discount. Would your tests notice?</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="start">
+      <div>
+        <p class="label">Quickstart</p>
+        <h2>Try both test suites</h2>
+        <p>Install the CLI with <a href="https://docs.astral.sh/uv/">uv</a>, Git and Python 3.10+. The demo includes the discount code, a mutation and two tests.</p>
+      </div>
+      <div>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
+runtwice patches --demo</code></pre>
+        <p>Both tests pass on the original code. The first checks 50 and 200 and misses the bug (<code>survived: 1</code>). The second checks the threshold and catches it (<code>killed: 1</code>).</p>
+        <details>
+          <summary>Run the examples from a checkout</summary>
+          <p>Use Bash and Python 3.10+ (<code>python3</code>) on Linux or macOS. The second script compares two sample simulation reports.</p>
+          <pre><code>git clone --branch v0.3.0 --depth 1 https://github.com/RunTwice/runtwice.git
+cd runtwice
+bash examples/01-catch-a-real-bug/run.sh
+bash examples/02-reject-a-false-green/run.sh</code></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap" id="guides">
+      <p class="label">Guides</p>
+      <h2>What do you need to verify?</h2>
+      <div class="guide">
+        <code>runtwice map</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/README.md#verification-map">Which test fits this risk?</a></h3>
+          <p>Choose from 16 playbooks. You or your agent inspect the change and run the appropriate tools in your project.</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice patches</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/patches.md">Would a regression pass my tests?</a></h3>
+          <p>Supply a plausible mistake and a test command. Compare the original code with a temporary copy. Unchanged files may be hardlinked, so avoid commands that overwrite them in place.</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice audit</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/audit.md">What did the simulation actually check?</a></h3>
+          <p>Inspect a JSON report for calls to real code, independent checks and required faults. Check how the driver records these counts. For a determinism check, both runs must meet the requirements and their sample trace hashes must match.</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice map --install-skill</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">How can my coding agent verify a fix?</a></h3>
+          <p>Install the skill from your project root. Ask the agent to run the same regression test on both revisions, explain the failure and list what remains unverified. Use the <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR template</a> to share the evidence.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="results">
+      <div>
+        <p class="label">Reading results</p>
+        <h2>Did the test catch it?</h2>
+        <p>These verdicts apply to an executed <code>patches</code> batch. The <code>--check</code> flag only validates the patch definitions.</p>
+      </div>
+      <dl>
+        <dt>Pass · exit 0</dt>
+        <dd>Every supplied mutation was caught. Check the failing assertions. This result alone cannot establish that a real bug was fixed.</dd>
+        <dt>Fail · exit 1</dt>
+        <dd>At least one mutation survived. Investigate that gap even if other checks timed out or never ran.</dd>
+        <dt>Inconclusive or invalid · exit 2</dt>
+        <dd>Check for untested patches, timeouts, build errors or failures without a clear cause. Invalid input or a failing baseline prevents a valid comparison.</dd>
+      </dl>
+    </section>
+
+    <section class="wrap" id="examples">
+      <p class="label">Worked examples</p>
+      <h2>Four ways a bug can slip through</h2>
+      <p>Each project works independently. Pick the case closest to your own.</p>
+      <div class="cases">
+        <a href="https://github.com/RunTwice/runtwice/blob/main/examples/01-catch-a-real-bug/README.md">
+          <span>runtwice / Mutation testing</span>Why did two passing checks miss the discount bug?
+        </a>
+        <a href="https://github.com/RunTwice/runtwice/blob/main/examples/02-reject-a-false-green/README.md">
+          <span>runtwice / Simulation reports</span>How can 200 simulations pass with zero independent checks?
+        </a>
+        <a href="https://github.com/RunTwice/racepin/blob/main/examples/01-cpp-check-then-act/README.md">
+          <span>racepin / Linux concurrency</span>How did two threads spend the same balance despite a lock?
+        </a>
+        <a href="https://github.com/RunTwice/subsim/blob/main/examples/wal_kv/README.md">
+          <span>subsim / C++17 recovery</span>Can a write-ahead log recover from the same crash after a fix?
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>Once to reproduce. Twice to verify.</strong>
+    <nav aria-label="Project resources">
+      <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">Benchmarks</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/llms.txt">Agent reference</a>
+      <a href="https://github.com/RunTwice/.github/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/RunTwice/runtwice/issues">Issues</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/LICENSE">MIT</a>
+    </nav>
+  </footer>
+  <script>
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      document.querySelectorAll('pre').forEach((block) => {
+        const button = document.createElement('button');
+        button.textContent = 'Copy';
+        button.setAttribute('aria-live', 'polite');
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(block.querySelector('code').textContent);
+            button.textContent = 'Copied';
+          } catch {
+            button.textContent = 'Select text to copy';
+          }
+          setTimeout(() => { button.textContent = 'Copy'; }, 2200);
+        });
+        block.prepend(button);
+      });
+    }
+  </script>
+</body>
+</html>
