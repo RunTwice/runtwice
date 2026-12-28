@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f1c30">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
   <title>RunTwice | Prouvez que vos tests attrapent les bugs qui comptent</title>
   <meta name="description" content="Un petit CLI multi-langages pour vérifier que vos tests échouent vraiment lorsqu&#x27;un comportement critique casse, avec mutations sémantiques isolées, fiches méthodologiques et audit JSON optionnel.">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -31,12 +32,18 @@
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunTwice : Prouvez que vos tests attrapent les bugs qui comptent">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body data-copy="Copier" data-copied="Copié" data-copy-fallback="Sélectionner pour copier">
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="wrap">
-    <a class="brand" href="./"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></a>
+    <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="Navigation principale">
       <a href="#start">Démarrage</a>
       <a href="#guides">Guides</a>
@@ -69,6 +76,7 @@
       </div>
       <figure>
         <div class="file"><span>pricing.py</span><span>Un caractère modifié</span></div>
+        <div class="table-scroll">
         <table>
           <caption>10 % de remise dès 100</caption>
           <thead>
@@ -80,6 +88,7 @@
             <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
           </tbody>
         </table>
+        </div>
         <figcaption>Seule la commande à exactement 100 perd sa remise. Vos tests le verraient-ils ?</figcaption>
       </figure>
     </div>

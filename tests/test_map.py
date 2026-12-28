@@ -151,9 +151,23 @@ class MapAndSkillTests(unittest.TestCase):
             prefix = "" if loc == "en" else "../"
             self.assertIn(f'href="{prefix}style.css"', htext)
             self.assertIn(f'src="{prefix}logo-light.svg"', htext)
+            self.assertIn(f'srcset="{prefix}logo-dark.svg"', htext)
             self.assertIn(f'href="{prefix}favicon.svg"', htext)
-            for asset in ("style.css", "logo-light.svg", "favicon.svg"):
+            self.assertIn('property="og:image"', htext)
+            self.assertIn('name="twitter:card" content="summary_large_image"', htext)
+            self.assertIn('class="table-scroll"', htext)
+            for asset in ("style.css", "logo-light.svg", "logo-dark.svg", "favicon.svg", "og-image.png"):
                 self.assertTrue((html_path.parent / f"{prefix}{asset}").resolve().is_file())
+
+        # Design Language v1.0.0 & OG PNG checks.
+        css_text = (REPO_ROOT / "docs/style.css").read_text(encoding="utf-8")
+        for token in ("RunTwice Design Language v1.0.0", "#0f172a", "prefers-color-scheme: dark", "#080e1a", "--rt-accent: #006b5b"):
+            self.assertIn(token, css_text)
+        og_bytes = (REPO_ROOT / "docs/og-image.png").read_bytes()
+        self.assertTrue(og_bytes.startswith(b"\x89PNG\r\n\x1a\n"))
+        w = int.from_bytes(og_bytes[16:20], "big")
+        h = int.from_bytes(og_bytes[20:24], "big")
+        self.assertEqual((w, h), (1200, 630))
 
         # Sitemap XML & robots.txt verification.
         sitemap_path = REPO_ROOT / "docs/sitemap.xml"
