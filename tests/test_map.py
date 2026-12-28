@@ -193,6 +193,9 @@ class MapAndSkillTests(unittest.TestCase):
             page = home / "test-prioritization/index.html"
             guide = page.read_text(encoding="utf-8")
             self.assertIn(f'<link rel="canonical" href="{url}">', guide)
+            self.assertIn('id="calculator"', guide)
+            self.assertIn('priority.js"', guide)
+            self.assertEqual(guide.count("<output>"), 3)
             for raw_target in REL_HTML_ATTR_RE.findall(guide):
                 if not _is_external(raw_target):
                     dest = page.parent / raw_target.split("#", 1)[0]

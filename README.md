@@ -133,7 +133,7 @@ Use `runtwice map` to browse 16 lightweight method cards (`runtwice map <topic>`
 
 ## Does ranking tests save time?
 
-In a [small prioritization pilot](benchmarks/prioritization.md), an agent moved the SQLite failure from third to first. The tests exposed it in 0.18 seconds instead of 0.61, but a separate planning call took 25 seconds. For a small suite, run it directly. For long suites, measure both costs.
+In a [small prioritization pilot](benchmarks/prioritization.md), an agent moved the SQLite failure from third to first. The tests exposed it in 0.18 seconds instead of 0.61, but a separate planning call took 25 seconds. For a small suite, run it directly. For long suites, [compare the cost of swapping two groups](https://runtwice.github.io/runtwice/test-prioritization/#calculator).
 
 ## How we check RunTwice
 

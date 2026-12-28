@@ -9,7 +9,7 @@ Start with the user's question. Read the diff, the requirement, relevant tests a
 
 ## Rank by the next useful answer
 
-When order matters, compare the available checks by the impact and likelihood of a regression they can uniquely expose, the clarity of a failure, and the extra time to get a result. Count setup and planning. Group checks that share a build. Prefer a cheap direct check over redundant coverage. Keep an expensive check near the front if it is the only way to catch a serious failure. Avoid invented scores. Checks at different stages (before vs after commit, first vs second attempt) can catch different failures even when their names look alike. If planning costs more than running a small suite, run the suite directly.
+When order matters, compare the available checks by the impact and likelihood of a regression they can uniquely expose, the clarity of a failure, and the extra time to get a result. Count setup and planning. Group checks that share a build. Prefer a cheap direct check over redundant coverage. Keep an expensive check near the front if it is the only way to catch a serious failure. Avoid invented scores. Checks at different stages (before vs after commit, first vs second attempt) can catch different failures even when their names look alike. If planning costs more than running a small suite, run the suite directly. For a long CI job, look inside the slowest stage for a focused early check. Keep independent work running while you decide.
 
 ## Pick a first check
 

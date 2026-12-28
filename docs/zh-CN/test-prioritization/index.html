@@ -45,7 +45,7 @@
         <p class="intro">先想想这次改动最怕出什么错。能抓住这个错误的测试里，优先跑准备成本低、结果明确的那一项。比如下单从一次提交改成两次，就在扣库存后中断，再用同一个请求 ID 重试。</p>
         <div class="actions">
           <a class="cta" href="#replay">复跑示例 <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="#agent">交给 Agent</a>
+          <a class="secondary" href="#calculator">计算排序收益</a>
         </div>
       </div>
       <figure>
@@ -94,6 +94,28 @@ python -m unittest tests.test_retry_example</code></pre>
       </div>
     </section>
 
+    <section class="wrap columns" id="calculator">
+      <div>
+        <p class="label">测试排序计算器</p>
+        <h2>交换两组测试，能省多少时间？</h2>
+        <p>原来先跑 A 再跑 B，现在试试把 B 放在前面。规划时间只填实际阻塞执行的部分。默认值仅用于演示。</p>
+      </div>
+      <div>
+        <div class="costs">
+          <label>A 组耗时（秒）<input type="number" min="0" max="10000000" step="0.01" required value="22"></label>
+          <label>B 组耗时（秒）<input type="number" min="0" max="10000000" step="0.01" required value="1286"></label>
+          <label>额外规划（秒）<input type="number" min="0" max="10000000" step="0.01" required value="23"></label>
+        </div>
+        <p role="alert" hidden>请输入 0 到 1000 万秒之间的数字，最多保留两位小数。</p>
+        <dl>
+          <div><dt>只有 B 失败</dt><dd><output>—</output></dd></div>
+          <div><dt>只有 A 失败</dt><dd><output>—</output></dd></div>
+          <div><dt>两组都通过</dt><dd><output>—</output></dd></div>
+        </dl>
+        <p>如果只有 B 失败，最多能节省 A 的耗时减去额外规划时间。这里假定两组相互独立、串行执行、换序后各自耗时不变，每组结束时才返回结果。并行任务请按真实时间线比较。</p>
+      </div>
+    </section>
+
     <section class="wrap columns" id="cost">
       <div>
         <p class="label">成本和收益</p>
@@ -108,7 +130,7 @@ python -m unittest tests.test_retry_example</code></pre>
           <dt>总成本和漏检</dt>
           <dd>分别记录选测试花的时间和跑完整套测试花的时间，再核对完整 CI 后来发现了哪些遗漏。更早看到失败，不代表整套测试跑得更快。</dd>
         </dl>
-        <p style="margin-top:1em">在本地试验中，Agent 把 SQLite 示例里第一个失败从第三项提到第一项，测试少等了 0.43 秒。单独调用 Agent 却花了约 25 秒。<a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md">查看三组实测及局限</a>。</p>
+        <p>在本地试验中，Agent 把 SQLite 示例里第一个失败从第三项提到第一项，测试少等了 0.43 秒。单独调用 Agent 却花了约 25 秒。<a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md">查看三组实测及局限</a>。</p>
       </div>
     </section>
   </main>
@@ -120,5 +142,6 @@ python -m unittest tests.test_retry_example</code></pre>
       <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR 验证模板</a>
     </nav>
   </footer>
+  <script src="../../priority.js"></script>
 </body>
 </html>

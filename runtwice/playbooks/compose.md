@@ -15,6 +15,10 @@ A full regression run is slow, the change crosses modules, or the user has a lim
 
 A change splits a stock update and its receipt into separate writes. A normal order and a retry after the final commit could both pass. Try a reconnect between the two writes first, then the normal order as a control. Expect one deduction and one receipt. If a layer is expensive to start, run the related cases together. Reconsider the next test after each result.
 
+**When reordering cannot pay off**
+
+If a 22-second test group runs before a 20-minute group, moving the long group first saves at most 22 seconds when only that group fails. An extra 23 seconds of blocking planning would consume the entire gain. Try a targeted case from the long group while the rest of CI proceeds. Compare actual timelines for parallel jobs.
+
 **Independent oracle**
 
 For a fix, compare the same input with a documented rule on both revisions. If a new test claims to improve detection, compare the original and expanded suites against the same two implementations.

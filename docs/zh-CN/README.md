@@ -134,7 +134,7 @@ bash examples/02-reject-a-false-green/run.sh
 
 ## 给测试排序真的能省时间吗？
 
-在[一轮小规模试验](../../benchmarks/prioritization.md)里，Agent 把 SQLite 示例中能发现问题的测试从第三项提前到第一项。看到失败的时间从 0.61 秒缩短到 0.18 秒，但单独调用 Agent 排序花了 25 秒。小套件直接跑更划算。对长流程，判断收益时也要算上规划时间。
+在[一轮小规模试验](../../benchmarks/prioritization.md)里，Agent 把 SQLite 示例中能发现问题的测试从第三项提前到第一项。看到失败的时间从 0.61 秒缩短到 0.18 秒，但单独调用 Agent 排序花了 25 秒。小套件直接跑更划算。对长流程，可以先[算算交换两个测试组能省多少时间](https://runtwice.github.io/runtwice/zh-CN/test-prioritization/#calculator)。
 
 ## 我们如何验证 RunTwice
 

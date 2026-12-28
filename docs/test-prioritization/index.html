@@ -45,7 +45,7 @@
         <p class="intro">Identify the most costly mistake this change could cause. Among the tests that can catch it, start with one that gives a clear result with little setup. If an order now commits in two steps, interrupt it after the stock update and retry with the same request ID.</p>
         <div class="actions">
           <a class="cta" href="#replay">Run the example <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="#agent">Ask your agent</a>
+          <a class="secondary" href="#calculator">Compare costs</a>
         </div>
       </div>
       <figure>
@@ -94,6 +94,28 @@ python -m unittest tests.test_retry_example</code></pre>
       </div>
     </section>
 
+    <section class="wrap columns" id="calculator">
+      <div>
+        <p class="label">Test order calculator</p>
+        <h2>Would swapping two test groups help?</h2>
+        <p>Suppose A runs before B. Try putting B first. Count only the extra planning time that blocks execution. The starting values are illustrative.</p>
+      </div>
+      <div>
+        <div class="costs">
+          <label>Group A (s)<input type="number" min="0" max="10000000" step="0.01" required value="22"></label>
+          <label>Group B (s)<input type="number" min="0" max="10000000" step="0.01" required value="1286"></label>
+          <label>Extra planning (s)<input type="number" min="0" max="10000000" step="0.01" required value="23"></label>
+        </div>
+        <p role="alert" hidden>Enter 0 to 10,000,000 seconds, with up to two decimal places.</p>
+        <dl>
+          <div><dt>Only B fails</dt><dd><output>—</output></dd></div>
+          <div><dt>Only A fails</dt><dd><output>—</output></dd></div>
+          <div><dt>Both pass</dt><dd><output>—</output></dd></div>
+        </dl>
+        <p>When only B fails, the most you can save is A’s duration minus planning time. Assume two independent, sequential groups with the same durations in either order and results reported at group completion. For parallel jobs, compare actual timelines.</p>
+      </div>
+    </section>
+
     <section class="wrap columns" id="cost">
       <div>
         <p class="label">Cost and payoff</p>
@@ -108,7 +130,7 @@ python -m unittest tests.test_retry_example</code></pre>
           <dt>Total cost and missed failures</dt>
           <dd>Record planning time and total runner time separately. Check what the full CI run caught later. A different order can reveal a failure sooner while the full suite takes just as long.</dd>
         </dl>
-        <p style="margin-top:1em">In a local pilot, an agent moved the first SQLite failure from third to first, saving 0.43 seconds of test execution. Asking for that order separately took about 25 seconds. <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md">See all three cases and limitations</a>.</p>
+        <p>In a local pilot, an agent moved the first SQLite failure from third to first, saving 0.43 seconds of test execution. Asking for that order separately took about 25 seconds. <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md">See all three cases and limitations</a>.</p>
       </div>
     </section>
   </main>
@@ -120,5 +142,6 @@ python -m unittest tests.test_retry_example</code></pre>
       <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR evidence template</a>
     </nav>
   </footer>
+  <script src="../priority.js"></script>
 </body>
 </html>
