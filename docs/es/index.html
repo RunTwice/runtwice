@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f1c30">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
   <title>RunTwice | Demuestra que tus pruebas detectan los bugs que importan</title>
   <meta name="description" content="Un CLI ligero para comprobar que tus pruebas realmente fallan cuando se rompe el comportamiento crítico, con mutaciones semánticas aisladas, tarjetas de método concisas y auditoría opcional de simulaciones.">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -31,12 +32,18 @@
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunTwice: Demuestra que tus pruebas detectan los fallos importantes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body data-copy="Copiar" data-copied="Copiado" data-copy-fallback="Selecciona para copiar">
   <a class="skip" href="#main">Saltar al contenido</a>
   <header class="wrap">
-    <a class="brand" href="./"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></a>
+    <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="Principal">
       <a href="#start">Inicio rápido</a>
       <a href="#guides">Guías</a>
@@ -69,6 +76,7 @@
       </div>
       <figure>
         <div class="file"><span>pricing.py</span><span>Un carácter modificado</span></div>
+        <div class="table-scroll">
         <table>
           <caption>10% de descuento en pedidos de 100 o más</caption>
           <thead>
@@ -80,6 +88,7 @@
             <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
           </tbody>
         </table>
+        </div>
         <figcaption>Solo el pedido de exactamente 100 pierde el descuento. ¿Lo notarían tus pruebas?</figcaption>
       </figure>
     </div>

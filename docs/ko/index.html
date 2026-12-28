@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f1c30">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
   <title>RunTwice | 테스트가 중요한 버그를 잡아내는지 증명하세요</title>
   <meta name="description" content="격리된 임시 복사본에서 표적 의미적 결함을 실행해 핵심 동작이 깨졌을 때 테스트가 실제로 실패하는지 확인하는 가벼운 크로스 언어 CLI입니다.">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -31,12 +32,18 @@
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunTwice: 테스트가 중요한 버그를 실제로 잡는지 증명하세요">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body data-copy="복사" data-copied="복사됨" data-copy-fallback="직접 선택해 복사">
   <a class="skip" href="#main">본문으로 건너뛰기</a>
   <header class="wrap">
-    <a class="brand" href="./"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></a>
+    <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="주요 탐색">
       <a href="#start">빠른 시작</a>
       <a href="#guides">가이드</a>
@@ -69,6 +76,7 @@
       </div>
       <figure>
         <div class="file"><span>pricing.py</span><span>한 글자 변경</span></div>
+        <div class="table-scroll">
         <table>
           <caption>100 이상 주문 시 10% 할인</caption>
           <thead>
@@ -80,6 +88,7 @@
             <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
           </tbody>
         </table>
+        </div>
         <figcaption>정확히 100인 주문만 할인을 잃습니다. 기존 테스트가 알아챌까요?</figcaption>
       </figure>
     </div>

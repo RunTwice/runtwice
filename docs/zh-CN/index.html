@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f1c30">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
   <title>RunTwice | 证明你的测试真能抓住关键 Bug</title>
   <meta name="description" content="轻量的跨语言 CLI，通过在隔离临时副本中执行定向语义故障检查，验证测试是否真的会因关键行为损坏而失败；并提供精简方法卡与可选的仿真回执校验器。">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -31,12 +32,18 @@
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunTwice：证明你的测试真能抓住关键 Bug">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body data-copy="复制" data-copied="已复制" data-copy-fallback="请手动选择复制">
   <a class="skip" href="#main">跳到正文</a>
   <header class="wrap">
-    <a class="brand" href="./"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></a>
+    <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="主导航">
       <a href="#start">快速开始</a>
       <a href="#guides">使用指南</a>
@@ -69,6 +76,7 @@
       </div>
       <figure>
         <div class="file"><span>pricing.py</span><span>仅改动一个字符</span></div>
+        <div class="table-scroll">
         <table>
           <caption>订单满 100 享 9 折</caption>
           <thead>
@@ -80,6 +88,7 @@
             <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
           </tbody>
         </table>
+        </div>
         <figcaption>只有金额恰好为 100 的订单会丢失折扣。你的测试能发现吗？</figcaption>
       </figure>
     </div>
