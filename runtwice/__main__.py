@@ -39,9 +39,18 @@ def _print_patches(report: dict) -> None:
             print(f"    line {cand['line']} ({cand['difference']}): {cand['exact']!r}")
         if err.get("matched_lines"):
             print(f"    matched_lines: {err['matched_lines']}")
+    for w in report.get("warnings", []):
+        if isinstance(w, dict) and w.get("code") == "high_skip_ratio":
+            print(f"  [warning      ] high_skip_ratio: executed={w['executed']} skipped={w['skipped']} ratio={w['ratio']}")
+        else:
+            print(f"  [warning      ] {w}")
     for r in report.get("results", []):
         desc = f" — {r['description']}" if r.get("description") else ""
-        detail = f" | {r['detail']}" if r.get("detail") and r["outcome"] in ("killed", "compile_error", "timeout", "unattributed") else ""
+        detail = (
+            f" | {r['detail']}"
+            if r.get("detail") and r["outcome"] in ("killed", "compile_error", "timeout", "unattributed", "inconclusive")
+            else ""
+        )
         print(f"  [{r['outcome']:13s}] {r['id']} ({r['file']}, {r['seconds']}s){desc}{detail}")
     if report.get("untested_ids"):
         print("  untested: " + ", ".join(report["untested_ids"]))
@@ -112,15 +121,16 @@ def build_parser() -> argparse.ArgumentParser:
     # 2. patches
     pat_p = sub.add_parser(
         "patches",
-        help="inject semantic fault patches in a hardlink sandbox (any language)",
+        help="inject semantic fault patches in an isolated CoW/copy sandbox (any language)",
         epilog=(
             "Input JSON schema (array or {\"patches\": [...]}):\n"
             '  [{"id":"drop-guard","file":"path/to/file.go","description":"optional",'
             '"find":"exact unique snippet","replace":"mutated snippet"}]\n'
             "Run with --demo for a self-contained example. A survivor means fail.\n"
             "A compile_error, timeout, untested patch or unattributed exit alone means inconclusive.\n"
-            "Sandbox excludes .git/target/build/dist and symlinks node_modules/.venv/venv; avoid overwriting\n"
-            "hardlinked files in non-excluded dirs from --build-cmd.\n"
+            "Sandbox clones source/test files via CoW reflink or copy (never hardlinks), excludes .git/target/build/dist,\n"
+            "and symlinks node_modules/.venv/venv. Sets RUNTWICE_CACHE_DIR and RUNTWICE_TEST_SUMMARY per invocation.\n"
+            "Use --test-report go-json|vitest-json|summary with --require-execution to catch 0-test or skipped runs.\n"
             "For pnpm/yarn/npm workspaces, pass the monorepo root as --root and filter the package in --test-cmd."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -128,12 +138,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pat_p.add_argument("source", nargs="?", metavar="FILE_OR_DASH", help="JSON patch list file or - for stdin")
     pat_p.add_argument("--demo", action="store_true", help="try two example tests in a temporary project")
-    pat_p.add_argument("--root", default=".", help="workspace root to clone via hardlinks")
+    pat_p.add_argument("--root", default=".", help="workspace root to clone via CoW reflink or copy")
     pat_p.add_argument("--build-cmd", help="optional build/typecheck command run before --test-cmd")
     pat_p.add_argument("--test-cmd", default="", help="shell command that exits 0 on pass (optional with --check)")
     pat_p.add_argument("--budget", type=float, default=60.0, help="seconds before stopping new patches (default 60)")
     pat_p.add_argument("--timeout", type=float, default=None, help="per-patch timeout in seconds (default: auto min(15s, max(2s, 4x baseline)))")
     pat_p.add_argument("--check", action="store_true", help="batch-validate all patches without running tests")
+    pat_p.add_argument("--test-report", choices=("go-json", "vitest-json", "summary"), default=None, help="structured test report format for 0-test/SKIP detection")
+    pat_p.add_argument("--require-execution", action="store_true", help="require observed executed test count > 0 on baseline and every mutant")
+    pat_p.add_argument("--min-executed", type=int, default=None, help="minimum executed test count (implies --require-execution)")
+    pat_p.add_argument("--require-test", action="append", default=[], dest="require_tests", help="require matching test name to execute (repeatable; implies --require-execution)")
+    pat_p.add_argument("--cargo-cache", choices=("none", "run"), default="none", help="use a per-run exclusive CARGO_TARGET_DIR inside RUNTWICE_CACHE_DIR")
     pat_p.add_argument("--json", action="store_true")
 
     # 3. audit
@@ -219,7 +234,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "patches":
         if args.demo:
-            if args.source or args.check or args.root != "." or args.test_cmd or args.build_cmd or args.budget != 60 or args.timeout is not None:
+            if (
+                args.source
+                or args.check
+                or args.root != "."
+                or args.test_cmd
+                or args.build_cmd
+                or args.budget != 60
+                or args.timeout is not None
+                or args.test_report is not None
+                or args.require_execution
+                or args.min_executed is not None
+                or args.require_tests
+                or args.cargo_cache != "none"
+            ):
                 parser.error("patches --demo accepts only --json")
             from .demo import run_demo
             report = run_demo()
@@ -245,6 +273,11 @@ def main(argv: list[str] | None = None) -> int:
             budget_s=args.budget,
             per_test_timeout_s=args.timeout,
             check_only=args.check,
+            test_report=args.test_report,
+            require_execution=args.require_execution,
+            min_executed=args.min_executed,
+            require_tests=args.require_tests,
+            cargo_cache=args.cargo_cache,
         )
         print(json.dumps(report)) if args.json else _print_patches(report)
         return _exit_for_verdict(report["verdict"])

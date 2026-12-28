@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -13,6 +14,14 @@ import tempfile
 import time
 from pathlib import Path
 
+from ._execution import (
+    detect_zero_tests,
+    evaluate_execution,
+    parse_go_json,
+    parse_summary_file,
+    parse_vitest_json,
+    public_execution,
+)
 from ._process import stop_command
 
 LINKED_DEP_DIRS = {"node_modules", ".venv", "venv"}
@@ -22,6 +31,10 @@ EXCLUDED_DIRS = {
     ".mypy_cache", ".pytest_cache", ".ruff_cache", ".runtwice", ".temp",
     "dist", "build", "target",
 } | LINKED_DEP_DIRS
+
+_FICLONE = 0x40049409
+_VALID_TEST_REPORTS = ("go-json", "vitest-json", "summary")
+_VALID_CARGO_CACHE = ("none", "run")
 
 _COMPILE_ERROR_PATTERNS = (
     re.compile(r"\[build failed\]|\[setup failed\]"),
@@ -134,14 +147,28 @@ def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
     return "unattributed", f"exit {returncode} without a recognized test failure{tail}"[:300]
 
 
-def _run_cmd(cmd: str, cwd: Path, timeout: float) -> tuple[str, float, str]:
+def _run_cmd(
+    cmd: str,
+    cwd: Path,
+    timeout: float,
+    *,
+    env_extra: dict[str, str] | None = None,
+    test_report: str | None = None,
+    summary_path: Path | None = None,
+    exec_out: dict | None = None,
+) -> tuple[str, float, str]:
     start = time.perf_counter()
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    # Hardlink sandboxes exclude .git; disable Go VCS stamping automatically if caller did not specify it.
+    # Isolated sandboxes exclude .git; disable Go VCS stamping automatically if caller did not specify it.
     goflags = env.get("GOFLAGS", "").strip()
     if "-buildvcs" not in goflags:
         env["GOFLAGS"] = f"{goflags} -buildvcs=false".strip()
+    if env_extra:
+        env.update(env_extra)
+    if summary_path is not None:
+        summary_path.unlink(missing_ok=True)
+        env["RUNTWICE_TEST_SUMMARY"] = str(summary_path)
     try:
         proc = subprocess.Popen(
             cmd,
@@ -155,25 +182,95 @@ def _run_cmd(cmd: str, cwd: Path, timeout: float) -> tuple[str, float, str]:
             start_new_session=os.name != "nt",
         )
     except OSError as exc:
+        if exec_out is not None:
+            exec_out["execution"] = None
+            exec_out["output_sha256"] = None
         return "unattributed", time.perf_counter() - start, f"could not start command: {exc}"
     try:
         out, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
         stop_command(proc)
+        if exec_out is not None:
+            exec_out["execution"] = None
+            exec_out["output_sha256"] = None
         return "timeout", time.perf_counter() - start, f"timed out after {timeout:.2f}s"
     elapsed = time.perf_counter() - start
+
+    digest = hashlib.sha256((out + "\n---stderr---\n" + err).encode("utf-8", errors="replace")).hexdigest()
+    exec_info = None
+    classify_out = out
+    if test_report == "go-json":
+        exec_info, classify_out = parse_go_json(out)
+    elif test_report == "vitest-json":
+        exec_info = parse_vitest_json(out)
+    elif test_report == "summary":
+        exec_info = parse_summary_file(summary_path) if summary_path is not None else None
+    elif summary_path is not None and summary_path.is_file():
+        exec_info = parse_summary_file(summary_path)
+    elif proc.returncode == 0:
+        exec_info = detect_zero_tests(out, err)
+
+    if exec_out is not None:
+        exec_out["execution"] = exec_info
+        exec_out["output_sha256"] = digest
+
     if proc.returncode == 0:
         return "pass", elapsed, ""
-    status, detail = _classify_failure(out, err, proc.returncode)
+    status, detail = _classify_failure(classify_out, err, proc.returncode)
+    if (
+        status == "unattributed"
+        and exec_info is not None
+        and exec_info.get("status") == "observed"
+        and (exec_info.get("failed") or 0) > 0
+    ):
+        failed_names = exec_info.get("failed_tests") or []
+        summary_fail = ", ".join(failed_names[:3]) if failed_names else f"{exec_info['failed']} failed"
+        return "fail", elapsed, f"FAILED ({exec_info['source']}): {summary_fail}"[:300]
     return status, elapsed, detail
 
 
-def _hardlink_or_copy(src: str, dst: str) -> str:
+def _try_reflink(src: str, dst: str) -> bool:
+    if not sys.platform.startswith("linux"):
+        return False
+    import fcntl
+
+    src_fd = dst_fd = None
     try:
-        os.link(src, dst)
-        return dst
+        src_fd = os.open(src, os.O_RDONLY)
+        dst_fd = os.open(dst, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        fcntl.ioctl(dst_fd, _FICLONE, src_fd)
+        return True
     except OSError:
-        return shutil.copy2(src, dst)
+        try:
+            os.unlink(dst)
+        except OSError:
+            pass
+        return False
+    finally:
+        if dst_fd is not None:
+            os.close(dst_fd)
+        if src_fd is not None:
+            os.close(src_fd)
+
+
+def _copy_or_reflink(src: str, dst: str, cow_state: dict) -> str:
+    """Copy src to dst using CoW reflink when supported, otherwise real file copy (never os.link)."""
+    if cow_state["supported"]:
+        if _try_reflink(src, dst):
+            shutil.copystat(src, dst, follow_symlinks=True)
+            cow_state["used_reflink"] = True
+            return dst
+        cow_state["supported"] = False
+    return shutil.copy2(src, dst)
+
+
+def _write_and_bump_mtime(path: Path, text: str, prev_mtime_ns: int) -> int:
+    """Unlink, write text, and advance mtime monotonically so mtime-based compilers always rebuild."""
+    path.unlink(missing_ok=True)
+    path.write_text(text, encoding="utf-8")
+    new_ns = max(time.time_ns(), prev_mtime_ns + 1_000_000_000)
+    os.utime(path, ns=(new_ns, new_ns))
+    return new_ns
 
 
 def _validate_patch_target(base: Path, rel: str, pid: str) -> tuple[Path, str]:
@@ -306,13 +403,39 @@ def _workspace_escape_hint(base: Path) -> str | None:
     return None
 
 
-def _copy_workspace(src: Path, dst: Path) -> None:
+def _copy_workspace(src: Path, dst: Path) -> str:
+    cow_state = {"supported": sys.platform.startswith("linux"), "used_reflink": False}
+
     def _ignore(_dir: str, names: list[str]) -> set[str]:
         return {n for n in names if n in EXCLUDED_DIRS}
 
-    shutil.copytree(src, dst, ignore=_ignore, symlinks=True, copy_function=_hardlink_or_copy)
+    def _copy_fn(s: str, d: str) -> str:
+        return _copy_or_reflink(s, d, cow_state)
+
+    shutil.copytree(src, dst, ignore=_ignore, symlinks=True, copy_function=_copy_fn)
     _rewrite_internal_symlinks(src, dst)
     _link_dependency_dirs(src, dst)
+    return "reflink" if cow_state["used_reflink"] else "copy"
+
+
+def _read_git_rev(base: Path) -> str | None:
+    if not (base / ".git").exists():
+        return None
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(base),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0:
+            rev = proc.stdout.strip()
+            return rev or None
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
 
 
 def _load_patches(source: str | os.PathLike[str]) -> list[dict]:
@@ -321,29 +444,21 @@ def _load_patches(source: str | os.PathLike[str]) -> list[dict]:
     else:
         raw = Path(source).read_bytes()
     data = json.loads(raw.decode("utf-8"))
-    if isinstance(data, dict) and isinstance(data.get("patches"), list):
-        items = data["patches"]
-    elif isinstance(data, list):
-        items = data
-    else:
-        raise ValueError("patches JSON must be a list or an object with a 'patches' array")
-    if not items:
-        raise ValueError("patches list cannot be empty")
-    return items
+    if isinstance(data, dict) and "patches" in data:
+        data = data["patches"]
+    if not isinstance(data, list) or not data:
+        raise ValueError("patches JSON must be a non-empty array or {'patches': [...]}")
+    return data
 
 
 def _find_candidates(orig: str, find_s: str, limit: int = 3) -> list[dict]:
-    """Return exact source lines close to find_s so callers can retry without fuzzy auto-patching."""
-    target_line = ""
-    for ln in find_s.splitlines():
-        if ln.strip():
-            target_line = ln
-            break
-    if not target_line:
-        target_line = find_s
-    t_strip = target_line.strip()
-    t_norm = " ".join(target_line.split())
     candidates: list[dict] = []
+    target_lines = [ln for ln in find_s.splitlines() if ln.strip()]
+    if not target_lines:
+        return candidates
+    needle = target_lines[0]
+    t_strip = needle.strip()
+    t_norm = " ".join(needle.split())
     exact_norm_hits: list[tuple[int, str, str]] = []
     sub_hits: list[tuple[int, str, str]] = []
     lines = orig.splitlines()
@@ -384,11 +499,16 @@ def run_semantic_patches(
     budget_s: float = 60.0,
     per_test_timeout_s: float | None = None,
     check_only: bool = False,
+    test_report: str | None = None,
+    require_execution: bool = False,
+    min_executed: int | None = None,
+    require_tests: tuple[str, ...] | list[str] = (),
+    cargo_cache: str = "none",
 ) -> dict:
-    """Apply semantic fault patches one-by-one in an isolated hardlink copy (any language).
+    """Apply semantic fault patches one-by-one in an isolated CoW/copy sandbox (any language).
 
-    Note: Non-patched files are hardlinked for speed, so --test-cmd/--build-cmd must not mutate
-    unpatched workspace files in place. Patched files are always unlinked before writing.
+    Source and test files are cloned via copy-on-write reflink when available or copied directly
+    (never hardlinked). Dependency directories (node_modules/.venv/venv) remain symlinked.
     """
     started = time.perf_counter()
     try:
@@ -399,9 +519,18 @@ def run_semantic_patches(
             per_test_timeout_s is not None and (not math.isfinite(per_test_timeout_s) or per_test_timeout_s <= 0)
         ):
             raise ValueError("budget_s and per_test_timeout_s must be finite and > 0")
+        if test_report is not None and test_report not in _VALID_TEST_REPORTS:
+            raise ValueError(f"unsupported --test-report {test_report!r}; choose from: {', '.join(_VALID_TEST_REPORTS)}")
+        if min_executed is not None and (isinstance(min_executed, bool) or not isinstance(min_executed, int) or min_executed < 1):
+            raise ValueError(f"min_executed must be an integer >= 1 (got {min_executed!r})")
+        if cargo_cache not in _VALID_CARGO_CACHE:
+            raise ValueError(f"unsupported --cargo-cache {cargo_cache!r}; choose from: {', '.join(_VALID_CARGO_CACHE)}")
         raw_patches = _load_patches(patches_source)
     except (OSError, ValueError, RuntimeError) as exc:
         return {"verdict": "invalid", "reason": str(exc)}
+
+    req_tests = tuple(t for t in require_tests if isinstance(t, str) and t)
+    effective_require_exec = require_execution or (min_executed is not None) or bool(req_tests)
 
     validated: list[dict] = []
     errors: list[dict] = []
@@ -470,6 +599,9 @@ def run_semantic_patches(
         return {"verdict": "invalid", "reason": summary, "errors": errors}
 
     ws_hint = _workspace_escape_hint(base)
+    warnings: list = []
+    if ws_hint:
+        warnings.append(ws_hint)
     if check_only:
         out_chk: dict = {
             "verdict": "pass",
@@ -477,37 +609,83 @@ def run_semantic_patches(
             "total_patches": len(validated),
             "checked_only": True,
         }
-        if ws_hint:
-            out_chk["warnings"] = [ws_hint]
+        if warnings:
+            out_chk["warnings"] = warnings
         return out_chk
     if not test_cmd:
         return {"verdict": "invalid", "reason": "--test-cmd is required unless --check is set"}
 
     with tempfile.TemporaryDirectory(prefix="runtwice-patches-") as tmp:
-        work = Path(tmp) / "work"
+        tmp_path = Path(tmp)
+        work = tmp_path / "work"
+        cache_dir = tmp_path / "cache"
+        reports_dir = tmp_path / "reports"
+        cache_dir.mkdir()
+        reports_dir.mkdir()
         try:
-            _copy_workspace(base, work)
+            isolation_mode = _copy_workspace(base, work)
         except (OSError, ValueError, RuntimeError) as exc:
             return {"verdict": "invalid", "reason": str(exc)}
+
+        env_extra = {"RUNTWICE_CACHE_DIR": str(cache_dir)}
+        if cargo_cache == "run":
+            cargo_target = cache_dir / "cargo-target"
+            cargo_target.mkdir()
+            env_extra["CARGO_TARGET_DIR"] = str(cargo_target)
 
         base_timeout = 15.0 if per_test_timeout_s is None else per_test_timeout_s
         build_sec = 0.0
         if build_cmd:
-            b_status, build_sec, b_err = _run_cmd(build_cmd, work, base_timeout)
+            b_status, build_sec, b_err = _run_cmd(
+                build_cmd, work, base_timeout, env_extra=env_extra
+            )
             if b_status != "pass":
                 return {
                     "verdict": "invalid",
                     "reason": f"baseline build command failed ({b_status}): {b_err}",
                     "baseline_seconds": round(build_sec, 4),
+                    "isolation_mode": isolation_mode,
                 }
 
-        base_status, base_sec, base_err = _run_cmd(test_cmd, work, base_timeout)
+        base_exec_out: dict = {}
+        base_summary_path = reports_dir / "summary-baseline.json"
+        base_status, base_sec, base_err = _run_cmd(
+            test_cmd,
+            work,
+            base_timeout,
+            env_extra=env_extra,
+            test_report=test_report,
+            summary_path=base_summary_path,
+            exec_out=base_exec_out,
+        )
+        base_exec_info = base_exec_out.get("execution")
         if base_status != "pass":
             hint = f"; {ws_hint}" if ws_hint else ""
             return {
                 "verdict": "invalid",
                 "reason": f"baseline test command failed ({base_status}): {base_err}{hint}",
                 "baseline_seconds": round(build_sec + base_sec, 4),
+                "isolation_mode": isolation_mode,
+                "baseline_execution": public_execution(base_exec_info),
+            }
+
+        base_exec_err, base_exec_warn = evaluate_execution(
+            base_exec_info,
+            label="baseline",
+            require_execution=effective_require_exec,
+            min_executed=min_executed,
+            require_tests=req_tests,
+        )
+        if base_exec_warn:
+            warnings.append(base_exec_warn)
+        if base_exec_err:
+            return {
+                "verdict": "invalid",
+                "reason": base_exec_err,
+                "baseline_seconds": round(build_sec + base_sec, 4),
+                "isolation_mode": isolation_mode,
+                "baseline_execution": public_execution(base_exec_info),
+                "warnings": warnings,
             }
 
         patch_timeout = (
@@ -519,36 +697,61 @@ def run_semantic_patches(
         survived = 0
         compile_errors = 0
         unattributed = 0
+        inconclusive_count = 0
         timeouts = 0
         tested = 0
         results: list[dict] = []
         budget_stopped = False
+        file_mtimes: dict[str, int] = {}
 
-        for p in validated:
+        for idx, p in enumerate(validated):
             if (time.perf_counter() - started) >= budget_s:
                 budget_stopped = True
                 break
             wtarget = work / p["file"]
             if wtarget.is_symlink():
                 return {"verdict": "invalid", "reason": f"patch {p['id']!r}: refusing to write through symlink {p['file']}"}
-            # Always unlink first so hardlinked source files in the original repo are never mutated.
-            wtarget.unlink(missing_ok=True)
-            wtarget.write_text(p["patched"], encoding="utf-8")
+            prev_ns = file_mtimes.get(p["file"])
+            if prev_ns is None:
+                prev_ns = wtarget.stat().st_mtime_ns if wtarget.exists() else time.time_ns()
+            prev_ns = _write_and_bump_mtime(wtarget, p["patched"], prev_ns)
+            file_mtimes[p["file"]] = prev_ns
+            m_exec_out: dict = {}
+            m_summary_path = reports_dir / f"summary-{idx}.json"
             try:
                 if build_cmd:
-                    b_status, b_sec, b_err = _run_cmd(build_cmd, work, patch_timeout)
+                    b_status, b_sec, b_err = _run_cmd(
+                        build_cmd, work, patch_timeout, env_extra=env_extra
+                    )
                     if b_status != "pass":
                         status = "timeout" if b_status == "timeout" else "compile_error"
                         sec = b_sec
                         err = b_err
                     else:
-                        status, t_sec, err = _run_cmd(test_cmd, work, patch_timeout)
+                        status, t_sec, err = _run_cmd(
+                            test_cmd,
+                            work,
+                            patch_timeout,
+                            env_extra=env_extra,
+                            test_report=test_report,
+                            summary_path=m_summary_path,
+                            exec_out=m_exec_out,
+                        )
                         sec = b_sec + t_sec
                 else:
-                    status, sec, err = _run_cmd(test_cmd, work, patch_timeout)
+                    status, sec, err = _run_cmd(
+                        test_cmd,
+                        work,
+                        patch_timeout,
+                        env_extra=env_extra,
+                        test_report=test_report,
+                        summary_path=m_summary_path,
+                        exec_out=m_exec_out,
+                    )
             finally:
-                wtarget.unlink(missing_ok=True)
-                wtarget.write_text(p["original"], encoding="utf-8")
+                file_mtimes[p["file"]] = _write_and_bump_mtime(wtarget, p["original"], file_mtimes[p["file"]])
+
+            m_exec_info = m_exec_out.get("execution")
             tested += 1
             if status == "fail":
                 killed += 1
@@ -560,26 +763,57 @@ def run_semantic_patches(
                 timeouts += 1
                 outcome = "timeout"
             elif status == "pass":
-                survived += 1
-                outcome = "survived"
+                m_exec_err, _m_warn = evaluate_execution(
+                    m_exec_info,
+                    label=f"mutant {p['id']!r}",
+                    require_execution=effective_require_exec,
+                    min_executed=min_executed,
+                    require_tests=req_tests,
+                )
+                if m_exec_err:
+                    inconclusive_count += 1
+                    outcome = "inconclusive"
+                    err = m_exec_err
+                else:
+                    survived += 1
+                    outcome = "survived"
             else:
                 unattributed += 1
                 outcome = "unattributed"
-            results.append({
+            entry: dict = {
                 "id": p["id"],
                 "file": p["file"],
                 "description": p["description"],
                 "outcome": outcome,
                 "seconds": round(sec, 4),
                 "detail": err,
-            })
+            }
+            if m_exec_out.get("output_sha256"):
+                entry["output_sha256"] = m_exec_out["output_sha256"]
+            if m_exec_info is not None:
+                entry["execution"] = public_execution(m_exec_info)
+            results.append(entry)
 
     elapsed = round(time.perf_counter() - started, 4)
     untested_ids = [p["id"] for p in validated[tested:]]
-    counts = (
-        f"killed={killed}, compile_error={compile_errors}, timeout={timeouts}, "
-        f"unattributed={unattributed}, untested={len(untested_ids)}"
+    complete = (
+        not budget_stopped
+        and tested == len(validated)
+        and compile_errors == 0
+        and timeouts == 0
+        and unattributed == 0
+        and inconclusive_count == 0
     )
+    parts = [
+        f"killed={killed}",
+        f"compile_error={compile_errors}",
+        f"timeout={timeouts}",
+        f"unattributed={unattributed}",
+    ]
+    if inconclusive_count:
+        parts.append(f"inconclusive={inconclusive_count}")
+    parts.append(f"untested={len(untested_ids)}")
+    counts = ", ".join(parts)
     if survived > 0:
         verdict = "fail"
         reason = f"{survived} of {tested} attempted patch(es) survived ({counts})"
@@ -591,9 +825,11 @@ def run_semantic_patches(
         cause = "budget expired" if budget_stopped else "incomplete evidence"
         reason = f"{cause} for {len(validated)} patch(es) ({counts})"
 
-    return {
+    report: dict = {
         "verdict": verdict,
         "reason": reason,
+        "complete": complete,
+        "isolation_mode": isolation_mode,
         "baseline_seconds": round(build_sec + base_sec, 4),
         "patch_timeout_seconds": round(patch_timeout, 4),
         "elapsed_seconds": elapsed,
@@ -603,8 +839,21 @@ def run_semantic_patches(
         "survived": survived,
         "compile_errors": compile_errors,
         "unattributed": unattributed,
+        "inconclusive": inconclusive_count,
         "timeout": timeouts,
         "budget_stopped": budget_stopped,
         "untested_ids": untested_ids,
+        "baseline_execution": public_execution(base_exec_info),
+        "evidence": {
+            "root": str(base),
+            "git_rev": _read_git_rev(base),
+            "build_cmd": build_cmd,
+            "test_cmd": test_cmd,
+            "test_report": test_report,
+            "cargo_cache": cargo_cache,
+        },
         "results": results,
     }
+    if warnings:
+        report["warnings"] = warnings
+    return report
