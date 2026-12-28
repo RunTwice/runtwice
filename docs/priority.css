@@ -1,0 +1,22 @@
+/* Add reading space to the guide while keeping the main site typography and theme. */
+.hero > div, .columns > div { min-width: 0; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.4rem; }
+.actions .secondary { margin-left: 0; }
+blockquote {
+  margin: 0 0 1.3rem;
+  border-left: 3px solid var(--rt-accent);
+  padding: .95rem 1.15rem;
+  background: var(--rt-accent-soft);
+  color: var(--rt-ink);
+  max-width: 65ch;
+}
+p + pre, p + dl { margin-top: 1.25rem; }
+table { table-layout: fixed; }
+th:first-child { width: 40%; }
+th, td { overflow-wrap: anywhere; }
+tbody td { white-space: nowrap; font-family: var(--mono); }
+@media (max-width: 420px) {
+  th, td { padding: .48rem .28rem; font-size: .88rem; }
+  thead th { font-size: .8rem; }
+  .file { gap: .4rem; }
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>回归测试该先跑哪一个？ | RunTwice</title>
+  <meta name="description" content="根据改动风险、测试结果的可靠性和执行成本安排回归测试。用可复跑的 SQLite 订单示例，看看哪项测试能发现重复扣库存，以及如何衡量发现问题的时间。">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/test-prioritization/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/test-prioritization/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/test-prioritization/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/test-prioritization/">
+  <meta property="og:title" content="回归测试该先跑哪一个？ | RunTwice">
+  <meta property="og:description" content="根据改动风险、测试结果的可靠性和执行成本安排回归测试。用可复跑的 SQLite 订单示例，看看哪项测试能发现重复扣库存，以及如何衡量发现问题的时间。">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/test-prioritization/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="主导航">
+      <a href="../#start">快速开始</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR 审查</a>
+      <a href="../../test-prioritization/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">回归测试优先级</p>
+        <h1>回归测试<span>该先跑哪一个？</span></h1>
+        <p class="intro">先想想这次改动最怕出什么错。能抓住这个错误的测试里，优先跑准备成本低、结果明确的那一项。比如下单从一次提交改成两次，就在扣库存后中断，再用同一个请求 ID 重试。</p>
+        <div class="actions">
+          <a class="cta" href="#replay">复跑示例 <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="#agent">交给 Agent</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>SQLite</span><span>1 笔订单 · 初始库存 2 件</span></div>
+        <table>
+          <caption>一笔订单，库存扣了两次？</caption>
+          <thead>
+            <tr><th scope="col">写入方式</th><th scope="col">重新打开后</th><th scope="col">重试后</th></tr>
+          </thead>
+          <tbody>
+            <tr class="boundary"><th scope="row">分两次提交</th><td>(1, 0)</td><td>(0, 1)</td></tr>
+            <tr><th scope="row">同一事务</th><td>(2, 0)</td><td>(1, 1)</td></tr>
+          </tbody>
+        </table>
+        <figcaption>每组数字表示（剩余库存，回执数）。一笔订单只买一件，结果应为 (1, 1)。分两次提交时，库存已扣，回执还没写，重试就会再扣一次。</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="agent">
+      <div>
+        <p class="label">选择测试</p>
+        <h2>用户会遇到什么问题？</h2>
+        <p>告诉编程 Agent 业务规则就够了。你不需要事先知道该用哪种测试方法。</p>
+      </div>
+      <div>
+        <blockquote>这次改动调整了扣库存和保存订单回执的时机。重试不能重复扣库存。你会先跑哪个现有测试？为什么？第一轮先用 60 秒，列出命令、实际结果和没跑的项，完整 CI 照常跑。</blockquote>
+        <p><strong>先在两次写入之间中断。</strong>这是示例中能触发错误的最短操作序列。重新打开数据库，检查有没有出现库存已扣、回执却没保存的情况。</p>
+        <p><strong>再跑两组对照。</strong>正常下单、最后提交成功但没收到回复，这两种情况下两套实现都得到 (1, 1)。它们能检查其他问题，却无法区分这两种写法。</p>
+        <p><a href="../#start">RunTwice 技能</a>提供选择思路。由你或 Agent 选出测试，再用项目原有的工具执行。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="replay">
+      <div>
+        <p class="label">复跑</p>
+        <h2>复现订单中断后的重试</h2>
+        <p>在 RunTwice 仓库根目录执行。只需 Python 3.10 以上版本和标准库中的 <code>sqlite3</code> 模块，示例可离线运行。</p>
+      </div>
+      <div>
+        <pre><code>python -m unittest -v -k disconnect_after_debit tests.test_retry_example</code></pre>
+        <p>确认输出包含 <code>Ran 1 test</code> 和 <code>OK</code>。<a href="https://github.com/RunTwice/runtwice/blob/main/tests/test_retry_example.py">这项回归测试</a>会核对表中的两行。通过意味着示例复现了分两次提交时的重复扣减，也验证了使用同一事务时只扣一次。</p>
+        <pre><code>python examples/04-retry-after-commit/demo.py
+python -m unittest tests.test_retry_example</code></pre>
+        <p><a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/demo.py">示例程序</a>用全新的 SQLite 文件为每种实现各复跑 5 个场景，核对完成后输出 <code>EXAMPLE_04_OK</code>。场景包括正常完成，以及分别在查询回执、扣库存、插入回执、最终提交后中断。</p>
+        <p>这个<a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md">有界模型</a>只考虑一个客户端、一个请求、最多一次关闭连接和一次重试。要判断实际改动是否修好问题，还得在真实项目里复跑。断电、多客户端并发和故障切换需要另外验证。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="cost">
+      <div>
+        <p class="label">成本和收益</p>
+        <h2>换个顺序，真的更早发现问题了吗？</h2>
+        <p>如果现成的一项小测试就能回答问题，直接跑。挑选测试本身也要花时间。</p>
+      </div>
+      <div>
+        <p>选定同一对有缺陷和已修复的版本，分别比较原有顺序、耗时短的先跑、按改动风险排序。使用同一组测试，保持环境、缓存状态和并行度一致。</p>
+        <dl>
+          <dt>多久发现目标错误</dt>
+          <dd>从选测试前开始计时，算上分析、构建、准备数据和执行，直到第一条能揭示目标错误的断言失败。全通过的运行单独记录。</dd>
+          <dt>总成本和漏检</dt>
+          <dd>分别记录选测试花的时间和跑完整套测试花的时间，再核对完整 CI 后来发现了哪些遗漏。更早看到失败，不代表整套测试跑得更快。</dd>
+        </dl>
+        <p style="margin-top:1em">在本地试验中，Agent 把 SQLite 示例里第一个失败从第三项提到第一项，测试少等了 0.43 秒。单独调用 Agent 却花了约 25 秒。<a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md">查看三组实测及局限</a>。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="项目资源">
+      <a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md">SQLite 示例</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">Agent 技能</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR 验证模板</a>
+    </nav>
+  </footer>
+</body>
+</html>

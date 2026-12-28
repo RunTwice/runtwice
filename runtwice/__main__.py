@@ -23,7 +23,15 @@ def _exit_for_verdict(verdict: str) -> int:
 
 
 def _print_map(data: dict) -> None:
-    print("Verification Method Cards (run `runtwice map <topic>` for one card):\n")
+    print("Start with the testing problem")
+    print("  Slow feedback                 runtwice map compose")
+    print("  Too many input combinations   runtwice map property")
+    print("  Green tests missed a bug      runtwice map mutation")
+    print("  Two paths should agree        runtwice map differential")
+    print("  Complex state transitions     runtwice map formal")
+    print("  Rare retry or recovery bugs   runtwice map dst")
+    print("  A query slows as data grows   runtwice map perf")
+    print("\nAll method cards (run `runtwice map <topic>` for one card)\n")
     for row in data["topics"]:
         cues_s = ", ".join(row["discovery_cues"])
         print(f"- {row['id']:12s} [{row['tier']:7s}|{row['status']:6s}] {row['title']}")
@@ -83,13 +91,15 @@ def _print_audit(report: dict, mode: str) -> None:
 def build_parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(
         prog="runtwice",
-        description="RunTwice — Prove that your tests catch the bugs that matter.",
+        description="RunTwice helps developers and coding agents choose focused checks and catch regressions earlier.",
         epilog=(
             "Examples:\n"
+            "  runtwice map --install-skill                        # Install the project skill\n"
+            "  runtwice map compose                                # Decide which tests to run first\n"
             "  runtwice patches --demo                             # Try the bundled discount example\n"
             "  runtwice map                                        # Browse 16 concise method cards\n"
             "  runtwice map dst                                    # Read one method card on demand\n"
-            "  runtwice patches faults.json --test-cmd 'pytest -q' # Prove tests catch semantic bugs\n"
+            "  runtwice patches faults.json --test-cmd 'pytest -q' # Check one plausible mistake\n"
             "  runtwice audit receipt.json --require-faults        # Reject false-green DST receipts\n\n"
             "Exit codes:\n"
             "  0  pass / reproduced / reproduced_drifted / fixed\n"

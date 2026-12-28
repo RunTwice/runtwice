@@ -176,7 +176,7 @@ section { border-top: 1px solid var(--rt-line); padding: clamp(2.7rem, 5vw, 4.2r
 .columns { grid-template-columns: 1fr 1.95fr; }
 pre { position: relative; padding: 1.25rem; font-size: .95rem; background: var(--rt-surface); border: 1px solid var(--rt-surface-border); color: var(--rt-ink); border-radius: 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
 pre:has(button) { padding-top: 2.5rem; }
-pre + p, details:not(.lang-menu), details p + pre { margin-top: 1rem; }
+p + pre, pre + p, details:not(.lang-menu), details summary + pre, details summary + p { margin-top: 1rem; }
 pre button { position: absolute; top: .42rem; right: .55rem; color: var(--rt-accent); background: transparent; border: 0; cursor: pointer; font: 600 .83rem system-ui, sans-serif; padding: .24rem .48rem; }
 pre button:hover { text-decoration: underline; }
 summary { font-weight: 600; color: var(--rt-accent); cursor: pointer; }

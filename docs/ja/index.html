@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
-  <title>RunTwice | 大切なバグをテストが捕まえられるか証明する</title>
-  <meta name="description" content="隔離された一時コピーで意味的フォールトを実行し、重要な振る舞いが壊れたときにテストが本当に失敗するかを検証する軽量・多言語対応 CLI。">
+  <title>RunTwice | 今あるテストで、デグレを早期に発見</title>
+  <meta name="description" content="RunTwice は開発者とコーディングエージェント向けのテストツールキットです。既存のテストランナーとスキル、16 枚の手法カードを使い、変更に関係するテストやプロパティベーステスト、ミューテーションテストでリグレッションを早期に発見します。">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/ja/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
   <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
-  <meta property="og:title" content="RunTwice | 大切なバグをテストが捕まえられるか証明する">
-  <meta property="og:description" content="1 文字だけの境界リグレッションで 2 つの緑のテストスイートを比較しましょう。">
+  <meta property="og:title" content="RunTwice | 今あるテストで、デグレを早期に発見">
+  <meta property="og:description" content="RunTwice は開発者とコーディングエージェント向けのテストツールキットです。既存のテストランナーとスキル、16 枚の手法カードを使い、変更に関係するテストやプロパティベーステスト、ミューテーションテストでリグレッションを早期に発見します。">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/ja/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice：本当に重要なバグをテストが検知できるか証明する">
+  <meta property="og:image:alt" content="RunTwice | 今あるテストで、デグレを早期に発見">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
@@ -68,10 +68,10 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a></p>
-        <h1>大切なバグをテストが <span>本当に捕まえられるか証明する。</span></h1>
-        <p class="intro">AI コーディングエージェントは変更とテストを数分で同時に書けますが、同じ誤った前提を共有しがちです。RunTwice は隔離コピーに意味的フォールトを注入し、バグがすり抜けるかを確かめます。</p>
-        <a class="cta" href="#start">デモを試す <span aria-hidden="true">↓</span></a>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
+        <h1>今あるテストで、<span>デグレを早期に発見</span></h1>
+        <p class="intro">RunTwice は開発者とコーディングエージェント向けのテストツールキットです。普段のテストランナーにスキルと 16 枚の手法カードを組み合わせ、変更に関係するテストから実行します。多様な入力で仕様を確かめるにはプロパティベーステスト、見落としを探すにはミューテーションテストが役立ちます。</p>
+        <a class="cta" href="#start">スキルを追加する <span aria-hidden="true">↓</span></a>
         <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR レビュー例 <span aria-hidden="true">↗</span></a>
       </div>
       <figure>
@@ -96,17 +96,22 @@
     <section class="wrap columns" id="start">
       <div>
         <p class="label">クイックスタート</p>
-        <h2>2 つのテストスイートを比較</h2>
-        <p><a href="https://docs.astral.sh/uv/">uv</a>、Git、Python 3.10+ で CLI をインストールします。デモには割引コード・変異・2 つのテストが含まれます。</p>
+        <h2>プロジェクトにスキルを追加する</h2>
+        <p>Git、<a href="https://docs.astral.sh/uv/">uv</a>、Python 3.10 以上を用意し、テストしたいプロジェクトのルートで次の 2 行を実行します。</p>
+        <p>開発版の <code>main</code> とプロジェクト用スキルが入ります。リリース版の <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a> でもスキルとデモを使えますが、<code>--test-report</code> などの新しいオプションは含まれません。</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
-runtwice patches --demo</code></pre>
-        <p>両テストとも元コードで成功します。1 つ目は 50 と 200 のみでバグを見逃し（<code>survived: 1</code>）、2 つ目は境界を検査して検出します（<code>killed: 1</code>）。</p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill</code></pre>
+        <p><strong>エージェントへの依頼例</strong> 最初の 60 秒で今回の変更に関係する既存のテストを選んで実行し、コマンドと結果、実行できなかった項目を報告してください。CI は省略せず、いつもどおりすべて実行してください。</p>
+        <p>テストやツールを選んで実行するのは、開発者またはエージェントです。RunTwice はテストを自動選択しません。実行時間の短縮やすべてのケースの網羅を保証するものではありません。</p>
+        <p>割引のデモだけを試すこともできます。</p>
+        <pre><code>runtwice patches --demo</code></pre>
+        <p>元のコードではどちらのテストも通ります。条件を変更すると、50 と 200 だけを調べるテストはバグを見逃し（<code>survived: 1</code>）、100 も調べるテストは検出します（<code>killed: 1</code>）。</p>
         <details>
           <summary>チェックアウトからサンプルを実行</summary>
           <p>Linux / macOS で Bash と Python 3.10+（<code>python3</code>）を使用します。2 つ目のスクリプトはシミュレーションレポートを比較します。</p>
-          <pre><code>git clone --branch v0.3.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>

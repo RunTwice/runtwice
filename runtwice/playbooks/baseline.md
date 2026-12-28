@@ -5,7 +5,7 @@
 
 **Minimal real experiment**
 - Read the entrypoint and 1–2 highest-risk functions, then run 2–5 behavior-first tests against real inputs (temp files, loopback HTTP, or embedded storage) using the language native runner.
-- Follow immediately with 2–3 plausible semantic faults via `runtwice patches` to prove the new baseline catches real mistakes.
+- If the assertions may miss a specific mistake, try that one change with `runtwice patches`. Skip the extra runs if a direct before/after comparison already answers the question.
 
 **Independent oracle**
 - Assert observable outputs, exit codes, persisted state, and error contracts derived from requirements—avoid mocking the function internals.

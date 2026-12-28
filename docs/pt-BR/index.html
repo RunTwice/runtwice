@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
-  <title>RunTwice | Prove que seus testes capturam os bugs que importam</title>
-  <meta name="description" content="Uma CLI enxuta para verificar se seus testes realmente falham quando o comportamento crítico quebra, com mutações semânticas isoladas, cartões concisos e auditoria JSON opcional de simulações.">
+  <title>RunTwice | Detecte regressões mais cedo com os testes que você já tem</title>
+  <meta name="description" content="O RunTwice ajuda desenvolvedores e agentes de programação a escolher testes existentes, explorar novas combinações de dados e detectar regressões.">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
   <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
-  <meta property="og:title" content="RunTwice | Prove que seus testes capturam os bugs que importam">
-  <meta property="og:description" content="Teste uma regressão de um caractere e compare duas suítes verdes.">
+  <meta property="og:title" content="RunTwice | Detecte regressões mais cedo com os testes que você já tem">
+  <meta property="og:description" content="O RunTwice ajuda desenvolvedores e agentes de programação a escolher testes existentes, explorar novas combinações de dados e detectar regressões.">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/pt-BR/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice: Prove que seus testes capturam os bugs que importam">
+  <meta property="og:image:alt" content="RunTwice | Detecte regressões mais cedo com os testes que você já tem">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
@@ -68,10 +68,10 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a></p>
-        <h1>Prove que seus testes <span>capturam os bugs que importam.</span></h1>
-        <p class="intro">Um agente de código com IA pode escrever uma correção e um teste com o mesmo erro. O RunTwice executa falhas semânticas direcionadas em uma cópia isolada para mostrar se o bug passaria.</p>
-        <a class="cta" href="#start">Testar a demo <span aria-hidden="true">↓</span></a>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
+        <h1>Detecte regressões mais cedo <span>com os testes que você já tem.</span></h1>
+        <p class="intro">O RunTwice é um conjunto de ferramentas de teste para desenvolvedores e agentes de programação. Ele combina o executor de testes do projeto com um guia instalável para o agente (skill), 16 fichas de métodos e verificações direcionadas.</p>
+        <a class="cta" href="#start">Instalar o guia <span aria-hidden="true">↓</span></a>
         <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">Revisar um PR <span aria-hidden="true">↗</span></a>
       </div>
       <figure>
@@ -96,17 +96,26 @@
     <section class="wrap columns" id="start">
       <div>
         <p class="label">Início rápido</p>
-        <h2>Compare as duas suítes</h2>
-        <p>Instale a CLI com <a href="https://docs.astral.sh/uv/">uv</a>, Git e Python 3.10+. A demo traz o código de desconto, uma mutação e dois testes.</p>
+        <h2>Prepare seu agente</h2>
+        <p>Abra um terminal na raiz do projeto. Você vai precisar de Git, <a href="https://docs.astral.sh/uv/">uv</a> e Python 3.10 ou superior.</p>
+        <p>O primeiro comando instala a versão de desenvolvimento da branch <code>main</code>. Ela pode ser diferente da versão publicada <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a>.</p>
+        <p>Você pode escolher os testes e executar as ferramentas ou deixar essas tarefas com o agente. O RunTwice não seleciona testes automaticamente nem garante ganho de tempo ou cobertura completa.</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
-runtwice patches --demo</code></pre>
-        <p>Ambos passam no código original. O primeiro testa 50 e 200 e deixa o bug passar (<code>survived: 1</code>). O segundo testa o limite e captura o erro (<code>killed: 1</code>).</p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill</code></pre>
+        <p>O segundo comando salva o guia em <code>.agents/skills/runtwice/SKILL.md</code>. Peça ao agente que use esse guia para revisar a mudança.</p>
+        <p>“Em até 60 segundos, escolha e rode os testes existentes mais relevantes para esta mudança e indique quais rodaram e quais ficaram de fora, sem desativar nenhuma verificação da CI.”</p>
+        <details>
+          <summary>Exemplo opcional de desconto</summary>
+          <p>Compare as duas suítes de testes do exemplo em um diretório temporário isolado.</p>
+          <pre><code>runtwice patches --demo</code></pre>
+          <p>As duas suítes passam no código original. Com a mudança, os testes de 50 e 200 deixam o erro passar (<code>survived: 1</code>). O teste que inclui o valor 100 detecta o erro (<code>killed: 1</code>).</p>
+        </details>
         <details>
           <summary>Rodar os exemplos a partir do repositório</summary>
           <p>Use Bash e Python 3.10+ (<code>python3</code>) no Linux ou macOS. O segundo script compara dois recibos de simulação.</p>
-          <pre><code>git clone --branch v0.3.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>
@@ -117,6 +126,9 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
     <section class="wrap" id="guides">
       <p class="label">Guias</p>
       <h2>O que você precisa verificar?</h2>
+      <p><strong>Os resultados demoram?</strong> Comece pelos testes existentes que verificam o trecho alterado.</p>
+      <p><strong>Quais combinações faltam?</strong> Use testes baseados em propriedades para gerar entradas variadas e conferir se uma regra documentada continua valendo.</p>
+      <p><strong>Todos os testes passaram?</strong> Introduza um erro específico em uma cópia do código e veja se os testes o detectam. Essa é a ideia do teste de mutação direcionado.</p>
       <div class="guide">
         <code>runtwice patches</code>
         <div>

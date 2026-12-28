@@ -4,7 +4,7 @@
 - Green unit or integration tests cover changed code, but it is unclear whether assertions catch realistic business or boundary mistakes.
 
 **Minimal real experiment**
-- Author 2–5 high-semantic faults from the real risk (flip a boundary, drop a guard, invert error handling, skip persistence) rather than noisy equivalent syntax edits.
+- Start with one plausible mistake such as moving a boundary or skipping persistence. Each additional patch costs another run. Add one only when it tests a different risk within budget.
 - Run `runtwice patches faults.json --root . --test-cmd '<focused command>' --json`. For workspace monorepos, pass the monorepo root as `--root` and filter the package in `--test-cmd`.
 
 **Independent oracle**

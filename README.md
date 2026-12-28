@@ -17,15 +17,44 @@
   <a href="docs/pt-BR/README.md">Português (Brasil)</a>
 </p>
 
-# Prove that your tests catch the bugs that matter.
+# Catch regressions earlier with the tests you already have.
 
-An AI coding agent can write a change and its tests in minutes. If both share the same mistaken assumption, CI stays green while the bug ships.
+**RunTwice** is a testing toolkit for developers and coding agents. It pairs your project's test runner with an installable skill, 16 method cards and targeted checks. Start with a change and a question. Your agent chooses which tests to run first and where a different approach could reveal a missed bug.
 
-**RunTwice** is a small, cross-language CLI for verifying that your tests actually fail when critical behavior breaks. Its flagship command, `runtwice patches`, runs targeted semantic fault checks in an isolated temporary copy. Use `runtwice map` on demand for concise verification method cards that guide ecosystem discovery, or `runtwice audit` to check a language-agnostic simulation receipt schema.
+For example, a database change splits a stock update and its receipt into two commits. A normal order passes. So does retrying after the final commit. **Disconnect between the writes** and the retry deducts stock twice. [Replay the five cases in SQLite](examples/04-retry-after-commit/README.md).
 
-[Quickstart](https://runtwice.github.io/runtwice/) · [Releases](https://github.com/RunTwice/runtwice/releases) · [CI](https://github.com/RunTwice/runtwice/actions/workflows/ci.yml) · [MIT](LICENSE) · [Agent guide](llms.txt)
+[Quickstart](#quick-start) · [Which test should run first?](https://runtwice.github.io/runtwice/test-prioritization/) · [Website](https://runtwice.github.io/runtwice/) · [Releases](https://github.com/RunTwice/runtwice/releases) · [CI](https://github.com/RunTwice/runtwice/actions/workflows/ci.yml) · [MIT](LICENSE) · [Agent guide](llms.txt)
 
 <a id="quick-start"></a>
+
+## Try it on your next change
+
+From your project root with Git, [uv](https://docs.astral.sh/uv/) and Python 3.10+ installed, run these two commands.
+
+```sh
+uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill
+```
+
+The second command writes `.agents/skills/runtwice/SKILL.md`. Review local edits before reinstalling. Ask your coding agent to use the skill.
+
+> I have 60 seconds for a first check. Look at this change and our existing tests. Run the check most likely to catch a costly mistake early. Explain why it came first, what ran and what still needs CI.
+
+The agent decides what to run. The CLI does not automatically schedule tests or enforce this time window. Keep required CI in place. For a quick check, the best next step may be a single native test.
+
+These instructions track the development branch. [v0.3.0](https://github.com/RunTwice/runtwice/releases/tag/v0.3.0) includes the discount demo and an earlier skill. The updated cards, file isolation and execution checks below are on `main`.
+
+## Start with the problem
+
+| What is slowing you down? | What to try | First step |
+| --- | --- | --- |
+| The full suite takes too long. | Rank by the risk each check uniquely covers and the time to a useful result. Include planning, builds and fixtures. | `runtwice map compose` · [SQLite retry](examples/04-retry-after-commit/README.md) |
+| There are too many input combinations. | Turn a rule into a property. Swapping two items should preserve the amount due. Check the amount too. | `runtwice map property` · [Cart example](examples/03-order-independence/README.md) |
+| AI-written tests pass but bugs still ship. | Replay the original bug or introduce a plausible mistake in a copy. Check which assertion catches it. | `runtwice patches --demo` |
+| A recovery bug takes hours to reproduce. | Model a small set of transitions, then replay the failing sequence against the implementation. | `runtwice map formal` · `runtwice map dst` |
+| A query gets slow only as data grows. | Compare rows scanned and elapsed time across relevant sizes and distributions. | `runtwice map perf` |
+
+Use `runtwice map` to [browse all 16 methods](#verification-map). Cards guide the agent to tools in your project. Specialized runners and solvers are separate.
 
 ## Try targeted mutation testing
 
@@ -38,10 +67,9 @@ Orders of 100 or more get 10% off. Change `>= 100` to `> 100` and exactly one or
 | 50 and 200 | No. Both totals still look correct. | `survived: 1` · exit 1 |
 | 99, 100 and 200 | Yes. At 100, the test expected 90 and got 100. | `killed: 1` · exit 0 |
 
-With Git, [uv](https://docs.astral.sh/uv/) and Python 3.10+, try both suites in an isolated temporary directory.
+Run the bundled example without setting up a project.
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
 runtwice patches --demo
 ```
 
@@ -49,7 +77,7 @@ The demo runs both comparisons. It exits 0 when the weak suite misses the bug **
 
 ## Use RunTwice on your project
 
-With pip, install `pip install git+https://github.com/RunTwice/runtwice.git@v0.3.0` in a virtual environment. The CLI uses only the standard library. Your project still needs its usual build tools and test dependencies.
+With pip, install `pip install git+https://github.com/RunTwice/runtwice.git@main` in a virtual environment. The CLI uses only the standard library. Your project still needs its usual build tools and test dependencies.
 
 | Question | Command | What you supply |
 | --- | --- | --- |
@@ -59,13 +87,7 @@ With pip, install `pip install git+https://github.com/RunTwice/runtwice.git@v0.3
 
 ### Working with a coding agent
 
-From your project root, run `runtwice map --install-skill` to install the slim bundled skill at `.agents/skills/runtwice/SKILL.md`. It encourages real execution, independent oracles and skipping RunTwice whenever a direct native check answers the question faster.
-
-**Verify one change.** “Review the discount change in this PR. Check the exact threshold against the pricing rule. Show me a test that fails when you reintroduce the old bug and passes with the fix.”
-
-**Assess test strength.** “Pick the two riskiest assumptions in our passing tests. Run targeted semantic faults to prove whether the tests catch them, and report what remains unverified.”
-
-Use `runtwice map --check` to compare the installed skill with the CLI bundled version. Review local edits before reinstalling. [Review template and worked example](docs/agent-review.md) · [Migration from 0.2](docs/migration-0.3.md)
+Use `runtwice map --check` to compare the installed skill with the bundled version. For a personal installation, choose `--client codex`, `--client claude` or `--client gemini` on both install and check commands. [Review template and worked example](docs/agent-review.md) · [Migration from 0.2](docs/migration-0.3.md)
 
 ### Optional: checking simulation receipts
 
@@ -86,11 +108,11 @@ bash examples/02-reject-a-false-green/run.sh
 
 ## Verification map
 
-Use `runtwice map` to browse 16 lightweight method cards (`runtwice map <topic>` loads one on demand). Each card covers trigger, minimal real experiment, independent oracle, false-green pitfalls and ecosystem discovery cues rather than a static tool encyclopedia.
+Use `runtwice map` to browse 16 lightweight method cards (`runtwice map <topic>` loads one on demand). Each card describes when to use a method, a small experiment, an independent check, common mistakes and how to find relevant tools.
 
 | Tier | Topic | Blind spot ordinary tests miss | Discovery cues |
 | --- | --- | --- | --- |
-| `entry` | `compose` | Speculative review or wrong verification scope | `runtwice map`, `runtwice patches`, `project CI` |
+| `entry` | `compose` | Slow feedback and uncertain test scope | `runtwice map`, `runtwice patches`, `project CI` |
 | `entry` | `baseline` | Zero tests or mock-only smoke checks | `native test runner <lang>`, `runtwice patches` |
 | `entry` | `mutation` | False-green tests on changed logic | `runtwice patches`, `mutation testing <lang>` |
 | `entry` | `property` | Edge cases in codecs, math, stateful APIs | `property-based testing <lang>`, `stateful model testing <lang>` |
@@ -108,6 +130,10 @@ Use `runtwice map` to browse 16 lightweight method cards (`runtwice map <topic>`
 | `systems` | `dst` | Multi-step timer/retry/crash corruption | `runtwice audit`, `deterministic simulation testing <lang>` |
 
 [Documentation](docs/README.md) · [Migrating from 0.1.x](docs/migration-0.2.md)
+
+## Does ranking tests save time?
+
+In a [small prioritization pilot](benchmarks/prioritization.md), an agent moved the SQLite failure from third to first. The tests exposed it in 0.18 seconds instead of 0.61, but a separate planning call took 25 seconds. For a small suite, run it directly. For long suites, measure both costs.
 
 ## How we check RunTwice
 

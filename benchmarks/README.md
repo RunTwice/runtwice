@@ -2,6 +2,10 @@
 
 Run ten small, public cases without an AI account. The first layer checks the CLI against fixed expectations. A separate, optional experiment measures how a coding agent interprets those observations.
 
+## Does choosing the order save time?
+
+See the [test prioritization pilot](prioritization.md) for two local examples and a historical regression. It measures time to an informative failure and the cost of asking an agent to choose the order.
+
 ## Run locally
 
 From a checkout with Python 3.10+ run:

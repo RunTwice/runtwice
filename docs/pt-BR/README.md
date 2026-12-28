@@ -17,17 +17,34 @@
   <strong>Português (Brasil)</strong>
 </p>
 
-# Prove que seus testes capturam os bugs que importam.
+# Detecte regressões mais cedo com os testes que você já tem.
 
-Um agente de código com IA pode escrever uma alteração e seus testes em minutos. Se ambos compartilharem a mesma suposição errada, o CI continua verde enquanto o bug vai para produção.
+O **RunTwice** é um conjunto de ferramentas de teste para desenvolvedores e agentes de programação. Ele combina o executor de testes do projeto com um guia instalável para o agente (skill), 16 fichas de métodos e verificações direcionadas.
 
-**RunTwice** é uma CLI enxuta e multilíngue para verificar se seus testes realmente falham quando um comportamento crítico quebra. Seu comando principal, `runtwice patches`, executa falhas semânticas direcionadas em uma cópia temporária isolada. Use `runtwice map` sob demanda para consultar cartões concisos que orientam a busca no ecossistema, ou `runtwice audit` para validar um relatório JSON agnóstico de simulação determinística.
+- **Os resultados demoram?** Comece pelos testes existentes que verificam o trecho alterado.
+- **Quais combinações faltam?** Use testes baseados em propriedades para gerar entradas variadas e conferir se uma regra documentada continua valendo.
+- **Todos os testes passaram?** Introduza um erro específico em uma cópia do código e veja se os testes o detectam. Essa é a ideia do teste de mutação direcionado.
+
+Você pode escolher os testes e executar as ferramentas ou deixar essas tarefas com o agente. O RunTwice não seleciona testes automaticamente nem garante ganho de tempo ou cobertura completa.
 
 [Início rápido](https://runtwice.github.io/runtwice/pt-BR/) · [Releases](https://github.com/RunTwice/runtwice/releases) · [CI](https://github.com/RunTwice/runtwice/actions/workflows/ci.yml) · [MIT](../../LICENSE) · [Guia para agentes](../../llms.txt)
 
 <a id="quick-start"></a>
 
-## Experimente testes de mutação direcionados
+## Prepare seu agente
+
+Abra um terminal na raiz do projeto. Você vai precisar de Git, [uv](https://docs.astral.sh/uv/) e Python 3.10 ou superior.
+
+```sh
+uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill
+```
+
+O primeiro comando instala a versão de desenvolvimento da branch `main`. Ela pode ser diferente da versão publicada [v0.3.0](https://github.com/RunTwice/runtwice/releases/tag/v0.3.0). O segundo comando salva o guia em `.agents/skills/runtwice/SKILL.md`. Peça ao agente que use esse guia para revisar a mudança.
+
+> “Em até 60 segundos, escolha e rode os testes existentes mais relevantes para esta mudança e indique quais rodaram e quais ficaram de fora, sem desativar nenhuma verificação da CI.”
+
+## Seus testes detectariam um erro no desconto?
 
 Pedidos de 100 ou mais ganham 10% de desconto. Troque `>= 100` por `> 100` e apenas um valor perde o desconto. Seus testes perceberiam?
 
@@ -38,10 +55,9 @@ Pedidos de 100 ou mais ganham 10% de desconto. Troque `>= 100` por `> 100` e ape
 | 50 e 200 | Não. Ambos continuam parecendo corretos. | `survived: 1` · saída 1 |
 | 99, 100 e 200 | Sim. Em 100 esperava 90 e recebeu 100. | `killed: 1` · saída 0 |
 
-Com Git, [uv](https://docs.astral.sh/uv/) e Python 3.10+, compare as duas suítes em um diretório temporário isolado.
+Compare as duas suítes de testes do exemplo em um diretório temporário isolado.
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
 runtwice patches --demo
 ```
 
@@ -49,7 +65,7 @@ A demonstração roda as duas comparações e retorna código 0 apenas quando a 
 
 ## Use o RunTwice no seu projeto
 
-Você também pode instalar via pip em um ambiente virtual: `pip install git+https://github.com/RunTwice/runtwice.git@v0.3.0`. A CLI usa apenas a biblioteca padrão; seu projeto ainda precisa das próprias ferramentas de build e teste.
+Se preferir usar o pip, instale o RunTwice em um ambiente virtual com `pip install git+https://github.com/RunTwice/runtwice.git@main`. A ferramenta de linha de comando usa apenas a biblioteca padrão do Python. Seu projeto continua precisando das ferramentas de compilação e teste de sempre.
 
 | Pergunta | Comando | O que você fornece |
 | --- | --- | --- |
@@ -59,7 +75,7 @@ Você também pode instalar via pip em um ambiente virtual: `pip install git+htt
 
 ### Trabalhando com um agente de código
 
-Na raiz do projeto, execute `runtwice map --install-skill` para instalar a skill enxuta em `.agents/skills/runtwice/SKILL.md`. Ela incentiva execução real, oráculos independentes e pular o RunTwice sempre que uma verificação nativa responder mais rápido.
+Peça ao agente que compare o resultado com a regra documentada. Se um teste do projeto já responde à pergunta, o agente pode executá-lo diretamente.
 
 **Verificar uma mudança.** “Revise a alteração de desconto neste PR. Confira o limite exato contra a regra de preço. Mostre um teste que falhe ao reintroduzir o bug antigo e passe com a correção.”
 
