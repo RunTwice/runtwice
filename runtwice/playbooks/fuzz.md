@@ -1,17 +1,18 @@
-# 1. White-Box Gate-Breaking & Coverage/Contract Fuzzing
+# 1. White-Box Gate-Breaking & Fuzzing
 
-**Target blind spot**
-- Deep parser, decoder, validator, or HTTP/OpenAPI branches guarded by multi-layer checks that naive random bytes never penetrate, leading to crashes, panics, or unhandled 5xx responses.
+**Trigger**
+- Parsers, decoders, validators, compression/archive handlers, or HTTP/RPC endpoints guarded by multi-layer checks where crafted inputs can panic, crash, loop, or return unhandled 5xx.
 
-**LLM white-box synthesis**
-- Read uncovered or newly changed branch guards in source code, solve the entry conditions by reasoning, and synthesize valid "gate-breaking" seed inputs or schema examples that reach deep logic immediately.
+**Minimal real experiment**
+- Read entry guards in source and craft valid "gate-breaking" seed inputs that pass outer checks and reach deep logic immediately.
+- Run the language fuzzing engine with a bounded time budget; on Go, use `-run='^$'` so unit tests do not block fuzz baseline execution. On GCC-only C/C++ hosts without `libFuzzer`, compile a structured harness with `-fsanitize=address,undefined`.
 
-**First-choice open-source engines**
-- Go: built-in `go test -run='^$' -fuzz=FuzzXxx -fuzztime=10s` (pass `-run='^$'` to skip slow unit tests; a panicking seed aborts baseline coverage before exploration; extract minimized corpus files from `testdata/fuzz/`)
-- OpenAPI / GraphQL: `Schemathesis` (`schemathesis run <schema_or_url> --max-examples=100`)
-- Python / Rust / C++: `Atheris`, `cargo-fuzz`, `libFuzzer` (on GCC-only hosts without `clang`/`libFuzzer`, compile a structured harness with `-fsanitize=address,undefined`)
+**Independent oracle**
+- Check crashes, sanitizer reports (ASan/UBSan/MSan), unbounded allocations/timeouts, unexpected 5xx, and round-trip invariants rather than panic absence alone.
 
-**Deterministic judge & anti-false-green**
-- Exhausting a time budget proves `no_violation_found` within that budget—never bug-freedom.
-- Zero executions or an unmatched target filter must be `inconclusive`.
-- Always preserve the minimized corpus file and 1-line deterministic replay command.
+**False-green & false-positive pitfalls**
+- Reaching the timeout reports `no_violation_found` within that budget, never bug freedom.
+- An unmatched filter or zero executions is `inconclusive`. Always preserve the minimized failing corpus and a 1-line deterministic replay command.
+
+**Ecosystem discovery**
+- Prefer built-in language fuzzers and existing corpus directories first. Otherwise search GitHub/registries for `coverage-guided fuzzer <lang>` or `OpenAPI/GraphQL schema fuzzer`.

@@ -1,16 +1,17 @@
 # 4. Stateful Faults, Conservation Laws & Seam Leaks
 
-**Target blind spot**
-- Unit tests full of `MagicMock` stay green while real integration seams break (middleware ordering, config wiring, serialization mismatch) or mid-flight failures leave **corrupted state, broken idempotency, or leaked files/handles/tasks**.
+**Trigger**
+- Code manages transactions, refcounts, temp files, locks, retries, caches, or multi-service seams where happy-path mocked unit tests stay green while mid-flight failures corrupt state or leak resources.
 
-**LLM white-box synthesis**
-- Read state transitions and cleanup paths to derive **internal conservation laws** that must hold regardless of failures (total balances, refcounts, open file/socket/task counts, no orphan rows/temp files).
-- Identify dangerous mid-flight interruption points (after write / before ack, timeout + client retry).
+**Minimal real experiment**
+- Replace internal mocks with the smallest real seam (temp filesystem, embedded DB, loopback server, or ephemeral container) and interrupt dangerous boundaries (after write / before ack, timeout + client retry, partial failure).
 
-**First-choice open-source engines**
-- Hermetic seams: `Testcontainers`, in-process embedded DBs/servers, real serialization & auth middleware (avoid mocking core internal seams!).
-- Network/dependency faults: `Toxiproxy` (latency, reset, partial cut, bandwidth limits).
+**Independent oracle**
+- Assert post-failure conservation laws and cleanup ledgers in addition to return codes: balances preserved, zero orphan temp files/rows, handles/goroutines/tasks back to baseline, idempotent retry outcome.
 
-**Deterministic judge & anti-false-green**
-- Assert both external return values AND post-failure internal conservation/leak ledgers.
-- Prove the fault actually triggered (`total_faults > 0` via `runtwice audit` or explicit fault counters); an unhit fault is `inconclusive`.
+**False-green & false-positive pitfalls**
+- Mocking the seam you intend to verify hides wiring, config, serialization, and ordering bugs.
+- Prove injected faults actually fired (`faults_hit > 0`); an unhit fault yields `inconclusive`.
+
+**Ecosystem discovery**
+- Reuse existing integration fixtures or compose definitions first. When real dependencies or network faults are needed, search for `ephemeral container test harness <lang>` or `fault-injecting proxy <protocol>`.

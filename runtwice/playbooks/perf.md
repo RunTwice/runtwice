@@ -1,15 +1,17 @@
-# 8. Adversarial Performance-Cliff & Work-Amplification Hunting
+# 8. Adversarial Performance-Cliff & Work Amplification
 
-**Target blind spot**
-- Uniform benchmarks look fast, yet specific skewed inputs trigger 100x slowdowns, quadratic blowups, N+1 query storms, or OOM—or hot-path changes regress latency silently under noisy `time` checks.
+**Trigger**
+- Hot paths, query/index planners, loops, caches, hash/sort logic, or unbounded fan-out where uniform microbenchmarks look fine yet skewed inputs trigger severe blowups.
 
-**LLM white-box synthesis**
-- Read cost/selectivity estimators, loop accumulators, cache eviction policies, and hash/sort assumptions in source code, then synthesize **pathological skewed inputs** (e.g., predicate reordering, worst-case collisions, hot-key skew) specifically designed to break those assumptions.
+**Minimal real experiment**
+- Synthesize pathological valid inputs from source assumptions (hot-key skew, collisions, worst-case ordering, deep nesting, N+1 shapes) and run warmed, interleaved before-vs-after measurements.
 
-**First-choice open-source engines & RunTwice comparator**
-- CLI / command benchmarking: `hyperfine`, `pytest-benchmark`, `go test -bench`, or `criterion` (warmup + interleaved runs + statistical spread).
-- Language microbenchmarks: `pytest-benchmark`, Go `testing.B`, Criterion (Rust).
+**Independent oracle**
+- Pair wall-clock timings with deterministic work counters (items/rows scanned, SQL/RPC calls, allocations, bytes written); work amplification does not flake on noisy hosts.
 
-**Deterministic judge & anti-false-green**
-- Whenever possible, pair wall-clock timing with **deterministic work counters** (rows/items scanned, SQL/RPC calls issued, bytes allocated)—work amplification (e.g. 300 -> 196,000 items) does not flake on noisy CPUs!
-- For latency, if the 95% CI straddles the allowed regression budget, report `inconclusive`, never "no regression".
+**False-green & false-positive pitfalls**
+- When latency confidence intervals overlap the allowed regression budget, report `inconclusive`—never "no regression".
+- Tiny toy inputs hide quadratic or N+1 scaling cliffs.
+
+**Ecosystem discovery**
+- Use the language built-in benchmark runner and existing repo perf suites first. Otherwise search for `statistical benchmarking <lang>` or `profiling / allocation counter <lang>`.

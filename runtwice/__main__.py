@@ -23,12 +23,12 @@ def _exit_for_verdict(verdict: str) -> int:
 
 
 def _print_map(data: dict) -> None:
-    print("Verification Matrix (run `runtwice map <topic>` for one playbook):\n")
+    print("Verification Method Cards (run `runtwice map <topic>` for one card):\n")
     for row in data["topics"]:
-        tools_s = ", ".join(row["recommended_tools"])
+        cues_s = ", ".join(row["discovery_cues"])
         print(f"- {row['id']:12s} [{row['tier']:7s}|{row['status']:6s}] {row['title']}")
-        print(f"  When:  {row['situation']}")
-        print(f"  Tools: {tools_s}")
+        print(f"  When:     {row['situation']}")
+        print(f"  Discover: {cues_s}")
 
 
 def _print_patches(report: dict) -> None:
@@ -74,12 +74,12 @@ def _print_audit(report: dict, mode: str) -> None:
 def build_parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(
         prog="runtwice",
-        description="RunTwice — Choose checks, test for missed regressions and audit simulation results.",
+        description="RunTwice — Prove that your tests catch the bugs that matter.",
         epilog=(
             "Examples:\n"
             "  runtwice patches --demo                             # Try the bundled discount example\n"
-            "  runtwice map                                        # Browse 16-topic verification map\n"
-            "  runtwice map dst                                    # Read one playbook on demand\n"
+            "  runtwice map                                        # Browse 16 concise method cards\n"
+            "  runtwice map dst                                    # Read one method card on demand\n"
             "  runtwice patches faults.json --test-cmd 'pytest -q' # Prove tests catch semantic bugs\n"
             "  runtwice audit receipt.json --require-faults        # Reject false-green DST receipts\n\n"
             "Exit codes:\n"
@@ -96,7 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
     # 1. map
     map_p = sub.add_parser(
         "map",
-        help="browse the 16-topic verification map, read one playbook, or install SKILL.md",
+        help="browse 16 concise verification method cards, read one on demand, or install SKILL.md",
         allow_abbrev=False,
     )
     map_p.add_argument("topic", nargs="?", help="playbook topic id (omit to list the matrix)")
@@ -141,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
         "audit",
         help="audit DST/test receipts against false greens, or run/replay with SHA-256 sealing",
         epilog=(
-            "Unified receipt JSON schema (compatible with RunTwice/subsim and any language):\n"
+            "Language-agnostic receipt JSON schema:\n"
             '  {"executed_seeds": 200, "passed_seeds": 200, "failed_seeds": 0,\n'
             '   "sut_calls": 1800, "oracle_checks": 900, "total_faults": 42,\n'
             '   "fault_sites": {"disk.pwrite": 12}, "sample_trace_hashes": {"1": "0xabc"}}\n'

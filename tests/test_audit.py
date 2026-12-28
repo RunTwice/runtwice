@@ -21,8 +21,8 @@ def _cli(*args: str, stdin_text: str | None = None) -> subprocess.CompletedProce
 
 
 class AuditReceiptTests(unittest.TestCase):
-    def test_accepts_subsim_and_cross_language_receipts(self):
-        subsim_rec = {
+    def test_accepts_cross_language_receipts(self):
+        runner_rec = {
             "executed_seeds": 500,
             "passed_seeds": 500,
             "failed_seeds": 0,
@@ -33,7 +33,7 @@ class AuditReceiptTests(unittest.TestCase):
             "total_faults": 822,
             "elapsed_ms": 98,
         }
-        self.assertEqual(audit_receipt(subsim_rec, min_seeds=100, require_faults=True)["verdict"], "pass")
+        self.assertEqual(audit_receipt(runner_rec, min_seeds=100, require_faults=True)["verdict"], "pass")
 
         full_rec = {
             "schema_version": 1,

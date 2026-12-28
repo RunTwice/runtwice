@@ -1,20 +1,18 @@
 # 12. Security, AuthZ Boundaries & Abuse Resistance
 
-**Target blind spot**
-- Broken object-level authorization (IDOR / cross-tenant leaks), auth middleware bypasses, injection (SQL / shell / path traversal), secrets or PII leaked into logs/errors, and denial-of-service abuse (ReDoS, unbounded payloads, missing rate limits) that happy-path unit tests never probe.
+**Trigger**
+- Untrusted input enters routes, webhooks, CLI flags, parsers, archive extractors, file paths, or multi-tenant/RBAC authorization checks.
 
-**LLM white-box synthesis**
-- Trace every untrusted entry point (HTTP route, CLI flag, webhook, file parser, deserialization) into auth checks, storage queries, filesystem paths, and error serializers.
-- Enumerate the `(role, tenant, resource_owner, action)` authorization matrix and synthesize explicit negative probes: missing/expired token, cross-tenant ID, `../` path escape, oversized payload, and unescaped metacharacters.
-- Keep all exploit probes strictly scoped to authorized local/test environments.
+**Minimal real experiment**
+- Enumerate the `(role, tenant, resource_owner, action)` matrix and synthesize targeted negative probes on authorized local/test targets: missing/expired credentials, cross-tenant IDs, `../` path traversal, oversized/malformed payloads, and metacharacters.
+- Keep valid positive controls alongside every negative probe.
 
-**First-choice open-source engines**
-- Static & secret scanning: `semgrep`, `gitleaks`, `trivy` (dependencies/containers)
-- API auth & malformed-input fuzzing: `Schemathesis` (unauthorized/4xx/5xx contracts)
-- Authorization matrix contradiction solving: `z3-solver` (find role/policy combinations that unexpectedly grant access)
-- Native regression tests reproducing the exact negative case (assert `401`/`403`/`400`, zero leaked stack/secret tokens, and unchanged state)
-- **If scanners (`semgrep`/`gitleaks`/`trivy`/`Schemathesis`/`z3`) are not installed**: either propose installing them on demand (following `compose`'s 3-step protocol) or execute a minimal zero-dependency white-box audit (targeted regex scan for hardcoded secrets/dangerous sinks, auth-guard `runtwice patches`, and direct HTTP/CLI negative probes). Never skip security verification or fabricate tool results.
+**Independent oracle**
+- Verify rejection status (`401`/`403`/`400`), unchanged persisted state, bounded resource use, and zero secret/PII/internal-path leaks in responses or logs—while the positive control still succeeds.
 
-**Deterministic judge & anti-false-green**
-- Reproduce the real failure on the unpatched code (or verify the check kills a semantic patch that drops the auth/path guard via `runtwice patches`).
-- Confirm **negative** enforcement (rejected request leaves persisted state unchanged and never emits secrets/internal paths in response or logs) alongside a valid **positive** control so overly strict "always 403" bugs don't slip through.
+**False-green & false-positive pitfalls**
+- Overly strict guards that always return `403` pass negative-only tests; always pair with a valid positive control.
+- Static scanner hits remain `hypothesis` until reachability is reproduced against real code.
+
+**Ecosystem discovery**
+- Run scanners already configured in repo CI first. When absent, search for `SAST <lang>`, `secret scanner`, `dependency vulnerability audit <lang>`, or `API authorization fuzzing`—or perform targeted negative runtime probes directly.

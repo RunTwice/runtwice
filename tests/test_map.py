@@ -1,4 +1,4 @@
-"""Tests for `runtwice map`, playbooks hygiene, and bundled SKILL.md."""
+"""Tests for `runtwice map`, slim method cards, decoupling, and bundled SKILL.md."""
 
 import io
 import json
@@ -15,6 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STALE_V01_RE = re.compile(
     r"runtwice (?:guidance|run |blueprint|compare|check|verify|setup|dst )|runtwice\.prepare"
 )
+SISTER_REPO_RE = re.compile(r"\b(?:racepin|subsim)\b", re.IGNORECASE)
+REQUIRED_CARD_SECTIONS = ("trigger", "experiment", "oracle", "pitfall", "discovery")
 
 
 def _invoke(*args: str) -> tuple[int, str]:
@@ -40,20 +42,25 @@ class MapAndSkillTests(unittest.TestCase):
         for row in json.loads(out)["topics"]:
             self.assertIn(row["tier"], ("entry", "core", "systems"))
             self.assertIn(row["status"], ("native", "oss"))
-            self.assertTrue(row["recommended_tools"])
+            self.assertTrue(row["discovery_cues"])
+            self.assertNotIn("recommended_tools", row)
 
         rc_txt, txt = _invoke("map")
         self.assertEqual(rc_txt, 0)
-        self.assertIn("RunTwice/racepin", txt)
-        self.assertIn("RunTwice/subsim", txt)
+        self.assertIn("Discover:", txt)
         self.assertIn("runtwice audit", txt)
+        self.assertIsNone(SISTER_REPO_RE.search(txt))
 
         for item in TOPICS:
             rc_c, card_out = _invoke("map", item["id"], "--json")
             self.assertEqual(rc_c, 0)
             card = json.loads(card_out)
             self.assertEqual(card["id"], item["id"])
-            self.assertGreater(len(card["content"].strip()), 120)
+            content = card["content"].strip()
+            self.assertGreater(len(content), 120)
+            lower = content.lower()
+            for section in REQUIRED_CARD_SECTIONS:
+                self.assertIn(section, lower, f"{item['id']} missing section cue {section!r}")
 
     def test_unknown_topic_and_all(self):
         rc, out = _invoke("map", "nonexistent", "--json")
@@ -72,6 +79,20 @@ class MapAndSkillTests(unittest.TestCase):
         for skill in (REPO_ROOT / "skills" / "runtwice" / "SKILL.md", REPO_ROOT / "runtwice" / "SKILL.md"):
             text = skill.read_text(encoding="utf-8")
             self.assertIsNone(STALE_V01_RE.search(text), f"stale v0.1 ref in {skill}")
+
+    def test_no_sister_repo_coupling(self):
+        targets = [
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "llms.txt",
+        ]
+        for folder in (REPO_ROOT / "docs", REPO_ROOT / "runtwice", REPO_ROOT / "skills"):
+            for p in sorted(folder.rglob("*")):
+                if p.is_file() and "__pycache__" not in p.parts:
+                    targets.append(p)
+        for path in targets:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            match = SISTER_REPO_RE.search(text)
+            self.assertIsNone(match, f"unexpected sister-repo reference in {path.relative_to(REPO_ROOT)}: {match}")
 
     def test_packaged_and_repo_skill_match_and_install_flow(self):
         repo_skill = (REPO_ROOT / "skills" / "runtwice" / "SKILL.md").read_bytes()
