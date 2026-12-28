@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1c30">
+  <title>RunTwice | 大切なバグをテストが捕まえられるか証明する</title>
+  <meta name="description" content="隔離された一時コピーで意味的フォールトを実行し、重要な振る舞いが壊れたときにテストが本当に失敗するかを検証する軽量・多言語対応 CLI。">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/ja/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/">
+  <link rel="alternate" hreflang="zh-TW" href="https://runtwice.github.io/runtwice/zh-TW/">
+  <link rel="alternate" hreflang="ja" href="https://runtwice.github.io/runtwice/ja/">
+  <link rel="alternate" hreflang="ko" href="https://runtwice.github.io/runtwice/ko/">
+  <link rel="alternate" hreflang="es" href="https://runtwice.github.io/runtwice/es/">
+  <link rel="alternate" hreflang="fr" href="https://runtwice.github.io/runtwice/fr/">
+  <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
+  <meta property="og:title" content="RunTwice | 大切なバグをテストが捕まえられるか証明する">
+  <meta property="og:description" content="1 文字だけの境界リグレッションで 2 つの緑のテストスイートを比較しましょう。">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/ja/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="コピー" data-copied="コピー済み" data-copy-fallback="手動で選択してコピー">
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></a>
+    <nav aria-label="メインナビゲーション">
+      <a href="#start">クイックスタート</a>
+      <a href="#guides">ガイド</a>
+      <a href="#examples">例</a>
+      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+      <details class="lang-menu">
+        <summary aria-label="言語を選択"><svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>日本語</span><span class="caret" aria-hidden="true">▾</span></summary>
+        <div class="lang-list">
+          <a href="../" hreflang="en" lang="en">English</a>
+          <a href="../zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+          <a href="../zh-TW/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
+          <a href="./" hreflang="ja" lang="ja" aria-current="page">日本語</a>
+          <a href="../ko/" hreflang="ko" lang="ko">한국어</a>
+          <a href="../es/" hreflang="es" lang="es">Español</a>
+          <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+          <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+          <a href="../pt-BR/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+        </div>
+      </details>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a></p>
+        <h1>大切なバグをテストが <span>本当に捕まえられるか証明する。</span></h1>
+        <p class="intro">AI コーディングエージェントは変更とテストを数分で同時に書けますが、同じ誤った前提を共有しがちです。RunTwice は隔離コピーに意味的フォールトを注入し、バグがすり抜けるかを確かめます。</p>
+        <a class="cta" href="#start">デモを試す <span aria-hidden="true">↓</span></a>
+        <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR レビュー例 <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure>
+        <div class="file"><span>pricing.py</span><span>1 文字だけ変更</span></div>
+        <table>
+          <caption>100 以上の注文で 10% 割引</caption>
+          <thead>
+            <tr><th scope="col">注文額</th><th scope="col">元コード<br><code>&gt;= 100</code></th><th scope="col">変異後<br><code>&gt; 100</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">99</th><td>99</td><td>99</td></tr>
+            <tr class="boundary"><th scope="row">100</th><td>90</td><td>100</td></tr>
+            <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
+          </tbody>
+        </table>
+        <figcaption>ちょうど 100 の注文だけが割引を失います。テストは気づけますか？</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="start">
+      <div>
+        <p class="label">クイックスタート</p>
+        <h2>2 つのテストスイートを比較</h2>
+        <p><a href="https://docs.astral.sh/uv/">uv</a>、Git、Python 3.10+ で CLI をインストールします。デモには割引コード・変異・2 つのテストが含まれます。</p>
+      </div>
+      <div>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
+runtwice patches --demo</code></pre>
+        <p>両テストとも元コードで成功します。1 つ目は 50 と 200 のみでバグを見逃し（<code>survived: 1</code>）、2 つ目は境界を検査して検出します（<code>killed: 1</code>）。</p>
+        <details>
+          <summary>チェックアウトからサンプルを実行</summary>
+          <p>Linux / macOS で Bash と Python 3.10+（<code>python3</code>）を使用します。2 つ目のスクリプトはシミュレーションレポートを比較します。</p>
+          <pre><code>git clone --branch v0.3.0 --depth 1 https://github.com/RunTwice/runtwice.git
+cd runtwice
+bash examples/01-catch-a-real-bug/run.sh
+bash examples/02-reject-a-false-green/run.sh</code></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap" id="guides">
+      <p class="label">ガイド</p>
+      <h2>何を検証しますか？</h2>
+      <div class="guide">
+        <code>runtwice patches</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/patches.md">リグレッションがテストをすり抜けないか？</a></h3>
+          <p>ありそうな誤りとテストコマンドを指定します。ソースとテストは対応環境で CoW reflink、非対応時は実ファイルコピーで隔離します（ハードリンク不使用）。依存ディレクトリはシンボリックリンクを維持します。<code>--test-report go-json|vitest-json|summary --require-execution</code> で 0 件・スキップ実行を拒否でき、<code>--cargo-cache run</code> で実行単位の専用 Rust target ディレクトリを使えます。</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice map</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/ja/README.md#verification-map">このリスクに合う検証メソッドは？</a></h3>
+          <p>発火条件・最小実機実験・独立オラクル・偽グリーン回避策・検索手がかりをまとめた 16 枚の軽量メソッドカードです。静的なツール百科事典ではありません。</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice audit</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/audit.md">シミュレーションレポートは整合しているか？</a></h3>
+          <p>報告された呼び出し数・独立検査数・必須フォールトを調べる言語非依存 JSON スキーマ検証ツールです（報告値のみ検査）。決定論検査では両実行が基準を満たし、トレースハッシュが一致する必要があります。</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice map --install-skill</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">コーディングエージェントで活用するには？</a></h3>
+          <p>プロジェクトルートに軽量スキルをインストールします。実コード実行と独立オラクルを優先し、ネイティブ確認が速い場合は RunTwice のスキップを促します。<a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR テンプレート</a>も併用できます。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="results">
+      <div>
+        <p class="label">結果の読み方</p>
+        <h2>テストは検出できましたか？</h2>
+        <p>これらの判定は実行済み <code>patches</code> バッチに適用されます。<code>--check</code> は定義検証のみ行います。</p>
+      </div>
+      <dl>
+        <dt>Pass · 終了コード 0</dt>
+        <dd>指定したすべての変異を検出しました。意図したアサーションが失敗したか確認してください。これ単体で実バグ修正までは証明できません。</dd>
+        <dt>Fail · 終了コード 1</dt>
+        <dd>少なくとも 1 つの変異が生き残りました。他にタイムアウトや未実行があっても、まずこのギャップを調べてください。</dd>
+        <dt>Inconclusive / invalid · 終了コード 2</dt>
+        <dd>未テスト・タイムアウト・ビルドエラー・0 件実行・スキップ・原因不明終了を確認してください。入力不正やベースライン失敗時は比較が無効です。</dd>
+      </dl>
+    </section>
+
+    <section class="wrap" id="examples">
+      <p class="label">実例</p>
+      <h2>バグがテストをすり抜ける 2 つのパターン</h2>
+      <p>全緑のチェックが実際の欠陥を見逃す具体例を確認できます。</p>
+      <div class="cases">
+        <a href="https://github.com/RunTwice/runtwice/blob/main/examples/01-catch-a-real-bug/README.md">
+          <span>runtwice / ミューテーションテスト</span>2 つの成功チェックが割引バグを見逃した理由
+        </a>
+        <a href="https://github.com/RunTwice/runtwice/blob/main/examples/02-reject-a-false-green/README.md">
+          <span>runtwice / シミュレーション検証</span>200 シード成功なのに独立検査が 0 回な理由
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>Once to reproduce. Twice to verify.</strong>
+    <nav aria-label="プロジェクトリソース">
+      <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">ベンチマーク</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/llms.txt">Agent リファレンス</a>
+      <a href="https://github.com/RunTwice/.github/blob/main/CONTRIBUTING.md">コントリビュート</a>
+      <a href="https://github.com/RunTwice/runtwice/issues">Issues</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/LICENSE">MIT</a>
+    </nav>
+  </footer>
+  <script>
+    const bodyData = document.body.dataset;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      document.querySelectorAll('pre').forEach((block) => {
+        const button = document.createElement('button');
+        button.textContent = bodyData.copy || 'Copy';
+        button.setAttribute('aria-live', 'polite');
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(block.querySelector('code').textContent);
+            button.textContent = bodyData.copied || 'Copied';
+          } catch {
+            button.textContent = bodyData.copyFallback || 'Select text to copy';
+          }
+          setTimeout(() => { button.textContent = bodyData.copy || 'Copy'; }, 2200);
+        });
+        block.prepend(button);
+      });
+    }
+    const langMenu = document.querySelector('.lang-menu');
+    if (langMenu) {
+      document.addEventListener('click', (e) => {
+        if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false;
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && langMenu.open) {
+          langMenu.open = false;
+          langMenu.querySelector('summary').focus();
+        }
+      });
+      langMenu.querySelectorAll('.lang-list a').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (location.hash) {
+            link.setAttribute('href', link.getAttribute('href').split('#')[0] + location.hash);
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
