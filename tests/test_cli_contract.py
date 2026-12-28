@@ -26,6 +26,9 @@ class CommandContractTests(unittest.TestCase):
             "patches --demo faults.json",
             "patches --demo --test-cmd test",
             "patches --demo --check",
+            "patches --demo --test-report go-json",
+            "patches --demo --require-execution",
+            "patches --demo --cargo-cache run",
             "patches",
         ):
             with (
@@ -91,3 +94,11 @@ class CommandContractTests(unittest.TestCase):
             cli._print_patches(report)
         self.assertIn("worker disconnected", out.getvalue())
         self.assertIn("untested: cap", out.getvalue())
+
+    def test_invalid_min_executed_is_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "f.json"
+            p.write_text(json.dumps([{"id": "a", "file": "x.py", "find": "1", "replace": "2"}]))
+            res = run_semantic_patches(td, p, "true", min_executed=0)
+            self.assertEqual(res["verdict"], "invalid")
+            self.assertIn("min_executed", res["reason"])

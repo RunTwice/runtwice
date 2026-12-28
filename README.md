@@ -67,7 +67,7 @@ bash examples/02-reject-a-false-green/run.sh
 
 - A survivor fails the batch. Without a survivor, untested patches, timeouts, compile errors or unrecognized failures make the run inconclusive. `patches --check` validates the patch definitions only.
 - A caught mutation is evidence for the exact change you supplied. Check that the right assertion failed. Review any timeouts, build errors or untested patches separately.
-- Unchanged files may be hardlinked to your working tree. Use build and test commands that leave those files intact.
+- Source and test files are isolated via copy-on-write reflink when supported or real file copies (never hardlinked). Dependency directories (`node_modules`, `.venv`, `venv`) remain symlinked. Use `--test-report go-json|vitest-json|summary --require-execution` to reject zero-test or skipped runs, and `--cargo-cache run` for a per-run exclusive Rust target directory.
 - `audit` validates counters reported by the runner; it cannot independently prove that the system under test ran or that the oracle checked the right contract. For deterministic simulation testing (DST), [compare repeated runs or replay a failure](docs/audit.md).
 
 <a id="the-16-topic-verification-map"></a>
