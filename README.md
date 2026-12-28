@@ -5,6 +5,18 @@
   </picture>
 </p>
 
+<p align="center">
+  <strong>English</strong> ·
+  <a href="docs/zh-CN/README.md">简体中文</a> ·
+  <a href="docs/zh-TW/README.md">繁體中文</a> ·
+  <a href="docs/ja/README.md">日本語</a> ·
+  <a href="docs/ko/README.md">한국어</a> ·
+  <a href="docs/es/README.md">Español</a> ·
+  <a href="docs/fr/README.md">Français</a> ·
+  <a href="docs/de/README.md">Deutsch</a> ·
+  <a href="docs/pt-BR/README.md">Português (Brasil)</a>
+</p>
+
 # Prove that your tests catch the bugs that matter.
 
 An AI coding agent can write a change and its tests in minutes. If both share the same mistaken assumption, CI stays green while the bug ships.

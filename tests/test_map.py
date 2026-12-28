@@ -1,10 +1,11 @@
-"""Tests for `runtwice map`, slim method cards, decoupling, and bundled SKILL.md."""
+"""Tests for `runtwice map`, slim method cards, decoupling, i18n parity, and bundled SKILL.md."""
 
 import io
 import json
 import re
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -17,6 +18,11 @@ STALE_V01_RE = re.compile(
 )
 SISTER_REPO_RE = re.compile(r"\b(?:racepin|subsim)\b", re.IGNORECASE)
 REQUIRED_CARD_SECTIONS = ("trigger", "experiment", "oracle", "pitfall", "discovery")
+SITE_BASE = "https://runtwice.github.io/runtwice/"
+LOCALES = ("en", "zh-CN", "zh-TW", "ja", "ko", "es", "fr", "de", "pt-BR")
+ALL_TOPIC_IDS = tuple(item["id"] for item in TOPICS)
+REL_MD_LINK_RE = re.compile(r"\]\(([^)]+)\)")
+REL_HTML_ATTR_RE = re.compile(r'(?:href|src|srcset)="([^"]+)"')
 
 
 def _invoke(*args: str) -> tuple[int, str]:
@@ -24,6 +30,10 @@ def _invoke(*args: str) -> tuple[int, str]:
     with redirect_stdout(buf):
         rc = cli.main(list(args))
     return rc, buf.getvalue()
+
+
+def _is_external(target: str) -> bool:
+    return target.startswith(("http://", "https://", "mailto:", "#"))
 
 
 class MapAndSkillTests(unittest.TestCase):
@@ -93,6 +103,76 @@ class MapAndSkillTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8", errors="ignore")
             match = SISTER_REPO_RE.search(text)
             self.assertIsNone(match, f"unexpected sister-repo reference in {path.relative_to(REPO_ROOT)}: {match}")
+
+    def test_multilingual_readme_and_static_site(self):
+        expected_urls = {loc: (SITE_BASE if loc == "en" else f"{SITE_BASE}{loc}/") for loc in LOCALES}
+        for loc in LOCALES:
+            readme_path = REPO_ROOT / ("README.md" if loc == "en" else f"docs/{loc}/README.md")
+            self.assertTrue(readme_path.is_file(), f"missing {readme_path}")
+            rtext = readme_path.read_text(encoding="utf-8")
+
+            # Every README links to every other locale and covers all 16 topic IDs.
+            for other in LOCALES:
+                if other == loc:
+                    continue
+                if loc == "en":
+                    expected_link = f"docs/{other}/README.md"
+                elif other == "en":
+                    expected_link = "../../README.md"
+                else:
+                    expected_link = f"../{other}/README.md"
+                self.assertIn(f'href="{expected_link}"', rtext, f"{readme_path} missing link to {other}")
+            for tid in ALL_TOPIC_IDS:
+                self.assertIn(f"`{tid}`", rtext, f"{readme_path} missing topic {tid}")
+
+            # Every relative link/asset inside the README resolves on disk.
+            for raw_target in REL_MD_LINK_RE.findall(rtext) + REL_HTML_ATTR_RE.findall(rtext):
+                if _is_external(raw_target):
+                    continue
+                rel = raw_target.split("#", 1)[0].split("?", 1)[0]
+                if not rel:
+                    continue
+                resolved = (readme_path.parent / rel).resolve()
+                self.assertTrue(resolved.exists(), f"broken relative link {raw_target!r} in {readme_path}")
+
+            # Static HTML page checks.
+            html_path = REPO_ROOT / ("docs/index.html" if loc == "en" else f"docs/{loc}/index.html")
+            self.assertTrue(html_path.is_file(), f"missing {html_path}")
+            htext = html_path.read_text(encoding="utf-8")
+            self.assertIn(f'lang="{loc}"', htext)
+            self.assertIn(f'<link rel="canonical" href="{expected_urls[loc]}">', htext)
+            self.assertIn('data-copy="', htext)
+            self.assertIn('class="lang-menu"', htext)
+            self.assertNotIn("hardlinked", htext)
+            for alt_loc, alt_url in expected_urls.items():
+                self.assertIn(f'<link rel="alternate" hreflang="{alt_loc}" href="{alt_url}">', htext)
+            self.assertIn(f'<link rel="alternate" hreflang="x-default" href="{SITE_BASE}">', htext)
+
+            prefix = "" if loc == "en" else "../"
+            self.assertIn(f'href="{prefix}style.css"', htext)
+            self.assertIn(f'src="{prefix}logo-light.svg"', htext)
+            self.assertIn(f'href="{prefix}favicon.svg"', htext)
+            for asset in ("style.css", "logo-light.svg", "favicon.svg"):
+                self.assertTrue((html_path.parent / f"{prefix}{asset}").resolve().is_file())
+
+        # Sitemap XML & robots.txt verification.
+        sitemap_path = REPO_ROOT / "docs/sitemap.xml"
+        tree = ET.parse(sitemap_path)
+        root = tree.getroot()
+        sm_ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "xhtml": "http://www.w3.org/1999/xhtml"}
+        urls = root.findall("sm:url", sm_ns)
+        self.assertEqual(len(urls), len(LOCALES))
+        seen_locs = set()
+        for url_el in urls:
+            loc_el = url_el.find("sm:loc", sm_ns)
+            assert loc_el is not None and loc_el.text
+            seen_locs.add(loc_el.text)
+            alts = url_el.findall("xhtml:link", sm_ns)
+            self.assertEqual(len(alts), len(LOCALES) + 1)
+        self.assertEqual(seen_locs, set(expected_urls.values()))
+
+        robots = (REPO_ROOT / "docs/robots.txt").read_text(encoding="utf-8")
+        self.assertIn(f"Sitemap: {SITE_BASE}sitemap.xml", robots)
 
     def test_packaged_and_repo_skill_match_and_install_flow(self):
         repo_skill = (REPO_ROOT / "skills" / "runtwice" / "SKILL.md").read_bytes()
