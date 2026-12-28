@@ -7,7 +7,7 @@
 - Read source code to pinpoint the exact pair of racing functions, shared state accesses, or async suspension points, rather than blindly stress-testing the whole app.
 
 **First-choice open-source engines**
-- Go 1.24+: stdlib `testing/synctest`
+- Go 1.24+: stdlib `testing/synctest` (older `go.mod` targets on Go 1.26 need `GODEBUG=asynctimerchan=0`; `sync.Mutex` is not durably blocking for virtual-clock advancement)
 - Python: `Frontrun` (thread & `asyncio` interleaving exploration + replay)
 - Rust: `loom`, `shuttle` · JVM: `Fray`
 - Linux x86_64 native binaries (zero-recompile, unprivileged): [`RunTwice/racepin`](https://github.com/RunTwice/racepin) (`ptrace` + `DR0–DR3` hardware-breakpoint delay, two-thread rendezvous barrier, and external hold with JSON receipts), alongside `bpftrace` (`uprobe`) and `rr` (deterministic record/replay).

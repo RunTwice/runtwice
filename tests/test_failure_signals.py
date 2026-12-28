@@ -86,3 +86,21 @@ class FailureSignalTests(unittest.TestCase):
                 self.assertEqual(status, "fail")
                 self.assertIn(case, detail)
         self.assertEqual(_classify_failure("[  FAILED  ] 1 test", "", 1)[0], "unattributed")
+
+    def test_sanitizer_summary_and_unity_failures_are_attributed(self):
+        asan_err = (
+            "==3190964==ERROR: AddressSanitizer: heap-use-after-free on address 0x6060\n"
+            "SUMMARY: AddressSanitizer: heap-use-after-free cJSON_Utils.c:1342 in merge_patch\n"
+            "==3190964==ABORTING\n"
+        )
+        st_asan, d_asan = _classify_failure("", asan_err, 1)
+        self.assertEqual(st_asan, "fail")
+        self.assertIn("SUMMARY: AddressSanitizer:", d_asan)
+
+        unity_out = (
+            "tests/misc_utils_tests.c:94:apply_patches_test_op_should_compare_raw_values:"
+            "FAIL: Expected 0 Was 3\n"
+        )
+        st_u, d_u = _classify_failure(unity_out, "", 1)
+        self.assertEqual(st_u, "fail")
+        self.assertIn("tests/misc_utils_tests.c:94:", d_u)

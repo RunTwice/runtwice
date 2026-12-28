@@ -305,5 +305,43 @@ class PatchesSandboxTests(unittest.TestCase):
             self.assertTrue(ok_res["checked_only"])
             self.assertEqual(ok_res["total_patches"], 1)
 
+    def test_explicit_timeout_not_silently_capped_and_reported(self):
+        with tempfile.TemporaryDirectory(prefix="rt_to_") as td:
+            root = Path(td)
+            (root / "m.py").write_text("VAL = 1\n", encoding="utf-8")
+            (root / "t.py").write_text(
+                "import time, unittest\nimport m\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_v(self):\n"
+                "        if m.VAL == 2: time.sleep(2.4)\n"
+                "        self.assertEqual(m.VAL, 1)\n",
+                encoding="utf-8",
+            )
+            pfile = root / "faults.json"
+            pfile.write_text(json.dumps([
+                {"id": "slow-kill", "file": "m.py", "find": "VAL = 1", "replace": "VAL = 2"},
+            ]), encoding="utf-8")
+
+            res_explicit = run_semantic_patches(
+                root,
+                pfile,
+                f"{sys.executable} -B -m unittest t",
+                per_test_timeout_s=6.0,
+            )
+            self.assertEqual(res_explicit["patch_timeout_seconds"], 6.0, res_explicit)
+            self.assertEqual(res_explicit["verdict"], "pass", res_explicit)
+            self.assertEqual(res_explicit["killed"], 1, res_explicit)
+
+            res_auto = run_semantic_patches(
+                root,
+                pfile,
+                f"{sys.executable} -B -m unittest t",
+            )
+            self.assertGreaterEqual(res_auto["patch_timeout_seconds"], 2.0, res_auto)
+            self.assertLessEqual(res_auto["patch_timeout_seconds"], 15.0, res_auto)
+            self.assertEqual(res_auto["timeout"], 1, res_auto)
+            self.assertEqual(res_auto["verdict"], "inconclusive", res_auto)
+
+
 if __name__ == "__main__":
     unittest.main()

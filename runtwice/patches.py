@@ -36,6 +36,8 @@ _COMPILE_ERROR_PATTERNS = (
 )
 
 _FAILING_TEST_PATTERNS = (
+    re.compile(r"SUMMARY:\s+(?:AddressSanitizer|UndefinedBehaviorSanitizer|LeakSanitizer|ThreadSanitizer):.*"),
+    re.compile(r"^.+:\d+:\S+:FAIL(?::|$)"),  # C Unity test framework
     re.compile(r"^--- FAIL:\s+(\S+.*)"),
     re.compile(r"^FAILED\s+.+::\S+"),  # pytest node ID
     re.compile(r"^FAIL:\s+(\S+\s*\(.+\))"),  # unittest assertion, not a setup ERROR
@@ -321,7 +323,7 @@ def run_semantic_patches(
     *,
     build_cmd: str | None = None,
     budget_s: float = 60.0,
-    per_test_timeout_s: float = 15.0,
+    per_test_timeout_s: float | None = None,
     check_only: bool = False,
 ) -> dict:
     """Apply semantic fault patches one-by-one in an isolated hardlink copy (any language).
@@ -334,7 +336,9 @@ def run_semantic_patches(
         base = Path(root).resolve()
         if not base.is_dir():
             raise ValueError(f"root is not a directory: {root}")
-        if not all(math.isfinite(n) and n > 0 for n in (budget_s, per_test_timeout_s)):
+        if not math.isfinite(budget_s) or budget_s <= 0 or (
+            per_test_timeout_s is not None and (not math.isfinite(per_test_timeout_s) or per_test_timeout_s <= 0)
+        ):
             raise ValueError("budget_s and per_test_timeout_s must be finite and > 0")
         raw_patches = _load_patches(patches_source)
     except (OSError, ValueError, RuntimeError) as exc:
@@ -423,9 +427,10 @@ def run_semantic_patches(
         except (OSError, ValueError, RuntimeError) as exc:
             return {"verdict": "invalid", "reason": str(exc)}
 
+        base_timeout = 15.0 if per_test_timeout_s is None else per_test_timeout_s
         build_sec = 0.0
         if build_cmd:
-            b_status, build_sec, b_err = _run_cmd(build_cmd, work, per_test_timeout_s)
+            b_status, build_sec, b_err = _run_cmd(build_cmd, work, base_timeout)
             if b_status != "pass":
                 return {
                     "verdict": "invalid",
@@ -433,7 +438,7 @@ def run_semantic_patches(
                     "baseline_seconds": round(build_sec, 4),
                 }
 
-        base_status, base_sec, base_err = _run_cmd(test_cmd, work, per_test_timeout_s)
+        base_status, base_sec, base_err = _run_cmd(test_cmd, work, base_timeout)
         if base_status != "pass":
             return {
                 "verdict": "invalid",
@@ -441,7 +446,11 @@ def run_semantic_patches(
                 "baseline_seconds": round(build_sec + base_sec, 4),
             }
 
-        patch_timeout = min(per_test_timeout_s, max(2.0, (build_sec + base_sec) * 4.0))
+        patch_timeout = (
+            min(15.0, max(2.0, (build_sec + base_sec) * 4.0))
+            if per_test_timeout_s is None
+            else per_test_timeout_s
+        )
         killed = 0
         survived = 0
         compile_errors = 0
@@ -522,6 +531,7 @@ def run_semantic_patches(
         "verdict": verdict,
         "reason": reason,
         "baseline_seconds": round(build_sec + base_sec, 4),
+        "patch_timeout_seconds": round(patch_timeout, 4),
         "elapsed_seconds": elapsed,
         "total_patches": len(validated),
         "tested": tested,

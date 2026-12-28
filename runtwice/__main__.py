@@ -118,7 +118,9 @@ def build_parser() -> argparse.ArgumentParser:
             '  [{"id":"drop-guard","file":"path/to/file.go","description":"optional",'
             '"find":"exact unique snippet","replace":"mutated snippet"}]\n'
             "Run with --demo for a self-contained example. A survivor means fail.\n"
-            "A compile_error, timeout, untested patch or unattributed exit alone means inconclusive."
+            "A compile_error, timeout, untested patch or unattributed exit alone means inconclusive.\n"
+            "Sandbox excludes .git/target/build/dist and symlinks node_modules/.venv/venv; avoid overwriting\n"
+            "hardlinked files in non-excluded dirs from --build-cmd."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,
@@ -129,7 +131,7 @@ def build_parser() -> argparse.ArgumentParser:
     pat_p.add_argument("--build-cmd", help="optional build/typecheck command run before --test-cmd")
     pat_p.add_argument("--test-cmd", default="", help="shell command that exits 0 on pass (optional with --check)")
     pat_p.add_argument("--budget", type=float, default=60.0, help="seconds before stopping new patches (default 60)")
-    pat_p.add_argument("--timeout", type=float, default=15.0, help="per-patch timeout in seconds")
+    pat_p.add_argument("--timeout", type=float, default=None, help="per-patch timeout in seconds (default: auto min(15s, max(2s, 4x baseline)))")
     pat_p.add_argument("--check", action="store_true", help="batch-validate all patches without running tests")
     pat_p.add_argument("--json", action="store_true")
 
@@ -216,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "patches":
         if args.demo:
-            if args.source or args.check or args.root != "." or args.test_cmd or args.build_cmd or args.budget != 60 or args.timeout != 15:
+            if args.source or args.check or args.root != "." or args.test_cmd or args.build_cmd or args.budget != 60 or args.timeout is not None:
                 parser.error("patches --demo accepts only --json")
             from .demo import run_demo
             report = run_demo()
