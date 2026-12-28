@@ -1,16 +1,18 @@
-# Property-Based Shrinking & Stateful Sequences
+# Property-Based & Stateful Model Testing
 
-**Target blind spot**
-- Edge-case input combinations (empty/huge/Unicode/NaN/duplicates) and multi-step stateful API sequences (`put -> delete -> put -> get`) that hand-picked unit examples miss.
+**Trigger**
+- Code implements parsers, codecs, formatters, math, pagination, normalization, or multi-step stateful APIs where hand-picked examples miss edge interactions.
 
-**LLM white-box synthesis**
-- Translate code contracts into crisp generators and independent properties (round-trip `decode(encode(x)) == x`, idempotence, monotonicity, or a tiny `dict`/`list` stateful reference model).
+**Minimal real experiment**
+- Translate the contract into a small generator and run randomized shrinking cases (empty, Unicode, boundary ints, NaN/Inf, duplicates, or command sequences like `put -> delete -> put -> get`).
+- Pin the smallest shrunk counterexample as a deterministic regression test.
 
-**First-choice open-source engines**
-- Python: `Hypothesis` (`@given`, `RuleBasedStateMachine`)
-- TypeScript / JS: `fast-check` (`fc.property`, `fc.commands`)
-- Go: `pgregory.net/rapid` · Rust: `proptest`
+**Independent oracle**
+- Check algebraic laws (round-trip `decode(encode(x)) == x`, idempotence, monotonicity, ordering) or compare against a tiny `dict`/`list` reference model—never mirror production logic.
 
-**Deterministic judge & anti-false-green**
-- Never copy production logic into the expected value calculation.
-- Save minimized concrete counterexamples so they replay deterministically across versions; zero `@given` examples executed is `inconclusive`.
+**False-green & false-positive pitfalls**
+- Over-constrained generators or aggressive precondition filters can run near-zero effective examples and pass vacuously.
+- Exhausting random examples reports `no_violation_found` within the sample budget, not proof of absence.
+
+**Ecosystem discovery**
+- Check existing test dependencies first. Otherwise search package registries for `property-based testing <lang>` or `stateful model testing <lang>` with shrinking and seed replay support.

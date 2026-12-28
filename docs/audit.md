@@ -4,7 +4,7 @@ A simulation can report 200 passing seeds even if it never checked a result. `ru
 
 ## Unified `receipt.json` Schema
 
-The following example shows how a deterministic simulation testing (DST) runner can report its work. The auditor also accepts receipts from [subsim](https://github.com/RunTwice/subsim).
+The following example shows a language-agnostic JSON receipt schema that any deterministic simulation testing (DST) or fault-injection runner can emit. `runtwice audit` verifies schema and counter consistency only—it does not independently prove that the system under test executed or that the oracle checked the right business contract.
 
 ```json
 {

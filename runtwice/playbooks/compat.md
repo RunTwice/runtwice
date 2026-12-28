@@ -1,17 +1,17 @@
 # 9. Cross-Version Upgrade & Storage Format Compatibility
 
-**Target blind spot**
-- An agent changes a struct, database schema, enum, or wire message and updates unit tests in the same commit: new-write/new-read passes 100%, while existing persisted data on disk or mixed-version rolling upgrades crash or corrupt silently.
+**Trigger**
+- Changes to persisted schemas, disk formats, migrations, enums, wire messages, or public APIs where new-write/new-read tests pass while older persisted data or mixed-version upgrades fail.
 
-**LLM white-box synthesis**
-- Diff serialization structs, migrations, schema versions, and wire codecs between `before` and `after` commits.
-- Generate bridge test cases where the **old revision** writes persisted artifacts/messages in interesting intermediate states and the **new revision** reads, migrates, or interoperates with them (and vice versa for rolling upgrades).
+**Minimal real experiment**
+- Use `git worktree` (or two real revisions) to generate persisted artifacts or wire payloads from the **actual base revision**, then read, migrate, and interoperate with them on the proposed revision (and reverse for rolling upgrades).
 
-**First-choice open-source engines**
-- Protobuf / gRPC breaking checks: `buf breaking`
-- JSON / OpenAPI schema diffs: `jsonschema`, `oasdiff`
-- Git dual-revision checkout: `git worktree` to run old-write -> new-read golden corpus tests.
+**Independent oracle**
+- Compare semantic round-trip equality, checksums, and documented compatibility rules using real bytes produced by the old revision—never hand-fabricate guesses of the old format.
 
-**Deterministic judge & anti-false-green**
-- Pin real bytes produced by the actual `before` revision (never hand-fabricate what you guess the old format looked like).
-- Verify semantic round-trip equality and checksums after upgrade/migration.
+**False-green & false-positive pitfalls**
+- Updating tests and serialization code in the same commit only checks new-write/new-read.
+- Missing migration tests for intermediate/partial states leave upgrade crashes hidden until deployment.
+
+**Ecosystem discovery**
+- Reuse existing migration fixtures and schema validators first. Otherwise search for `breaking change checker <protobuf|openapi|json-schema|sql>`.

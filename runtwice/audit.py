@@ -148,7 +148,7 @@ def audit_receipt(
     require_fault_sites: tuple[str, ...] | list[str] = (),
     require_trace_hash: bool = False,
 ) -> dict[str, Any]:
-    """Audit a DST receipt JSON (compatible with subsim and any language runner)."""
+    """Audit a simulation or fault-injection receipt JSON against structural and counter gates."""
     if not _is_int(min_seeds) or min_seeds < 1:
         return {"verdict": "invalid", "reason": f"min_seeds must be >= 1 (got {min_seeds!r})", "gate_errors": []}
     try:

@@ -1,18 +1,19 @@
 # 7. Targeted Race Window Amplification
 
-**Target blind spot**
-- Microsecond-scale thread/coroutine races (lock-order inversion, TOCTOU, cancel-vs-retry, stale async response overwrite, use-after-free) that naive `sleep` loops and normal load tests almost never hit reliably.
+**Trigger**
+- Suspected microsecond thread or async races (TOCTOU, lock-order inversion, cancel-vs-retry, stale response overwrite, teardown/use-after-free) that naive `sleep` loops rarely reproduce.
 
-**LLM white-box synthesis**
-- Read source code to pinpoint the exact pair of racing functions, shared state accesses, or async suspension points, rather than blindly stress-testing the whole app.
+**Minimal real experiment**
+- Pinpoint the two racing accesses or suspension points in source, then run the native race detector or a deterministic scheduler/interleaving tool against the smallest reproducer.
+- On Go 1.24+ virtual-clock tests, remember older `go.mod` targets on Go 1.26 require `GODEBUG=asynctimerchan=0`, and `sync.Mutex` is not durably blocking for virtual-clock advancement.
 
-**First-choice open-source engines**
-- Go 1.24+: stdlib `testing/synctest` (older `go.mod` targets on Go 1.26 need `GODEBUG=asynctimerchan=0`; `sync.Mutex` is not durably blocking for virtual-clock advancement)
-- Python: `Frontrun` (thread & `asyncio` interleaving exploration + replay)
-- Rust: `loom`, `shuttle` · JVM: `Fray`
-- Linux x86_64 native binaries (zero-recompile, unprivileged): [`RunTwice/racepin`](https://github.com/RunTwice/racepin) (`ptrace` + `DR0–DR3` hardware-breakpoint delay, two-thread rendezvous barrier, and external hold with JSON receipts), alongside `bpftrace` (`uprobe`) and `rr` (deterministic record/replay).
-- Paired fix verification: capture before-fails / after-passes runs using `RunTwice/racepin` JSON receipts (`verdict: "triggered"` proves the race breakpoint actually fired).
+**Independent oracle**
+- Record three distinct facts separately: (1) whether the target interleaving/breakpoint actually triggered, (2) whether the invariant violated, and (3) whether the fixed revision stays clean under the same interleaving.
 
-**Deterministic judge & anti-false-green**
-- Never treat an unhit race window or an unexecutable old bytecode schedule on fixed code as `FIXED`.
-- Distinguish **exact replay**, **semantic event-order replay**, and **bounded re-exploration** (`no_violation_found` within N schedules).
+**False-green & false-positive pitfalls**
+- Never treat an unhit race window or an unexecutable old schedule on fixed code as `FIXED`.
+- Distinguish exact replay, semantic event-order replay, and bounded re-exploration (`no_violation_found` within N schedules).
+- Optimized builds (`-O3` / stripped symbols) can hide debug locations; report platform or symbol limits honestly.
+
+**Ecosystem discovery**
+- Run the language race detector and existing stress tests first. If tighter scheduling control is needed, search GitHub for `deterministic concurrency scheduler <lang>`, `thread interleaving reproducer <os>`, or `deterministic record replay <os>`.

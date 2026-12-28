@@ -1,16 +1,18 @@
 # 2. Metamorphic & Equivalent-Path Differential Oracle
 
-**Target blind spot**
-- **Silent wrong results** (no crash, no error log): an optimized/indexed/cached path returns a different answer or error classification than a plain reference or fallback path.
+**Trigger**
+- Two implementations, optimization tiers, caches, storage backends, or cross-language layers claim equivalent semantics (silent wrong results without crashes).
 
-**LLM white-box synthesis**
-- Read new feature or optimizer/cache code to spot hidden edge conditions (nulls, NaNs, zero values, tie-breaking, duplicate keys, predicate reordering).
-- Construct pairs of **semantically equivalent requests** routed through distinct code paths (e.g., indexed vs full scan, cached vs uncached, `memory` vs persistent backend, reordered boolean clauses).
+**Minimal real experiment**
+- Feed the same valid and edge inputs (nulls, NaNs, zero values, duplicates, tie-breakers, Unicode, reordered predicates) into both real paths using identical configuration.
+- Shrink any diverging input to the smallest standalone reproducer before deciding which side is wrong.
 
-**First-choice open-source engines**
-- Project-native differential test harnesses (`go test`, `pytest`, `vitest`) paired with `Hypothesis` / `fast-check` / `rapid` to generate & shrink divergent inputs.
-- Use strict type-sensitive equality assertions in the project's native test suite (distinguish booleans, ints, floats, and duplicates).
+**Independent oracle**
+- Compare both observable values (type-sensitively) and error/conflict classifications against the contract or an independent simple reference implementation.
 
-**Deterministic judge & anti-false-green**
-- Compare both **observable results** and **error/conflict classifications** (e.g. `409` vs `500`).
-- Never share mutable cache state between the two compared paths, and never silently pass if one backend was skipped (`inconclusive`).
+**False-green & false-positive pitfalls**
+- A divergence alone does not prove which implementation is buggy—exclude documented behavioral differences and invalid input domains first.
+- Never share mutable cache state between compared paths, and mark skipped backends `inconclusive` rather than passing.
+
+**Ecosystem discovery**
+- Start with native test harnesses plus existing randomized generators. If scaling input generation, search for `differential testing <lang>` or `property-based shrinking <lang>`.

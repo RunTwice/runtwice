@@ -1,16 +1,18 @@
 # 3. Lightweight Formal Solvers & Contract Exhaustion
 
-**Target blind spot**
-- Subtle state-machine deadlocks, missing guard transitions, arithmetic overflow/underflow, permission/ACL bypasses, or swallowed error-code combinations that random tests rarely hit.
+**Trigger**
+- Small, self-contained state machines, lock/transition tables, ACL policies, or arithmetic/bit-packing guards where subtle edge combinations escape random testing.
 
-**LLM white-box synthesis**
-- Slice a small, self-contained state machine or constraint window from source code and write a throwaway or versioned model in Python `z3-solver` or `Quint` / `TLA+`.
-- When the solver finds a counterexample, **translate it into a real executable test** against the actual codebase to confirm reachability (never stop at a paper model).
+**Minimal real experiment**
+- Slice the core constraint or transition model into a minimal solver or bounded model-checking script.
+- Immediately translate every solver counterexample into a real executable test against the actual codebase.
 
-**First-choice open-source engines**
-- Constraints / arithmetic / access control: `z3-solver` (Python `pip install z3-solver`), `CrossHair`
-- Distributed / stateful protocols: `Quint` (`quint run` / `quint verify`), `TLA+` (`TLC` / `Apalache`)
+**Independent oracle**
+- Exhaustive checking within declared bounds verifies invariant preservation, reachability, and absence of deadlocks or unauthorized transitions.
 
-**Deterministic judge & anti-false-green**
-- The solver exhaustively checks every reachable state/assignment within bounds.
-- A model counterexample is only a confirmed bug once reproduced on real code; if the real code rejects the path, tighten the model assumption or document the boundary.
+**False-green & false-positive pitfalls**
+- A counterexample in a simplified model is only a `hypothesis` until reproduced on real code; if real code rejects the path, tighten the model assumptions.
+- Passing a bounded check says nothing outside the modeled assumptions and bounds.
+
+**Ecosystem discovery**
+- Check for existing spec/model files in the repo first. Otherwise search for `SMT solver <lang>`, `state-machine model checker`, or `bounded model checker <lang>`.

@@ -1,4 +1,4 @@
-"""Pure static verification matrix and on-demand playbook loader (entry -> core -> systems)."""
+"""Lightweight verification method index and on-demand card loader (entry -> core -> systems)."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ TOPICS = (
     {
         "id": "compose",
         "tier": "entry",
-        "title": "Composition, S/M/L Scaling & OSS-First Protocol",
-        "situation": "Start here: scale effort to repo size and adopt mature OSS tools cleanly",
+        "title": "Composition, Evidence Tiers & Discovery Protocol",
+        "situation": "Start here: choose real execution, 2x2 controls and ecosystem discovery over speculation",
         "status": "native",
-        "recommended_tools": ("runtwice map", "runtwice patches", "runtwice audit"),
+        "discovery_cues": ("project CI and existing test suites", "runtwice patches", "runtwice map <topic>"),
     },
     {
         "id": "baseline",
@@ -21,15 +21,15 @@ TOPICS = (
         "title": "0. Minimal Credible Baseline (Small / Zero-Test Repos)",
         "situation": "Scripts, utility libraries, tiny CLIs, or repos with zero or mock-only tests",
         "status": "native",
-        "recommended_tools": ("pytest / unittest", "vitest", "go test", "cargo test", "runtwice patches"),
+        "discovery_cues": ("native test runner <lang>", "runtwice patches"),
     },
     {
         "id": "mutation",
         "tier": "entry",
-        "title": "5. Targeted Fault Injection (Anti-False-Green)",
-        "situation": "Verifying green unit/integration tests actually catch broken business logic",
+        "title": "5. Targeted Semantic Fault Injection",
+        "situation": "Checking whether green unit/integration tests actually catch broken business logic",
         "status": "native",
-        "recommended_tools": ("runtwice patches", "mutmut", "Stryker", "cargo-mutants", "gremlins"),
+        "discovery_cues": ("runtwice patches", "mutation testing framework <lang>"),
     },
     {
         "id": "property",
@@ -37,15 +37,15 @@ TOPICS = (
         "title": "Property-Based & Stateful Model Testing",
         "situation": "Edge cases in parsers, codecs, math, pagination, or stateful APIs",
         "status": "oss",
-        "recommended_tools": ("Hypothesis", "fast-check", "rapid", "proptest"),
+        "discovery_cues": ("property-based testing <lang>", "stateful model testing <lang>"),
     },
     {
         "id": "e2e",
         "tier": "entry",
-        "title": "11. Full-Stack & Browser E2E Closed-Loop",
-        "situation": "Web apps, browser IDEs, API-backed UIs with state drift, retries, or 5xx flows",
+        "title": "11. Full-Stack & Browser E2E Scope Ladder",
+        "situation": "Web apps and API-backed UIs with state drift, retries, auth or 5xx flows",
         "status": "oss",
-        "recommended_tools": ("Playwright", "Cypress", "runtwice patches"),
+        "discovery_cues": ("browser e2e framework <stack>", "network route interception"),
     },
     {
         "id": "usability",
@@ -53,23 +53,23 @@ TOPICS = (
         "title": "13. Usability, DX Blind-Trial & Operability",
         "situation": "Confusing CLI/API/docs, cryptic errors, config pitfalls, or UI a11y gaps",
         "status": "oss",
-        "recommended_tools": ("blind-agent DX trial", "Playwright", "axe-core"),
+        "discovery_cues": ("fresh-session CLI/API trial", "accessibility audit <stack>"),
     },
     {
         "id": "fuzz",
         "tier": "core",
         "title": "1. White-Box Gate-Breaking & Coverage/Contract Fuzzing",
-        "situation": "Deep guarded parser/codec branches or OpenAPI endpoints prone to crashes/5xx",
+        "situation": "Deep guarded parser/codec branches or API endpoints prone to crashes/5xx",
         "status": "oss",
-        "recommended_tools": ("go test -fuzz", "Schemathesis", "Atheris", "cargo-fuzz", "libFuzzer"),
+        "discovery_cues": ("coverage-guided fuzzer <lang>", "API schema fuzzer <protocol>"),
     },
     {
         "id": "differential",
         "tier": "core",
         "title": "2. Metamorphic & Equivalent-Path Differential Oracle",
-        "situation": "Silent wrong results across indexed/cached/dual-backend execution paths",
+        "situation": "Silent wrong results across indexed, cached, optimized or cross-layer paths",
         "status": "oss",
-        "recommended_tools": ("Hypothesis", "rapid", "fast-check", "proptest", "project-native diff tests"),
+        "discovery_cues": ("differential testing <lang>", "independent reference implementation"),
     },
     {
         "id": "invariants",
@@ -77,31 +77,31 @@ TOPICS = (
         "title": "4. Stateful Faults, Conservation Laws & Seam Leaks",
         "situation": "Over-mocked unit tests hiding seam bugs, broken idempotency, or post-error leaks",
         "status": "oss",
-        "recommended_tools": ("Testcontainers", "Toxiproxy", "handle/state ledgers"),
+        "discovery_cues": ("ephemeral container/service harness <lang>", "fault-injecting proxy <protocol>"),
     },
     {
         "id": "security",
         "tier": "core",
         "title": "12. Security, AuthZ Boundaries & Abuse Resistance",
-        "situation": "IDOR/cross-tenant leaks, auth bypass, injection, leaked secrets, ReDoS/unbounded payloads",
+        "situation": "IDOR/cross-tenant leaks, auth bypass, injection, leaked secrets, unbounded payloads",
         "status": "oss",
-        "recommended_tools": ("semgrep", "gitleaks", "trivy", "Schemathesis", "z3-solver"),
+        "discovery_cues": ("SAST and secret scanner <lang>", "dependency vulnerability audit <lang>"),
     },
     {
         "id": "perf",
         "tier": "core",
         "title": "8. Adversarial Performance-Cliff & Work Amplification",
-        "situation": "Skewed inputs causing 100x slowdowns, N+1 amplification, or hot-path regressions",
+        "situation": "Skewed inputs causing quadratic blowups, N+1 amplification, or hot-path regressions",
         "status": "oss",
-        "recommended_tools": ("hyperfine", "pytest-benchmark", "go test -bench", "criterion"),
+        "discovery_cues": ("statistical benchmark harness <lang>", "work-counter profiling <lang>"),
     },
     {
         "id": "compat",
         "tier": "core",
         "title": "9. Cross-Version Upgrade & Storage Format Compatibility",
-        "situation": "Schema/struct/wire edits that break old persisted data or rolling upgrades",
+        "situation": "Schema, struct or wire edits that break old persisted data or rolling upgrades",
         "status": "oss",
-        "recommended_tools": ("buf", "jsonschema", "git worktree"),
+        "discovery_cues": ("breaking schema checker <format>", "dual-revision git worktree test"),
     },
     {
         "id": "interop",
@@ -109,7 +109,7 @@ TOPICS = (
         "title": "10. Dirty Environment & Cross-Implementation Interop",
         "situation": "Legal edge-encoding files from other engines or 429/503/slow upstream glitches",
         "status": "oss",
-        "recommended_tools": ("Toxiproxy", "DuckDB", "PyArrow", "independent parsers"),
+        "discovery_cues": ("HTTP/storage fault proxy", "independent parser/reader <format>"),
     },
     {
         "id": "formal",
@@ -117,7 +117,7 @@ TOPICS = (
         "title": "3. Lightweight Formal Solvers & Contract Exhaustion",
         "situation": "State-machine deadlocks, permission/arithmetic guards, error-code leaks",
         "status": "oss",
-        "recommended_tools": ("z3-solver", "Quint", "TLC / Apalache", "CrossHair", "Kani"),
+        "discovery_cues": ("SMT solver <lang>", "state-machine model checker"),
     },
     {
         "id": "concurrency",
@@ -125,7 +125,7 @@ TOPICS = (
         "title": "7. Targeted Race Window Amplification",
         "situation": "Microsecond thread/async races, cancel-vs-retry, stale replies, TOCTOU",
         "status": "oss",
-        "recommended_tools": ("RunTwice/racepin", "testing/synctest", "Frontrun", "loom", "shuttle", "Fray", "rr"),
+        "discovery_cues": ("race detector <lang>", "deterministic concurrency scheduler <lang>", "thread interleaving reproducer <os>"),
     },
     {
         "id": "dst",
@@ -133,18 +133,7 @@ TOPICS = (
         "title": "6. Submodule Deterministic Simulation (DST)",
         "situation": "Rare state corruption under timers, retries, network drops, and crashes",
         "status": "native",
-        "recommended_tools": (
-            "runtwice audit",
-            "RunTwice/subsim",
-            "turmoil",
-            "madsim",
-            "testing/synctest",
-            "OpenDST",
-            "Tickloom",
-            "detloop",
-            "Chronos",
-            "Shadow",
-        ),
+        "discovery_cues": ("runtwice audit", "deterministic simulation testing <lang>", "virtual clock fault injection <lang>"),
     },
 )
 
@@ -152,7 +141,7 @@ TOPIC_MAP = {item["id"]: item for item in TOPICS}
 
 
 def list_topics() -> dict:
-    """Return the static verification matrix ordered from entry to systems."""
+    """Return the lightweight method card index ordered from entry to systems."""
     rows = [
         {
             "id": item["id"],
@@ -160,7 +149,7 @@ def list_topics() -> dict:
             "title": item["title"],
             "situation": item["situation"],
             "status": item["status"],
-            "recommended_tools": list(item["recommended_tools"]),
+            "discovery_cues": list(item["discovery_cues"]),
         }
         for item in TOPICS
     ]
@@ -168,7 +157,7 @@ def list_topics() -> dict:
 
 
 def get_topic(topic_id: str) -> dict:
-    """Load one on-demand playbook markdown card."""
+    """Load one on-demand verification method card."""
     key = topic_id.strip().lower()
     if key not in TOPIC_MAP:
         valid = ", ".join(item["id"] for item in TOPICS)
@@ -181,6 +170,6 @@ def get_topic(topic_id: str) -> dict:
         "title": meta["title"],
         "situation": meta["situation"],
         "status": meta["status"],
-        "recommended_tools": list(meta["recommended_tools"]),
+        "discovery_cues": list(meta["discovery_cues"]),
         "content": content,
     }
