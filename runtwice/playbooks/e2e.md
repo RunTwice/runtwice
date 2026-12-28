@@ -16,3 +16,6 @@
 - Fail the test on any unexpected uncaught `pageerror`, `console.error`, or HTTP `5xx` response during the journey.
 - Verify **actual backend/storage state or a hard page reload** after UI mutations—never trust an optimistic toast or badge alone.
 - Inject at least one real error/timeout via `page.route()` (or a local fault proxy) to prove the UI surfaces a recoverable error instead of spinning forever or swallowing the failure silently.
+
+**Degraded / headless-host audit**
+- When the current host lacks browser binaries, PostgreSQL/Redis, or a full runnable stack, do **not** claim runtime E2E coverage or silently skip the layer. Switch explicitly to a **static anti-false-green audit** of `e2e/` shared fixtures, assertion coverage (`pageerror`, `console.error`, unexpected HTTP `5xx`, post-mutation `reload`, `page.route()` fault injection), and CI execution scope (how many specs CI actually runs), and mark runtime E2E as **unverified on this host**.

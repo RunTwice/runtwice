@@ -343,5 +343,35 @@ class PatchesSandboxTests(unittest.TestCase):
             self.assertEqual(res_auto["verdict"], "inconclusive", res_auto)
 
 
+    def test_workspace_subpackage_root_emits_escape_hint(self):
+        with tempfile.TemporaryDirectory(prefix="rt_ws_") as td:
+            mono = Path(td) / "mono"
+            pkg = mono / "packages" / "core"
+            pkg.mkdir(parents=True)
+            (mono / "pnpm-workspace.yaml").write_text("packages:\n  - packages/*\n", encoding="utf-8")
+            (mono / "node_modules" / ".pnpm" / "fake_vitest").mkdir(parents=True)
+            (pkg / "node_modules").mkdir(parents=True)
+            os.symlink("../../../node_modules/.pnpm/fake_vitest", pkg / "node_modules" / "vitest")
+            (pkg / "mod.js").write_text("export const x = 1;\n", encoding="utf-8")
+            pfile = pkg / "faults.json"
+            pfile.write_text(json.dumps([
+                {"id": "p1", "file": "mod.js", "find": "x = 1", "replace": "x = 2"},
+            ]), encoding="utf-8")
+
+            chk = run_semantic_patches(pkg, pfile, "", check_only=True)
+            self.assertEqual(chk["verdict"], "pass", chk)
+            self.assertTrue(chk.get("warnings"), chk)
+            self.assertIn("monorepo root", chk["warnings"][0])
+
+            bad = run_semantic_patches(
+                pkg,
+                pfile,
+                f"{sys.executable} -c \"import sys; sys.stderr.write('Error: Cannot find module fake\\nNode.js v22.0.0\\n'); raise SystemExit(1)\"",
+            )
+            self.assertEqual(bad["verdict"], "invalid", bad)
+            self.assertIn("Cannot find module", bad["reason"])
+            self.assertIn("monorepo root", bad["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()

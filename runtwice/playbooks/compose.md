@@ -21,6 +21,8 @@ Apply this loop across **correctness**, **performance**, **security**, and **usa
 | **`M`** (core) | Web apps, browser IDEs, API services, AI gateways | Pick **1–2** missing mature OSS frameworks (Playwright, Schemathesis, Hypothesis, `go test -fuzz`, `testing/synctest`) and run them natively in CI (`fast` / `gate` / `soak`). |
 | **`L`** (systems) | Distributed systems, storage engines, databases, C++/Rust kernels | Apply surgical single-module checks (`RunTwice/subsim`, `RunTwice/racepin`, `differential`/`formal`/`compat`) paired with `runtwice audit`. |
 
+For pnpm/yarn/npm workspace monorepos, run `runtwice patches` from the monorepo root (`--root .`) with a package filter in `--test-cmd` so relative workspace symlinks resolve cleanly.
+
 Skip RunTwice entirely for trivial edits (typos, copy, formatting)—run the existing focused check and stop.
 
 **Step 2: 3-step framework recommendation protocol (OSS-first)**

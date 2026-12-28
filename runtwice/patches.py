@@ -52,6 +52,14 @@ _TAP_RESULT = re.compile(r"^(?:not )?ok\s+\d+\b")
 _NODE_DEFERRED = re.compile(r"\s+#\s*(?:TODO|SKIP)\b", re.IGNORECASE)
 _TAP_TEST_FAILURE = re.compile(r"""^failureType:\s*['"]?testCodeFailure['"]?$""")
 _TAP_ASSERTION = re.compile(r"""^(?:code:\s*['"]?ERR_ASSERTION|name:\s*['"]?AssertionError)['"]?$""")
+_UNATTRIBUTED_ROOT_RE = re.compile(
+    r"(?:Cannot find module|MODULE_NOT_FOUND|"
+    r"^(?:Error|TypeError|ReferenceError|SyntaxError|RangeError|ModuleNotFoundError|ImportError|OSError|RuntimeError):|"
+    r"panic:|fatal:|Traceback \(most recent call last\))"
+)
+_NOISE_TAIL_RE = re.compile(
+    r"^(?:Node\.js v\d+|at\s+\S+.*:\d+:\d+|#\s*(?:duration_ms|tests|pass|fail)\b|[⎯─━=\-_*~•·|]+)"
+)
 
 
 def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
@@ -110,7 +118,19 @@ def _classify_failure(out: str, err: str, returncode: int) -> tuple[str, str]:
                     extra = f" | {lines[idx - 1]}"
                 return "fail", f"{ln}{extra}"[:300]
     # A process failure alone says nothing about which test caught the mutation.
-    tail = f": {lines[-1]}" if lines else ""
+    summary = ""
+    for ln in lines:
+        if _UNATTRIBUTED_ROOT_RE.search(ln):
+            summary = ln
+            break
+    if not summary:
+        for ln in reversed(lines):
+            if not _NOISE_TAIL_RE.match(ln):
+                summary = ln
+                break
+    if not summary and lines:
+        summary = lines[-1]
+    tail = f": {summary}" if summary else ""
     return "unattributed", f"exit {returncode} without a recognized test failure{tail}"[:300]
 
 
@@ -245,6 +265,45 @@ def _link_dependency_dirs(src: Path, dst: Path) -> None:
                 else:
                     dst_entry.unlink()
             os.symlink(resolved, dst_entry)
+
+
+def _workspace_escape_hint(base: Path) -> str | None:
+    nm = base / "node_modules"
+    if not nm.is_dir() or nm.is_symlink():
+        return None
+    has_workspace_root = any(
+        (parent / "pnpm-workspace.yaml").exists() or (parent / "node_modules" / ".pnpm").exists()
+        for parent in base.parents
+    )
+    if not has_workspace_root:
+        return None
+    checked = 0
+    scan_dirs = [nm]
+    if (nm / ".bin").is_dir():
+        scan_dirs.append(nm / ".bin")
+    for d in scan_dirs:
+        try:
+            entries = sorted(d.iterdir())
+        except OSError:
+            continue
+        for entry in entries:
+            checked += 1
+            if checked > 64:
+                return None
+            if not entry.is_symlink():
+                continue
+            raw_target = os.readlink(entry)
+            if os.path.isabs(raw_target):
+                continue
+            try:
+                resolved = entry.resolve(strict=False)
+                resolved.relative_to(base)
+            except (OSError, ValueError):
+                return (
+                    "node_modules contains workspace symlinks pointing outside --root; "
+                    "run patches from the monorepo root with a package filter in --test-cmd"
+                )
+    return None
 
 
 def _copy_workspace(src: Path, dst: Path) -> None:
@@ -410,13 +469,17 @@ def run_semantic_patches(
             summary = f"{len(errors)} invalid patch(es); first: {summary}"
         return {"verdict": "invalid", "reason": summary, "errors": errors}
 
+    ws_hint = _workspace_escape_hint(base)
     if check_only:
-        return {
+        out_chk: dict = {
             "verdict": "pass",
             "reason": f"all {len(validated)} patch(es) validated",
             "total_patches": len(validated),
             "checked_only": True,
         }
+        if ws_hint:
+            out_chk["warnings"] = [ws_hint]
+        return out_chk
     if not test_cmd:
         return {"verdict": "invalid", "reason": "--test-cmd is required unless --check is set"}
 
@@ -440,9 +503,10 @@ def run_semantic_patches(
 
         base_status, base_sec, base_err = _run_cmd(test_cmd, work, base_timeout)
         if base_status != "pass":
+            hint = f"; {ws_hint}" if ws_hint else ""
             return {
                 "verdict": "invalid",
-                "reason": f"baseline test command failed ({base_status}): {base_err}",
+                "reason": f"baseline test command failed ({base_status}): {base_err}{hint}",
                 "baseline_seconds": round(build_sec + base_sec, 4),
             }
 

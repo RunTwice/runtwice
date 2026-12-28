@@ -104,3 +104,17 @@ class FailureSignalTests(unittest.TestCase):
         st_u, d_u = _classify_failure(unity_out, "", 1)
         self.assertEqual(st_u, "fail")
         self.assertIn("tests/misc_utils_tests.c:94:", d_u)
+
+    def test_unattributed_extracts_root_error_instead_of_node_version_tail(self):
+        node_err = (
+            "node:internal/modules/cjs/loader:1210\n"
+            "  throw err;\n"
+            "Error: Cannot find module '/node_modules/.pnpm/vitest/vitest.mjs'\n"
+            "  code: 'MODULE_NOT_FOUND'\n"
+            "    at Function._resolveFilename (node:internal/modules/cjs/loader:1207:15)\n"
+            "Node.js v22.22.3\n"
+        )
+        status, detail = _classify_failure("", node_err, 1)
+        self.assertEqual(status, "unattributed")
+        self.assertIn("Cannot find module", detail)
+        self.assertNotIn("Node.js v22.22.3", detail)

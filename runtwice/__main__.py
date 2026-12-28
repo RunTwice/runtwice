@@ -120,7 +120,8 @@ def build_parser() -> argparse.ArgumentParser:
             "Run with --demo for a self-contained example. A survivor means fail.\n"
             "A compile_error, timeout, untested patch or unattributed exit alone means inconclusive.\n"
             "Sandbox excludes .git/target/build/dist and symlinks node_modules/.venv/venv; avoid overwriting\n"
-            "hardlinked files in non-excluded dirs from --build-cmd."
+            "hardlinked files in non-excluded dirs from --build-cmd.\n"
+            "For pnpm/yarn/npm workspaces, pass the monorepo root as --root and filter the package in --test-cmd."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,
