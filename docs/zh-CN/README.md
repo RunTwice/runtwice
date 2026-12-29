@@ -49,7 +49,8 @@ Agent 负责选择和执行测试。60 秒是给 Agent 的规划预算，CLI 不
 | 困扰 | 先尝试什么 | 入口 |
 | --- | --- | --- |
 | 每改一次代码，等回归测试都要很久 | 比较各项测试能独立发现什么问题、出错后影响多大、多久有结果。把规划、构建和准备环境的时间算进去。 | `runtwice map compose` · [数据库重试](../../examples/04-retry-after-commit/README.md) |
-| 输入组合太多，写不完单测 | 把业务规则变成属性。比如调换两件商品的顺序不应影响价格，还要核对金额本身。 | `runtwice map property` · [订单示例](../../examples/03-order-independence/README.md) |
+| 测试全绿，但担心跨事务或生命周期问题 | 现有的测试可能已经在执行没人检查过的行为。先挂载临时、贴合技术栈的旁路探针观测已有测试，再决定是否补夹具。 | `runtwice map invariants` · `runtwice map concurrency` |
+| 输入组合太多，或两条路径应该等价 | 把生成器约束在合法业务域内，配上独立 oracle，交给现有测试引擎搜索和缩例。 | `runtwice map property` · `runtwice map differential` · [订单示例](../../examples/03-order-independence/README.md) |
 | AI 写了很多单测，全部通过却仍然漏错 | 复跑真实旧错，或在副本里故意改错一处，看看哪条断言能发现。 | `runtwice patches --demo` |
 | 恢复流程中的问题很难复现 | 先在小模型里找出能触发错误的步骤，再用同样的步骤验证真实实现。 | `runtwice map formal` · `runtwice map dst` |
 | 数据一多，查询就突然变慢 | 在不同规模和分布的数据上，对比扫描行数和耗时。 | `runtwice map perf` |

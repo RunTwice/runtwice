@@ -6,7 +6,8 @@
 
 - Install the project skill with `runtwice map --install-skill`. Inspect the diff, behavior contract, existing tests and CI first. The agent decides what to run and invokes project tools.
 - Slow feedback — `runtwice map compose` helps prioritize checks by the risk they uniquely cover and the time to an actionable result. Include planning and setup. Keep required CI. Report untested scope.
-- Too many input combinations — `runtwice map property`. Test a rule across generated examples and keep a small failing case.
+- Hidden cross-transaction or lifecycle bugs behind green tests — `runtwice map invariants` / `runtwice map concurrency`. Existing tests may already execute unchecked behavior; attach a temporary stack-native observer, treat zero relevant observations as `inconclusive`, verify candidates at a supported entry point, and clean up temporary files/hooks.
+- Too many input combinations or competing implementations — `runtwice map property` / `runtwice map differential`. Constrain generators to valid domain inputs, add an independent oracle, and use an existing engine to search and shrink.
 - A bug escaped green tests — replay the same case before and after a fix. For a suspected gap use `runtwice patches` with a user- or agent-supplied patch and focused command. Inspect the assertion that failed.
 - Long-running system tests — `runtwice map formal`, `runtwice map dst` and `runtwice map perf` describe bounded models, deterministic replay and work counters. These cards offer guidance. The CLI does not schedule CI or run a model checker for you.
 
