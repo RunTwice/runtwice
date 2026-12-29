@@ -1,0 +1,39 @@
+/* Add reading space to the guide while keeping the main site typography and theme. */
+.hero > div, .columns > div { min-width: 0; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.4rem; }
+.actions .secondary { margin-left: 0; }
+blockquote {
+  margin: 0 0 1.3rem;
+  border-left: 3px solid var(--rt-accent);
+  padding: .95rem 1.15rem;
+  background: var(--rt-accent-soft);
+  color: var(--rt-ink);
+  max-width: 65ch;
+}
+p + pre, p + dl { margin-top: 1.25rem; }
+table { table-layout: fixed; }
+th:first-child { width: 40%; }
+th, td { overflow-wrap: anywhere; }
+tbody td { white-space: nowrap; font-family: var(--mono); }
+@media (max-width: 420px) {
+  th, td { padding: .48rem .28rem; font-size: .88rem; }
+  thead th { font-size: .8rem; }
+  .file { gap: .4rem; }
+}
+
+dl + p { margin-top: 1rem; }
+.costs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end; }
+.costs label { color: var(--rt-ink); font-size: .9rem; font-weight: 600; }
+.costs input { display: block; margin-top: .4rem; width: 100%; padding: .6rem; font: 1rem var(--mono); color: var(--rt-ink); background: var(--rt-bg); border: 1px solid var(--rt-body); border-radius: 6px; }
+#calculator dl { margin: 1.2rem 0; background: var(--rt-surface); border-radius: 10px; padding: 1rem 1.2rem; }
+#calculator dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; align-items: baseline; }
+#calculator dl div + div { border-top: 1px solid var(--rt-line); margin-top: .6rem; padding-top: .6rem; }
+#calculator dt { margin-bottom: 0; font-weight: 500; }
+#calculator output { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--rt-ink); }
+#calculator .earlier { color: var(--rt-accent); }
+#calculator [role="alert"] { margin-top: .8rem; }
+@media (max-width: 520px) {
+  .costs { grid-template-columns: 1fr; gap: .7rem; }
+  .costs label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .costs input { width: 44%; margin: 0; }
+}

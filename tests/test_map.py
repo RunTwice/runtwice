@@ -72,6 +72,17 @@ class MapAndSkillTests(unittest.TestCase):
             for section in REQUIRED_CARD_SECTIONS:
                 self.assertIn(section, lower, f"{item['id']} missing section cue {section!r}")
 
+    def test_first_run_suggestions_resolve_to_installed_cards(self):
+        rc, text = _invoke("map")
+        self.assertEqual(rc, 0)
+        suggestions = re.findall(r"^  .+? +runtwice map ([a-z]+)$", text, re.MULTILINE)
+        self.assertTrue({"compose", "mutation", "property", "formal", "dst", "perf"} <= set(suggestions))
+        for topic in suggestions:
+            with self.subTest(topic=topic):
+                status, data = _invoke("map", topic, "--json")
+                self.assertEqual(status, 0)
+                self.assertEqual(json.loads(data)["id"], topic)
+
     def test_unknown_topic_and_all(self):
         rc, out = _invoke("map", "nonexistent", "--json")
         self.assertEqual(rc, 2)
@@ -175,15 +186,35 @@ class MapAndSkillTests(unittest.TestCase):
         root = tree.getroot()
         sm_ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "xhtml": "http://www.w3.org/1999/xhtml"}
         urls = root.findall("sm:url", sm_ns)
-        self.assertEqual(len(urls), len(LOCALES))
+        guides = {loc: f"{expected_urls[loc]}test-prioritization/" for loc in ("en", "zh-CN")}
+        for loc, url in guides.items():
+            home = REPO_ROOT / "docs" / ("" if loc == "en" else loc)
+            self.assertIn('href="test-prioritization/"', (home / "index.html").read_text(encoding="utf-8"))
+            page = home / "test-prioritization/index.html"
+            guide = page.read_text(encoding="utf-8")
+            self.assertIn(f'<link rel="canonical" href="{url}">', guide)
+            self.assertIn('id="calculator"', guide)
+            self.assertIn('priority.js"', guide)
+            self.assertEqual(guide.count("<output>"), 3)
+            for raw_target in REL_HTML_ATTR_RE.findall(guide):
+                if not _is_external(raw_target):
+                    dest = page.parent / raw_target.split("#", 1)[0]
+                    self.assertTrue(dest.exists(), f"broken link {raw_target!r} in {page}")
+
+        self.assertEqual(len(urls), len(LOCALES) + len(guides))
         seen_locs = set()
         for url_el in urls:
             loc_el = url_el.find("sm:loc", sm_ns)
             assert loc_el is not None and loc_el.text
             seen_locs.add(loc_el.text)
             alts = url_el.findall("xhtml:link", sm_ns)
-            self.assertEqual(len(alts), len(LOCALES) + 1)
-        self.assertEqual(seen_locs, set(expected_urls.values()))
+            group = guides if loc_el.text in guides.values() else expected_urls
+            self.assertEqual(len(alts), len(group) + 1)
+            self.assertEqual(
+                {link.attrib["hreflang"]: link.attrib["href"] for link in alts},
+                {**group, "x-default": group["en"]},
+            )
+        self.assertEqual(seen_locs, set(expected_urls.values()) | set(guides.values()))
 
         robots = (REPO_ROOT / "docs/robots.txt").read_text(encoding="utf-8")
         self.assertIn(f"Sitemap: {SITE_BASE}sitemap.xml", robots)

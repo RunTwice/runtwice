@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>Which regression test should run first? | RunTwice</title>
+  <meta name="description" content="Prioritize regression tests by risk, reliability and cost. Replay a SQLite retry that deducts stock twice and measure time to the first relevant failure.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/test-prioritization/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/test-prioritization/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/test-prioritization/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/test-prioritization/">
+  <meta property="og:title" content="Which regression test should run first? | RunTwice">
+  <meta property="og:description" content="Prioritize regression tests by risk, reliability and cost. Replay a SQLite retry that deducts stock twice and measure time to the first relevant failure.">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/test-prioritization/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="Main">
+      <a href="../#start">Quickstart</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR review</a>
+      <a href="../zh-CN/test-prioritization/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">Test prioritization</p>
+        <h1>Which regression test <span>should run first?</span></h1>
+        <p class="intro">Identify the most costly mistake this change could cause. Among the tests that can catch it, start with one that gives a clear result with little setup. If an order now commits in two steps, interrupt it after the stock update and retry with the same request ID.</p>
+        <div class="actions">
+          <a class="cta" href="#replay">Run the example <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="#calculator">Compare costs</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>SQLite</span><span>1 order · 2 units in stock</span></div>
+        <table>
+          <caption>Did one order deduct stock twice?</caption>
+          <thead>
+            <tr><th scope="col">Writes</th><th scope="col">Reopened</th><th scope="col">After retry</th></tr>
+          </thead>
+          <tbody>
+            <tr class="boundary"><th scope="row">Two commits</th><td>(1, 0)</td><td>(0, 1)</td></tr>
+            <tr><th scope="row">One transaction</th><td>(2, 0)</td><td>(1, 1)</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Each pair shows (stock, receipts). One order for one item should leave (1, 1). With two commits, the retry finds no receipt and deducts the same item again.</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="agent">
+      <div>
+        <p class="label">Choose a check</p>
+        <h2>What could go wrong for the customer?</h2>
+        <p>Describe the rule to your coding agent. You can leave the choice of test method to the agent.</p>
+      </div>
+      <div>
+        <blockquote>We changed when stock and order receipts are saved. A retry must never deduct stock twice. Which existing test would you run first, and why? Spend up to 60 seconds on the first check. Show the command, what happened and what you skipped. Keep the full CI run.</blockquote>
+        <p><strong>First, interrupt the order between writes.</strong> This is the shortest failing sequence in the example. Reopening SQLite shows whether the debit survived without a receipt.</p>
+        <p><strong>Then check the controls.</strong> A normal order and a lost reply after the final commit both leave (1, 1) under either strategy. They catch other mistakes but cannot distinguish these two implementations.</p>
+        <p>The <a href="../#start">RunTwice skill</a> guides the decision. You or the agent choose the tests and run them with the project’s tools.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="replay">
+      <div>
+        <p class="label">Reproduce</p>
+        <h2>Replay the interrupted order</h2>
+        <p>From the RunTwice repository root, use Python 3.10+ with the standard <code>sqlite3</code> module. This example runs offline.</p>
+      </div>
+      <div>
+        <pre><code>python -m unittest -v -k disconnect_after_debit tests.test_retry_example</code></pre>
+        <p>Look for <code>Ran 1 test</code> and <code>OK</code>. The <a href="https://github.com/RunTwice/runtwice/blob/main/tests/test_retry_example.py">regression test</a> checks both rows in the table. It passes when it reproduces the double debit with two commits and confirms a single debit in one transaction.</p>
+        <pre><code>python examples/04-retry-after-commit/demo.py
+python -m unittest tests.test_retry_example</code></pre>
+        <p>The <a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/demo.py">demo</a> prints <code>EXAMPLE_04_OK</code> after replaying five cases per implementation against fresh SQLite files. It checks normal completion and a disconnect after lookup, debit, receipt insertion or final commit.</p>
+        <p>This <a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md">bounded model</a> covers one client, one request, at most one connection close and one retry. Rerun the check in your project to assess a real fix. Power loss, concurrent clients and failover need separate tests.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="calculator">
+      <div>
+        <p class="label">Test order calculator</p>
+        <h2>Would swapping two test groups help?</h2>
+        <p>Suppose A runs before B. Try putting B first. Count only the extra planning time that blocks execution. The starting values are illustrative.</p>
+      </div>
+      <div>
+        <div class="costs">
+          <label>Group A (s)<input type="number" min="0" max="10000000" step="0.01" required value="22"></label>
+          <label>Group B (s)<input type="number" min="0" max="10000000" step="0.01" required value="1286"></label>
+          <label>Extra planning (s)<input type="number" min="0" max="10000000" step="0.01" required value="23"></label>
+        </div>
+        <p role="alert" hidden>Enter 0 to 10,000,000 seconds, with up to two decimal places.</p>
+        <dl>
+          <div><dt>Only B fails</dt><dd><output>—</output></dd></div>
+          <div><dt>Only A fails</dt><dd><output>—</output></dd></div>
+          <div><dt>Both pass</dt><dd><output>—</output></dd></div>
+        </dl>
+        <p>When only B fails, the most you can save is A’s duration minus planning time. Assume two independent, sequential groups with the same durations in either order and results reported at group completion. For parallel jobs, compare actual timelines.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="cost">
+      <div>
+        <p class="label">Cost and payoff</p>
+        <h2>Did the new order help?</h2>
+        <p>If one cheap test settles the question, run it directly. Planning costs time too.</p>
+      </div>
+      <div>
+        <p>On the same broken and fixed revisions, compare the usual order, shortest tests first and your proposed order. Keep the tests, environment, cache state and parallelism comparable.</p>
+        <dl>
+          <dt>Time to the first relevant failure</dt>
+          <dd>Start before choosing tests. Count planning, builds, setup and execution until the first assertion that exposes the bug. Record an all-pass run separately.</dd>
+          <dt>Total cost and missed failures</dt>
+          <dd>Record planning time and total runner time separately. Check what the full CI run caught later. A different order can reveal a failure sooner while the full suite takes just as long.</dd>
+        </dl>
+        <p>In a local pilot, an agent moved the first SQLite failure from third to first, saving 0.43 seconds of test execution. Asking for that order separately took about 25 seconds. <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md">See all three cases and limitations</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="Project resources">
+      <a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md">SQLite example</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">Agent skill</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR evidence template</a>
+    </nav>
+  </footer>
+  <script src="../priority.js"></script>
+</body>
+</html>

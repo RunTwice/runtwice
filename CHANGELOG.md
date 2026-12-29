@@ -2,6 +2,12 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## Unreleased
+
+- Start with a testing problem in `runtwice map`. The project skill helps an agent prioritize existing tests by risk, additional coverage and cost while keeping required CI checks.
+- Try two offline examples covering [order-independent discounts](examples/03-order-independence/README.md) and [retrying a SQLite transaction](examples/04-retry-after-commit/README.md).
+- The three CLI commands, their flags and JSON outputs are unchanged by this guidance update.
+
 ## [0.3.0] - 2026-12-27
 
 ### Verification changes

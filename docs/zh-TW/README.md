@@ -17,19 +17,38 @@
   <a href="../pt-BR/README.md">Português (Brasil)</a>
 </p>
 
-# 證明你的測試真能抓住關鍵 Bug。
+# 用現有的測試，及早發現回歸問題
 
-AI 程式設計 Agent 幾分鐘就能同時寫好修改與測試。一旦兩者共用同一個錯誤假設，CI 依舊全綠，Bug 卻已跟著上線。
+**RunTwice** 是為開發者和 AI 程式設計助理打造的測試工具組。搭配專案原有的測試工具、可安裝的助理技能（Skill）和 16 張測試方法卡，你可以針對這次改動最容易出錯的地方做檢查。
 
-**RunTwice** 是一個輕量的跨語言 CLI，用來驗證當關鍵行為被破壞時，你的測試是否真的會失敗。旗艦指令 `runtwice patches` 會在隔離的暫存副本中執行定向語意故障檢查；`runtwice map` 按需提供精簡的驗證方法卡，引導你在現有儲存庫與生態系中檢索合適工具；`runtwice audit` 則是可選的語言中立模擬回執 JSON schema 驗證器。
+- **每次都要等很久才知道結果？** 請助理先挑出和這次改動最相關的現有測試來跑，照常保留完整的 CI 流程。
+- **想不到還有哪些輸入組合？** 從規格挑一條明確的規則，例如「排序前後，每個值出現的次數都相同」。用屬性測試產生不同的輸入組合，檢查這條規則是否一直成立。
+- **測試全過，還是擔心漏掉錯誤？** 用定向變異測試，在暫存副本裡刻意改錯一個條件，再跑同一組測試，看看哪一項能抓到錯誤。
+
+要執行哪些測試、使用哪些工具，由你或助理決定。RunTwice 不會自動挑選測試，也不保證能縮短執行時間或涵蓋所有情況。
 
 [快速開始](https://runtwice.github.io/runtwice/zh-TW/) · [Releases](https://github.com/RunTwice/runtwice/releases) · [CI](https://github.com/RunTwice/runtwice/actions/workflows/ci.yml) · [MIT](../../LICENSE) · [Agent 指南](../../llms.txt)
 
 <a id="quick-start"></a>
 
-## 體驗定向變異測試
+## 在專案中安裝助理技能
 
-滿 100 折 10%。把 `>= 100` 改成 `> 100`，恰好只有金額為 100 的訂單會失去折扣。你的測試能發現嗎？
+準備好 Git、[uv](https://docs.astral.sh/uv/) 和 Python 3.10 以上版本後，在**你的專案根目錄**執行以下兩行指令。
+
+```sh
+uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill
+```
+
+第一行安裝開發版 `main`，第二行把技能寫入 `.agents/skills/runtwice/SKILL.md`。已發布的 [v0.3.0](https://github.com/RunTwice/runtwice/releases/tag/v0.3.0) 也能安裝技能和執行折扣範例，但下文的 `--test-report`、`--require-execution` 和 `--cargo-cache` 是 `main` 新增的選項。
+
+接著，把這句話交給程式設計助理。
+
+> 請先用 60 秒挑出並執行和這次改動最相關的現有測試，列出指令、結果和還沒跑的項目，完整的 CI 流程照常執行。
+
+## 試跑折扣範例（選用）
+
+訂單滿 100 享 9 折。把 `>= 100` 改成 `> 100`，只有金額剛好是 100 的訂單會失去折扣。你的測試能發現嗎？
 
 `runtwice patches` 會先在原始程式碼上執行測試，再於暫存副本中套用你提供的改動並重跑測試。
 
@@ -38,18 +57,17 @@ AI 程式設計 Agent 幾分鐘就能同時寫好修改與測試。一旦兩者�
 | 50 與 200 | 不能，兩個金額的結果看起來仍然正確。 | `survived: 1` · 結束碼 1 |
 | 99、100 與 200 | 能，金額 100 預期 90，實際回傳 100。 | `killed: 1` · 結束碼 0 |
 
-只需 Git、[uv](https://docs.astral.sh/uv/) 與 Python 3.10+，就能在隔離暫存目錄中比較兩組測試。
+安裝 CLI 後，可以在獨立的暫存目錄中比較內建的兩組測試。這個範例不會執行你專案裡的測試。
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
 runtwice patches --demo
 ```
 
-示範指令會同時執行兩組對照。只有弱測試漏掉 Bug **且**強測試抓住 Bug 時才回傳結束碼 0。此指令僅用於驗證範例本身。[檢視變異修補並手動重跑兩組測試](../../examples/01-catch-a-real-bug/README.md)。
+只有第一組漏掉錯誤、第二組抓到錯誤，示範指令才會回傳結束碼 0。[查看改動內容並分別重跑兩組測試](../../examples/01-catch-a-real-bug/README.md)。
 
 ## 在你的專案中使用 RunTwice
 
-也可在虛擬環境中以 pip 安裝：`pip install git+https://github.com/RunTwice/runtwice.git@v0.3.0`。CLI 僅依賴 Python 標準程式庫，目標專案仍需自備對應的建置工具與測試相依套件。
+如果慣用 pip，可在虛擬環境執行 `pip install git+https://github.com/RunTwice/runtwice.git@main`。CLI 只用到 Python 標準函式庫，專案本身仍需原有的建置工具和測試相依套件。
 
 | 問題 | 指令 | 你需要提供 |
 | --- | --- | --- |
@@ -57,13 +75,13 @@ runtwice patches --demo
 | 針對這類風險該做什麼實驗、用什麼 Oracle、避開哪些陷阱？ | `runtwice map` | 可選的[方法卡主題](#verification-map)。先查本倉 CI 與相依套件，有缺口再檢索開源生態系。 |
 | 一份模擬回執的結構與計數是否一致？ | [`runtwice audit`](../audit.md) | 可選的語言中立 JSON 回執驗證器（僅核對上報 schema 與計數，不獨立證明受測程式碼正確性）。 |
 
-### 搭配 AI 程式設計 Agent 使用
+### 搭配 AI 程式設計助理使用
 
-在專案根目錄執行 `runtwice map --install-skill`，即可將精簡版技能檔安裝至 `.agents/skills/runtwice/SKILL.md`。它鼓勵優先執行真實程式碼、使用獨立 Oracle，並在原生檢查更快更可靠時直接略過 RunTwice。
+助理會參考技能說明，用專案原有的工具驗證實際行為，並根據規格判斷結果。如果直接跑現有測試就能回答問題，可以省下其他步驟。
 
-**驗證單次改動。**「審查這個 PR 的折扣修改，對照定價規則檢查精確閾值。提供一個在重新引入舊 Bug 時會失敗、在修復後通過的測試。」
+**驗證這次改動。**「請對照定價規則，檢查這個 PR 修改的折扣門檻。找出一個會在舊版失敗、修正後通過的測試。」
 
-**評估測試強度。**「挑出現有全綠測試中風險最高的兩個假設，注入定向語意故障驗證測試是否能抓住，並說明哪些範圍仍未驗證。」
+**確認測試能發現哪些錯誤。**「挑出兩個最值得檢查的假設，分別在暫存副本中改錯一個條件。請列出哪些測試抓到了錯誤，還有哪些情況沒驗證。」
 
 執行 `runtwice map --check` 可比對已安裝技能與 CLI 內建版本；重新安裝前請先檢查本地修改。[PR 審查範本與完整範例](../agent-review.md) · [從 0.2 遷移](../migration-0.3.md)
 

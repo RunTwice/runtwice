@@ -1,19 +1,19 @@
 # RunTwice
 
-> Prove that your tests catch the bugs that matter. A small CLI for developers and AI coding agents to test regression sensitivity with targeted semantic mutations, consult concise verification method cards on demand, and optionally audit simulation receipts.
+> RunTwice is a testing toolkit for developers and coding agents. It pairs an installable skill and 16 method cards with your existing test runner, targeted mutation testing and simulation report checks.
 
-## Core positioning
+## Start with the testing problem
 
-- **Primary capability (`runtwice patches`)**: cross-language semantic fault sandbox. Start from a real requirement and green tests, inject plausible semantic faults in an isolated temporary copy, and verify whether the intended assertion catches them.
-- **On-demand method cards (`runtwice map`)**: 16 lightweight cards covering trigger, minimal real experiment, independent oracle, false-green pitfalls, and ecosystem discovery cues. Inspect the repository CI/dependencies first and search GitHub/package ecosystems rather than relying on a static tool list.
-- **Optional receipt checker (`runtwice audit`)**: language-agnostic JSON receipt schema and consistency checker for deterministic simulation or fault-injection runs. Validates reported counters and digests; cannot independently prove SUT execution or oracle quality.
-
-Skip RunTwice whenever a direct native check answers the question faster and more reliably.
+- Install the project skill with `runtwice map --install-skill`. Inspect the diff, behavior contract, existing tests and CI first. The agent decides what to run and invokes project tools.
+- Slow feedback — `runtwice map compose` helps prioritize checks by the risk they uniquely cover and the time to an actionable result. Include planning and setup. Keep required CI. Report untested scope.
+- Too many input combinations — `runtwice map property`. Test a rule across generated examples and keep a small failing case.
+- A bug escaped green tests — replay the same case before and after a fix. For a suspected gap use `runtwice patches` with a user- or agent-supplied patch and focused command. Inspect the assertion that failed.
+- Long-running system tests — `runtwice map formal`, `runtwice map dst` and `runtwice map perf` describe bounded models, deterministic replay and work counters. These cards offer guidance. The CLI does not schedule CI or run a model checker for you.
 
 [RunTwice on GitHub](https://github.com/RunTwice/runtwice) · Python 3.10+ · MIT
 
 ## Choose the matching documentation
-Use `runtwice --version` to select the matching guide. In 0.3.0, `patches --check` validates changes without executing tests and `map --check` checks the installed skill. `patches --demo` runs the bundled example only.
+Check the install source. The release and the development branch may share a version string. This document describes `main`. In 0.3.0, `patches --check` validates changes without executing tests and `map --check` checks the installed skill. `patches --demo` runs the bundled example only.
 - v0.3.0: https://github.com/RunTwice/runtwice/blob/v0.3.0/skills/runtwice/SKILL.md
 - Development branch: https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md
 - Worked example: https://github.com/RunTwice/runtwice/blob/main/examples/01-catch-a-real-bug/README.md
@@ -32,6 +32,10 @@ Use `runtwice --version` to select the matching guide. In 0.3.0, `patches --chec
 - `2`: `false_green_rejected`, `inconclusive`, `invalid`
 
 ## Docs
+- https://runtwice.github.io/runtwice/test-prioritization/
+- https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md
+- https://github.com/RunTwice/runtwice/blob/main/examples/03-order-independence/README.md
+- https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md
 - https://github.com/RunTwice/runtwice/blob/main/docs/patches.md
 - https://github.com/RunTwice/runtwice/blob/main/docs/audit.md
 - https://github.com/RunTwice/runtwice/blob/main/docs/migration-0.2.md

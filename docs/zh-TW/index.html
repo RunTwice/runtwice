@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
-  <title>RunTwice | 證明你的測試真能抓住關鍵 Bug</title>
-  <meta name="description" content="輕量的跨語言 CLI，透過在隔離暫存副本中執行定向語意故障檢查，驗證測試是否真的會因關鍵行為損壞而失敗；並提供精簡方法卡與可選的模擬回執驗證器。">
+  <title>RunTwice | 用現有的測試，及早發現回歸問題</title>
+  <meta name="description" content="RunTwice 結合專案現有的測試工具、AI 程式設計助理技能與 16 張方法卡。先跑相關測試，再用屬性測試探索輸入組合，或用變異測試找出漏檢的錯誤。">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-TW/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
   <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
-  <meta property="og:title" content="RunTwice | 證明你的測試真能抓住關鍵 Bug">
-  <meta property="og:description" content="注入一個字元的邊界回歸，對比兩組全綠測試，看看哪一套能真正抓住它。">
+  <meta property="og:title" content="RunTwice | 用現有的測試，及早發現回歸問題">
+  <meta property="og:description" content="RunTwice 結合專案現有的測試工具、AI 程式設計助理技能與 16 張方法卡。先跑相關測試，再用屬性測試探索輸入組合，或用變異測試找出漏檢的錯誤。">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-TW/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice：證明你的測試真能抓住關鍵 Bug">
+  <meta property="og:image:alt" content="RunTwice | 用現有的測試，及早發現回歸問題">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
@@ -68,10 +68,10 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a></p>
-        <h1>證明你的測試 <span>真能抓住關鍵 Bug。</span></h1>
-        <p class="intro">AI 程式設計 Agent 幾分鐘就能同時寫好修改與測試，兩者卻可能共用同一個錯誤假設。RunTwice 在隔離暫存副本中注入定向語意故障，驗證 Bug 到底會不會漏過測試。</p>
-        <a class="cta" href="#start">執行示範 <span aria-hidden="true">↓</span></a>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
+        <h1>用現有的測試，<span>及早發現回歸問題</span></h1>
+        <p class="intro">RunTwice 是給開發者和 AI 程式設計助理的測試工具組。搭配專案原有的測試工具、可安裝的技能和 16 張方法卡，先跑和改動最相關的測試，再用屬性測試檢查不同輸入是否符合規格，或用變異測試找出漏檢的情況。</p>
+        <a class="cta" href="#start">安裝助理技能 <span aria-hidden="true">↓</span></a>
         <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">審查 PR 範本 <span aria-hidden="true">↗</span></a>
       </div>
       <figure>
@@ -96,17 +96,22 @@
     <section class="wrap columns" id="start">
       <div>
         <p class="label">快速開始</p>
-        <h2>對比兩組測試</h2>
-        <p>使用 <a href="https://docs.astral.sh/uv/">uv</a>、Git 與 Python 3.10+ 安裝 CLI。示範指令內建折扣程式碼、一處變異與兩組測試。</p>
+        <h2>在專案中安裝助理技能</h2>
+        <p>準備好 Git、<a href="https://docs.astral.sh/uv/">uv</a> 和 Python 3.10 以上版本後，在你的專案根目錄執行這兩行指令。</p>
+        <p>這會安裝開發版 <code>main</code> 和專案技能。已發布的 <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a> 也能使用技能和折扣範例，但未包含下方的 <code>--test-report</code> 等新選項。</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
-runtwice patches --demo</code></pre>
-        <p>兩組測試在原始程式碼上都會通過。第一組只測 50 與 200，漏掉了 Bug（<code>survived: 1</code>）；第二組測到閾值邊界並成功攔截（<code>killed: 1</code>）。</p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill</code></pre>
+        <p><strong>可以這樣問助理。</strong> 請先用 60 秒挑出並執行和這次改動最相關的現有測試，列出指令、結果和還沒跑的項目，完整的 CI 流程照常執行。</p>
+        <p>要執行哪些測試、使用哪些工具，由你或助理決定。RunTwice 不會自動挑選測試，也不保證能縮短執行時間或涵蓋所有情況。</p>
+        <p>也可以單獨執行內建的折扣範例。</p>
+        <pre><code>runtwice patches --demo</code></pre>
+        <p>兩組測試在原始程式碼上都會通過。折扣條件改錯後，第一組只測 50 和 200，漏掉了錯誤（<code>survived: 1</code>）。第二組測了剛好 100 的訂單，抓到了錯誤（<code>killed: 1</code>）。</p>
         <details>
           <summary>從原始碼儲存庫執行範例</summary>
           <p>在 Linux 或 macOS 上使用 Bash 與 Python 3.10+（<code>python3</code>）。第二個腳本會對比兩份模擬回執範例。</p>
-          <pre><code>git clone --branch v0.3.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>

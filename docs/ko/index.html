@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
-  <title>RunTwice | 테스트가 중요한 버그를 잡아내는지 증명하세요</title>
-  <meta name="description" content="격리된 임시 복사본에서 표적 의미적 결함을 실행해 핵심 동작이 깨졌을 때 테스트가 실제로 실패하는지 확인하는 가벼운 크로스 언어 CLI입니다.">
+  <title>RunTwice | 기존 테스트로 회귀 버그를 더 일찍 발견하세요</title>
+  <meta name="description" content="RunTwice는 개발자와 코딩 에이전트를 위한 테스트 도구 모음입니다. 기존 테스트 러너와 스킬, 16가지 테스트 방법을 활용해 관련 테스트를 먼저 실행하고 속성 기반 테스트와 변이 테스트로 회귀 버그를 찾아보세요.">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/ko/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
   <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
-  <meta property="og:title" content="RunTwice | 테스트가 중요한 버그를 잡아내는지 증명하세요">
-  <meta property="og:description" content="한 글자 경계 회귀를 주입해 두 개의 통과 테스트 스위트를 직접 비교해 보세요.">
+  <meta property="og:title" content="RunTwice | 기존 테스트로 회귀 버그를 더 일찍 발견하세요">
+  <meta property="og:description" content="RunTwice는 개발자와 코딩 에이전트를 위한 테스트 도구 모음입니다. 기존 테스트 러너와 스킬, 16가지 테스트 방법을 활용해 관련 테스트를 먼저 실행하고 속성 기반 테스트와 변이 테스트로 회귀 버그를 찾아보세요.">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/ko/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice: 테스트가 중요한 버그를 실제로 잡는지 증명하세요">
+  <meta property="og:image:alt" content="RunTwice | 기존 테스트로 회귀 버그를 더 일찍 발견하세요">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="../style.css">
@@ -68,10 +68,10 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a></p>
-        <h1>테스트가 중요한 버그를 <span>잡아내는지 증명하세요.</span></h1>
-        <p class="intro">AI 코딩 에이전트는 수정과 테스트를 몇 분 만에 함께 작성하지만 같은 잘못된 가정을 공유하기 쉽습니다. RunTwice는 격리된 임시 복사본에 의미적 결함을 주입해 버그가 빠져나가는지 확인합니다.</p>
-        <a class="cta" href="#start">데모 실행 <span aria-hidden="true">↓</span></a>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
+        <h1>기존 테스트로 <span>회귀 버그를 더 일찍 발견하세요</span></h1>
+        <p class="intro">RunTwice는 개발자와 코딩 에이전트를 위한 테스트 도구 모음입니다. 기존 테스트 러너에 스킬과 테스트 방법 카드 16개를 더해 변경과 관련된 테스트부터 실행하세요. 속성 기반 테스트로 다양한 입력이 명세를 충족하는지 확인하고, 변이 테스트로 기존 테스트의 빈틈을 찾을 수 있습니다.</p>
+        <a class="cta" href="#start">스킬 설치하기 <span aria-hidden="true">↓</span></a>
         <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR 리뷰 템플릿 <span aria-hidden="true">↗</span></a>
       </div>
       <figure>
@@ -96,17 +96,22 @@
     <section class="wrap columns" id="start">
       <div>
         <p class="label">빠른 시작</p>
-        <h2>두 테스트 스위트 비교하기</h2>
-        <p><a href="https://docs.astral.sh/uv/">uv</a>, Git, Python 3.10+로 CLI를 설치하세요. 데모에는 할인 코드, 변이 하나, 테스트 두 개가 들어 있습니다.</p>
+        <h2>프로젝트에 에이전트 스킬 설치하기</h2>
+        <p>Git, <a href="https://docs.astral.sh/uv/">uv</a>, Python 3.10 이상을 준비한 뒤 테스트할 프로젝트의 루트 디렉터리에서 다음 두 명령을 실행하세요.</p>
+        <p>개발 버전인 <code>main</code>과 프로젝트용 스킬이 설치됩니다. 배포 버전인 <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a>에서도 스킬과 데모를 쓸 수 있지만 <code>--test-report</code> 같은 새 옵션은 포함되지 않습니다.</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
-runtwice patches --demo</code></pre>
-        <p>두 테스트 모두 원본에서 통과합니다. 첫 번째는 50과 200만 확인해 버그를 놓치고(<code>survived: 1</code>), 두 번째는 경계를 확인해 검출합니다(<code>killed: 1</code>).</p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill</code></pre>
+        <p><strong>에이전트에게 이렇게 요청해 보세요.</strong> 처음 60초 동안 이번 변경과 관련된 기존 테스트를 골라 실행하고, 실행한 명령과 결과, 아직 실행하지 못한 항목을 알려 주세요. 전체 CI는 평소대로 빠짐없이 실행해 주세요.</p>
+        <p>테스트와 도구를 선택하고 실행하는 주체는 개발자나 에이전트입니다. RunTwice는 테스트를 자동으로 선택하지 않으며, 실행 시간 단축이나 모든 경우에 대한 검증을 보장하지 않습니다.</p>
+        <p>내장 할인 예제를 따로 실행해 봐도 좋습니다.</p>
+        <pre><code>runtwice patches --demo</code></pre>
+        <p>원본에서는 두 테스트가 모두 통과합니다. 조건을 바꾸면 50과 200만 확인하는 첫 번째 테스트는 버그를 놓치고(<code>survived: 1</code>), 100도 확인하는 두 번째 테스트는 버그를 잡아냅니다(<code>killed: 1</code>).</p>
         <details>
           <summary>소스 체크아웃에서 예제 실행</summary>
           <p>Linux 또는 macOS에서 Bash와 Python 3.10+(<code>python3</code>)을 사용합니다. 두 번째 스크립트는 샘플 시뮬레이션 리시트를 비교합니다.</p>
-          <pre><code>git clone --branch v0.3.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>

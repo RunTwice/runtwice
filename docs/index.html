@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
-  <title>RunTwice | Prove that your tests catch the bugs that matter</title>
-  <meta name="description" content="A small, cross-language CLI for verifying that your tests actually fail when critical behavior breaks, with isolated semantic mutations, concise method cards, and optional simulation receipt audits.">
+  <title>RunTwice | Regression testing toolkit for coding agents</title>
+  <meta name="description" content="Use your existing test suite with a coding agent. Prioritize checks by risk and cost, find missed cases with property tests and replay a database retry bug.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
   <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
-  <meta property="og:title" content="RunTwice | Prove that your tests catch the bugs that matter">
-  <meta property="og:description" content="Try a one-character regression, compare two passing test suites and see which one catches it.">
+  <meta property="og:title" content="RunTwice | Regression testing toolkit for coding agents">
+  <meta property="og:description" content="Use your existing test suite with a coding agent. Prioritize checks by risk and cost, find missed cases with property tests and replay a database retry bug.">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
@@ -68,48 +68,55 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a></p>
-        <h1>Prove that your tests <span>catch the bugs that matter.</span></h1>
-        <p class="intro">An AI coding agent can write a fix and a test that share the same mistake. RunTwice runs targeted semantic faults in an isolated temporary copy so you know whether a bug would slip through.</p>
-        <a class="cta" href="#start">Try the demo <span aria-hidden="true">↓</span></a>
-        <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">Review a PR <span aria-hidden="true">↗</span></a>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
+        <h1>Catch regressions earlier<span>with the tests you already have.</span></h1>
+        <p class="intro">RunTwice helps your coding agent choose which tests to run first and find gaps in a passing suite. Install the skill alongside your test runner. Start with the behavior you care about.</p>
+        <a class="cta" href="#start">Install the skill <span aria-hidden="true">↓</span></a>
+        <a class="secondary" href="test-prioritization/">Which test first? <span aria-hidden="true">↗</span></a>
       </div>
       <figure>
-        <div class="file"><span>pricing.py</span><span>One character changed</span></div>
+        <div class="file"><span>SQLite</span><span>1 order · 2 items in stock</span></div>
         <div class="table-scroll">
-        <table>
-          <caption>10% off orders of 100 or more</caption>
-          <thead>
-            <tr><th scope="col">Order</th><th scope="col">Original<br><code>&gt;= 100</code></th><th scope="col">Mutated<br><code>&gt; 100</code></th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">99</th><td>99</td><td>99</td></tr>
-            <tr class="boundary"><th scope="row">100</th><td>90</td><td>100</td></tr>
-            <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
-          </tbody>
-        </table>
+          <table>
+            <caption>How many items remain after one order?</caption>
+            <thead>
+              <tr><th scope="col">Test</th><th scope="col">One<br>transaction</th><th scope="col">Separate<br>commits</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Normal order</th><td>1</td><td>1</td></tr>
+              <tr><th scope="row">Retry after commit</th><td>1</td><td>1</td></tr>
+              <tr class="boundary"><th scope="row">Retry between writes</th><td>1</td><td>0</td></tr>
+            </tbody>
+          </table>
         </div>
-        <figcaption>Only the order at exactly 100 loses its discount. Would your tests notice?</figcaption>
+        <figcaption>A change splits one transaction into two. Start with the gap between writes. The retry deducts stock twice.</figcaption>
       </figure>
     </div>
 
     <section class="wrap columns" id="start">
       <div>
         <p class="label">Quickstart</p>
-        <h2>Try both test suites</h2>
-        <p>Install the CLI with <a href="https://docs.astral.sh/uv/">uv</a>, Git and Python 3.10+. The demo includes the discount code, a mutation and two tests.</p>
+        <h2>Try it on your next change</h2>
+        <p>From your project root, install the development version with Git, <a href="https://docs.astral.sh/uv/">uv</a> and Python 3.10+. Review any local skill edits before reinstalling.</p>
+        <p>The published <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a> includes an earlier skill. This guide follows <code>main</code>.</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.3.0
-runtwice patches --demo</code></pre>
-        <p>Both tests pass on the original code. The first checks 50 and 200 and misses the bug (<code>survived: 1</code>). The second checks the threshold and catches it (<code>killed: 1</code>).</p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+runtwice map --install-skill</code></pre>
+        <p><strong>Ask your agent</strong></p>
+        <p>“Use RunTwice on this change. With 60 seconds for a first check, run the test most likely to catch a costly mistake. Explain why it came first, what ran and what still needs CI.”</p>
+        <p>Your agent chooses and runs checks. The time budget guides that choice. Required CI stays in place.</p>
         <details>
-          <summary>Run the examples from a checkout</summary>
-          <p>Use Bash and Python 3.10+ (<code>python3</code>) on Linux or macOS. The second script compares two sample simulation reports.</p>
-          <pre><code>git clone --branch v0.3.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <summary>Try the CLI without an agent</summary>
+          <p>The bundled example changes a discount threshold. Tests at 50 and 200 miss it. A test at 100 catches it.</p>
+          <pre><code>runtwice patches --demo</code></pre>
+        </details>
+        <details>
+          <summary>Replay the SQLite and cart examples</summary>
+          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
-bash examples/01-catch-a-real-bug/run.sh
-bash examples/02-reject-a-false-green/run.sh</code></pre>
+python examples/04-retry-after-commit/demo.py
+python examples/03-order-independence/demo.py</code></pre>
         </details>
       </div>
     </section>
@@ -128,7 +135,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
         <code>runtwice map</code>
         <div>
           <h3><a href="https://github.com/RunTwice/runtwice/blob/main/README.md#verification-map">Which method fits this risk?</a></h3>
-          <p>Browse 16 concise method cards guiding ecosystem discovery: trigger, minimal real experiment, independent oracle, false-green pitfalls and search cues rather than a static tool encyclopedia.</p>
+          <p>Browse 16 method cards. For example, use property-based testing to check a business rule across many input combinations. The agent selects the tools to run.</p>
         </div>
       </div>
       <div class="guide">
@@ -142,7 +149,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
         <code>runtwice map --install-skill</code>
         <div>
           <h3><a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">How can my coding agent verify a fix?</a></h3>
-          <p>Install the slim skill from your project root. It encourages real execution, independent oracles and skipping RunTwice whenever a direct native check answers the question faster. Use the <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR template</a> to share the evidence.</p>
+          <p>Ask for the test that covers the most important open risk for the time it costs. Include setup time and checks still needed. See the <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR example</a>.</p>
         </div>
       </div>
     </section>
@@ -165,9 +172,15 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
 
     <section class="wrap" id="examples">
       <p class="label">Worked examples</p>
-      <h2>Two ways a bug can slip through</h2>
-      <p>Inspect concrete examples where passing checks miss real defects.</p>
+      <h2>Which check fits the problem?</h2>
+      <p>Replay each example and compare the evidence with the expected behavior.</p>
       <div class="cases">
+        <a href="test-prioritization/">
+          <span>SQLite / Test prioritization</span>Which test catches the double deduction?
+        </a>
+        <a href="https://github.com/RunTwice/runtwice/blob/main/examples/03-order-independence/README.md">
+          <span>Cart / Property-based testing</span>Can swapping two items change the price?
+        </a>
         <a href="https://github.com/RunTwice/runtwice/blob/main/examples/01-catch-a-real-bug/README.md">
           <span>runtwice / Mutation testing</span>Why did two passing checks miss the discount bug?
         </a>

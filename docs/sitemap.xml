@@ -118,4 +118,16 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/"/>
   </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/test-prioritization/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/test-prioritization/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/test-prioritization/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/test-prioritization/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/zh-CN/test-prioritization/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/test-prioritization/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/test-prioritization/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/test-prioritization/"/>
+  </url>
 </urlset>

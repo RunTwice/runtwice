@@ -10,8 +10,8 @@ TOPICS = (
     {
         "id": "compose",
         "tier": "entry",
-        "title": "Composition, Evidence Tiers & Discovery Protocol",
-        "situation": "Start here: choose real execution, 2x2 controls and ecosystem discovery over speculation",
+        "title": "What should I run first?",
+        "situation": "Slow suite or limited time? Choose a focused check and decide when to widen it",
         "status": "native",
         "discovery_cues": ("project CI and existing test suites", "runtwice patches", "runtwice map <topic>"),
     },
