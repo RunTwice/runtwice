@@ -49,7 +49,8 @@ These commands install [v0.4.0](https://github.com/RunTwice/runtwice/releases/ta
 | What is slowing you down? | What to try | First step |
 | --- | --- | --- |
 | The full suite takes too long. | Rank by the risk each check uniquely covers and the time to a useful result. Include planning, builds and fixtures. | `runtwice map compose` · [SQLite retry](examples/04-retry-after-commit/README.md) |
-| There are too many input combinations. | Turn a rule into a property. Swapping two items should preserve the amount due. Check the amount too. | `runtwice map property` · [Cart example](examples/03-order-independence/README.md) |
+| Green tests may hide cross-tx or lifecycle bugs. | The tests you already have may be exercising behavior nobody is checking. Observe them with a temporary stack-native probe before building new fixtures. | `runtwice map invariants` · `runtwice map concurrency` |
+| There are too many input combinations or two paths should agree. | Constrain generators to valid domain inputs, add an independent oracle, and let an existing engine search and shrink. | `runtwice map property` · `runtwice map differential` · [Cart example](examples/03-order-independence/README.md) |
 | AI-written tests pass but bugs still ship. | Replay the original bug or introduce a plausible mistake in a copy. Check which assertion catches it. | `runtwice patches --demo` |
 | A recovery bug takes hours to reproduce. | Model a small set of transitions, then replay the failing sequence against the implementation. | `runtwice map formal` · `runtwice map dst` |
 | A query gets slow only as data grows. | Compare rows scanned and elapsed time across relevant sizes and distributions. | `runtwice map perf` |

@@ -5,22 +5,21 @@ description: Use when choosing what to test after a code change, getting faster 
 
 # RunTwice
 
-Start with the user's question. Read the diff, the requirement, relevant tests and CI commands. State one observable behavior that must hold. Take the expected result from the contract, a known example or an independent reference.
+Start with the user's question. Read the diff, the requirement, relevant tests and CI commands. State one observable behavior that must hold, taken from the contract, a known example or an independent reference.
 
-## Rank by the next useful answer
-
-When order matters, compare the available checks by the impact and likelihood of a regression they can uniquely expose, the clarity of a failure, and the extra time to get a result. Count setup and planning. Group checks that share a build. Prefer a cheap direct check over redundant coverage. Keep an expensive check near the front if it is the only way to catch a serious failure. Avoid invented scores. Checks at different stages (before vs after commit, first vs second attempt) can catch different failures even when their names look alike. If planning costs more than running a small suite, run the suite directly. For a long CI job, look inside the slowest stage for a focused early check. Keep independent work running while you decide.
+If a focused native test answers the question, run it, verify the intended cases executed, and stop if the question is settled. No CLI required.
 
 ## Pick a first check
 
-- **Slow feedback.** Use the project's existing test filters or affected-target command. Use recent timings and prioritize checks that exercise the changed behavior directly. Include a nearby control. If shared code, configuration or unclear dependencies make the scope uncertain, widen it. See `runtwice map compose`.
-- **Too many combinations.** Find a rule that holds across inputs. For example, reordering items must preserve the total under an order-independent discount. Use the project's property tests or generate a small set of valid inputs. Save a minimal counterexample with the expected result. See `runtwice map property`.
-- **Green tests missed a bug.** Run the same test against the actual base and fix where possible. Check for the intended failure on the base, a pass on the fix and a passing control on both. For a suspected gap, try one plausible change with `runtwice patches faults.json --root . --test-cmd '<focused command>' --json`. Inspect the failing assertion. Keep a simulated fault distinct from a real regression.
-- **Waiting for long system tests.** If a smaller experiment would change the decision, try a bounded state model (`runtwice map formal`), replay a controlled schedule (`runtwice map dst`), or compare work counts across representative data sizes (`runtwice map perf`). Recheck a model counterexample on the real implementation. Keep long-running checks for behavior outside the model.
-- **Unsure how to test.** Browse `runtwice map` and load only the relevant card. Compare two equivalent implementations with `runtwice map differential` or check a workflow with `runtwice map e2e`. For a simulation receipt, `runtwice audit` checks reported counters only.
+- **Slow feedback.** Use existing test filters, affected-target commands, and recent timings. Rank by unique regression risk vs incremental time (including planning, builds, and fixtures). Keep shared builds together; do not spend a blocking planning turn ordering a short suite. Keep an expensive check early if it uniquely covers a serious risk. Keep independent work running. Widen scope when dependencies are uncertain. See `runtwice map compose`.
+- **Cross-request, transaction, or lifecycle concern.** State a falsifiable invariant and observe existing tests with a temporary stack-native probe before building new fixtures (e.g., ORM/DB, middleware, or hook events). Verify the probe fires on a known event, correlate events strictly within one transaction/request/task lifetime, and clean up temporary files/hooks afterward (even on failure or timeout). See `runtwice map invariants` or `runtwice map concurrency`.
+- **Large input space or competing implementations.** Constrain generators to valid domain inputs without excluding boundary values, supply an independent oracle, and let an existing ecosystem engine search and shrink. See `runtwice map property` or `runtwice map differential`.
+- **Green tests missed a bug.** Run the same test against base and fix where possible (intended assertion failure on base, pass on fix, passing control on both). For a suspected gap, try one plausible change with `runtwice patches faults.json --root . --test-cmd '<focused command>' --json` and inspect the failing assertion. Keep simulated faults distinct from real regressions.
+- **Waiting for long system tests.** Try a bounded state model (`runtwice map formal`), controlled replay (`runtwice map dst`), or work-count comparison (`runtwice map perf`). Recheck any model counterexample on the real implementation.
+- **Other blind spots.** Browse `runtwice map` and load only the relevant card (`e2e`, `security`, `fuzz`, `compat`, `interop`, `usability`). For a simulation receipt, `runtwice audit` checks reported counters only.
 
-## Spend the budget where it helps
+## Verify evidence and report clearly
 
-Use native tools directly when they answer the question. Run the chosen check and verify that the intended tests actually executed. If a failure explains the risk, capture the smallest reproducer before expanding the run. If it passes, use the remaining budget on a distinct uncovered behavior. Keep required CI checks intact.
+Zero relevant observations, an unverified observer, skipped tests, or an incomplete/crashing harness run is `inconclusive`, never `pass` (a reproducible target crash can be defect evidence even if the harness aborts). Distinguish `observed` behavior, `candidate` counterexamples, and `confirmed` defects reproduced through a supported public entry point (a fixed revision is only required when verifying a fix). Keep required CI checks intact.
 
-Report the exact command, scope, elapsed time if measured, assertion and next check. Separate a confirmed failure from a test gap or an unverified hypothesis. Name skipped work, timeouts and missing evidence. A focused pass only covers what ran.
+Report the exact command, scope, elapsed time if measured, assertion/observation, and next check. Name skipped work, timeouts, and missing evidence.
