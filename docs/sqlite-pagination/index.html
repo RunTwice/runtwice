@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>Can a bounded model catch skipped rows in SQLite pagination? | RunTwice</title>
+  <meta name="description" content="Replay eight cursor filters across 360 static catalogs and page sizes. See why a two-row query loses an item and compare Python predictions with real SQLite pages.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/sqlite-pagination/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/sqlite-pagination/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/sqlite-pagination/">
+  <meta property="og:title" content="Can a bounded model catch skipped rows in SQLite pagination? | RunTwice">
+  <meta property="og:description" content="Replay eight cursor filters across 360 static catalogs and page sizes. See why a two-row query loses an item and compare Python predictions with real SQLite pages.">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/sqlite-pagination/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/sqlite-pagination/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Can a bounded model catch skipped rows in SQLite pagination? | RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/sqlite-pagination/og-image.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="Main">
+      <a href="../#start">Quickstart</a>
+      <a href="../test-prioritization/">Test order guide</a>
+      <a href="../zh-CN/sqlite-pagination/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">Case study · Cursor pagination</p>
+        <h1>Can a bounded model catch skipped rows <span>in SQLite pagination?</span></h1>
+        <p class="intro">Yes. Two rows were enough. Five of eight hand-written filters skipped or repeated records. Gemini’s direct test suggestions found the same five as the bounded search. The search also told us which inputs broke each rule.</p>
+        <div class="actions">
+          <a class="cta" href="#replay">Replay with SQLite <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/demo.py">Read the Python code</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>8 filters</span><span>360 inputs each</span></div>
+        <table>
+          <caption>Inputs that violate the ordering rule</caption>
+          <thead><tr><th scope="col">Filter</th><th scope="col">Model</th><th scope="col">SQLite</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">J</th><td>90</td><td>90</td></tr>
+            <tr><th scope="row">K</th><td>0</td><td>0</td></tr>
+            <tr><th scope="row">L</th><td>210</td><td>210</td></tr>
+            <tr><th scope="row">M</th><td>0</td><td>0</td></tr>
+            <tr class="boundary"><th scope="row">N</th><td>161</td><td>161</td></tr>
+            <tr><th scope="row">P</th><td>345</td><td>345</td></tr>
+            <tr><th scope="row">R</th><td>0</td><td>0</td></tr>
+            <tr><th scope="row">V</th><td>49</td><td>49</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Counts refer to this finite input set. A zero means every input in the set passed. N is the missing-row example below.</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="case">
+      <div>
+        <p class="label">Two rows</p>
+        <h2>Why did the second page come back empty?</h2>
+      </div>
+      <div>
+        <p>A catalog sorts by priority from high to low, breaking ties by ascending ID. Row 1 has priority 0. Row 2 has priority 1. With one item per page, a customer should see ID 2 followed by ID 1.</p>
+        <p>Filter N requires the next ID to be greater than 2 even though priority has dropped. That excludes row 1. In filter R, the ID comparison only applies to a tie.</p>
+        <pre><code>N  p &lt;= :x AND id &gt; :y
+        R  p &lt; :x OR (p = :x AND id &gt; :y)</code></pre>
+        <p>Here <code>:x</code> and <code>:y</code> hold the last displayed priority and ID. Increase the page size to 3 and N appears to work. Both rows fit on the first page, so the cursor never runs.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="model">
+      <div>
+        <p class="label">Experiment</p>
+        <h2>Predict the next page, then query it</h2>
+      </div>
+      <div>
+        <p><strong>The rule.</strong> Concatenate the IDs from the pages. They must match a single full sort exactly, including order and multiplicity. The first query has no filter. Stop on a short page or after <code>n + 1</code> requests to bound repeating cursors.</p>
+        <p><strong>The domain.</strong> For 1–4 rows with consecutive IDs starting at 1, assign every combination of priorities 0, 1 and 2. Cross those 120 catalogs with page sizes 1, 2 and 3. The data stays fixed.</p>
+        <p><strong>Two predictions.</strong> One Gemini session suggested one test per suspected filter. Another translated the supplied filters into Boolean conditions. A separate enumerator evaluated those conditions and picked the smallest counterexample by row count, priority vector and page size. Both sets of predictions were fixed before the SQLite checks.</p>
+        <details><summary>Inspect all eight continuation filters</summary><pre><code>J  p &lt; :x OR (p = :x AND id &gt; :y AND p &gt; 0)
+        K  (p &lt;= :x AND id &gt; :y) OR p &lt; :x
+        L  p &lt; :x OR id &gt; :y
+        M  p &lt; :x OR (p = :x AND id &gt; :y) OR :y &lt; 1
+        N  p &lt;= :x AND id &gt; :y
+        P  p &lt; :x OR (p = :x AND id &gt;= :y)
+        R  p &lt; :x OR (p = :x AND id &gt; :y)
+        V  p &lt; :x OR (p = :x AND id &gt; :y AND :y &lt; 3)</code></pre></details>
+        <p><strong>Execution.</strong> The pilot repeated each proposed failure in three fresh SQLite sessions, with the corrected query and a larger page as controls. Across all 2,880 combinations, the model and SQLite produced identical concatenated IDs. Both approaches flagged J, L, N, P and V. P repeated the cursor row and failed on 345 inputs.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="replay">
+      <div>
+        <p class="label">Reproduce</p>
+        <h2>Keep the two-row case</h2>
+      </div>
+      <div>
+        <p>From a RunTwice v0.4.0 checkout, use Python 3.10+ with its standard <code>sqlite3</code> module.</p>
+        <pre><code>python examples/05-pagination/demo.py</code></pre>
+        <p>Look for <code>[[2], []]</code> under N and <code>[[2], [1], []]</code> under R. The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/README.md">offline demo</a> checks the larger-page control and all eight filters. It prints <code>EXAMPLE_05_OK</code> when the two implementations agree and the counts match the pilot.</p>
+        <p>The script uses fixed Python translations. It makes no model calls. These synthetic filters show how to check a pagination rule. They establish neither a SQLite engine bug nor a production failure rate. Larger catalogs and changing data need separate tests. <a href="https://github.com/RunTwice/runtwice/issues/12">See the original experiment</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="Project resources">
+      <a href="../agent-test-order/">Cost of ranking tests</a>
+      <a href="../test-prioritization/">Test order guide</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+    </nav>
+  </footer>
+</body>
+</html>

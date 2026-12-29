@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>测试省了 0.43 秒，决定先跑哪项却花了 25 秒 | RunTwice</title>
+  <meta name="description" content="Gemini 把能暴露重复扣库存的 SQLite 测试从第三项排到了第一项。三组本地实测，把等待模型的时间也算进首次发现错误的成本。">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/agent-test-order/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/agent-test-order/">
+  <meta property="og:title" content="测试省了 0.43 秒，决定先跑哪项却花了 25 秒 | RunTwice">
+  <meta property="og:description" content="Gemini 把能暴露重复扣库存的 SQLite 测试从第三项排到了第一项。三组本地实测，把等待模型的时间也算进首次发现错误的成本。">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="测试省了 0.43 秒，决定先跑哪项却花了 25 秒 | RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/og-image.png">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="主导航">
+      <a href="../#start">快速开始</a>
+      <a href="../test-prioritization/">测试排序指南</a>
+      <a href="../../agent-test-order/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">实测 · 测试排序</p>
+        <h1>测试省了 0.43 秒，<span>决定先跑哪项却花了 25 秒。</span></h1>
+        <p class="intro">Gemini 选对了第一项。测试只跑了 0.177 秒，就发现重试会重复扣库存。算上等模型给出顺序的时间，看到失败用了 25.612 秒。按原来的顺序跑，只需 0.611 秒。</p>
+        <div class="actions">
+          <a class="cta" href="#decision">判断值不值得排 <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">查看实测记录</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>SQLite</span><span>5 项测试</span></div>
+        <table>
+          <caption>等多久才看到第一个有效失败？</caption>
+          <thead><tr><th scope="col">顺序</th><th scope="col">执行（秒）</th><th scope="col">排序（秒）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">原顺序</th><td>0.611</td><td>—</td></tr>
+            <tr><th scope="row">短耗时优先</th><td>0.620</td><td>—</td></tr>
+            <tr class="boundary"><th scope="row">Gemini</th><td>0.177</td><td>25.435</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Gemini 把能发现问题的用例从第三项提到了第一项。单独发起一次排序请求，总等待时间却多了约 25 秒。</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="experiment">
+      <div>
+        <p class="label">实验</p>
+        <h2>为什么第三项才暴露问题？</h2>
+      </div>
+      <div>
+        <p>库存有两件，顾客只买了一件。出错的结账流程先提交扣库存，再写回执。如果在两步之间断开连接，重试时查不到回执，系统又扣了一件，库存变成零。</p>
+        <p>正常下单、最后一次提交后丢失回复，两种实现都能通过。第三项专门在扣库存后断开，才分出了差别。Gemini 只看变更摘要、测试名称和历史耗时，就把这项排在了最前面。</p>
+        <p>在 v0.4.0 仓库根目录用 Python 3.10+ 运行 <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/demo.py">SQLite 示例</a>，可复核重复扣减和相邻对照。</p>
+        <pre><code>python examples/04-retry-after-commit/demo.py</code></pre>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="contrast">
+      <div>
+        <p class="label">另两次实测</p>
+        <h2>两条看似重复的测试，差别在第几轮</h2>
+      </div>
+      <div>
+        <p><a href="https://github.com/RunTwice/runtwice/pull/6">RunTwice 自己的一次回归</a>里，两轮模拟的轨迹样本相同，但第二轮独立检查次数为零。模型认为两项零次检查的测试相似，把唯一能复现问题的第二轮测试放在最后。跑到失败用了 3.47 秒，排序另花了 31.14 秒。</p>
+        <p>原顺序用了 2.39 秒，按耗时从短到长用了 1.80 秒。在出错的版本上，把九项测试放在同一个进程里全部跑完，也只要 2.06 秒。</p>
+        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/README.md">购物车折扣示例</a>里，短耗时优先用 0.414 秒发现问题，原顺序用 0.730 秒。Gemini 的顺序用了 0.441 秒，另需等待排序 25.613 秒。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="decision">
+      <div>
+        <p class="label">实践建议</p>
+        <h2>把等待决策也算进来</h2>
+      </div>
+      <div>
+        <p><strong>小套件先整批跑。</strong>如果等模型回答的时间足够把测试跑完，直接跑即可。共享启动和准备工作也能省下时间。</p>
+        <p><strong>长任务先挑一个修过的错误。</strong>隐藏失败结果，先确定顺序再执行。从开始决策计时，核对同一条断言在旧版失败、修复版通过。继续跑完整套测试，记录第一批漏掉的失败。</p>
+        <p>模型在后台提前排好顺序，就只计入真正挡住执行的那部分等待。并行任务看实际时间线。串行任务可以<a href="../test-prioritization/#calculator">代入自己的耗时比较</a>。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="limits">
+      <div>
+        <p class="label">实验范围</p>
+        <h2>三个本地案例能说明什么？</h2>
+      </div>
+      <div>
+        <p>环境为 Windows、Python 3.12.16、agy 1.6.4 和 Gemini Neon Low。每个提示只排一次。两个教学示例每种顺序跑四轮，历史回归跑三轮，均取中位数。单项测试含 Python 进程启动时间，排序含客户端启动时间，未计入预先收集正常耗时的成本。</p>
+        <p>这些结果无法估算长 CI 的平均收益，也没有测已经在审查代码的助手顺手排序要多花多久。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">查看方法和局限</a>。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="项目资源">
+      <a href="../sqlite-pagination/">SQLite 分页反例</a>
+      <a href="../test-prioritization/">测试排序指南</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent 技能</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -36,11 +36,11 @@ Você pode escolher os testes e executar as ferramentas ou deixar essas tarefas 
 Abra um terminal na raiz do projeto. Você vai precisar de Git, [uv](https://docs.astral.sh/uv/) e Python 3.10 ou superior.
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@main
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
 runtwice map --install-skill
 ```
 
-O primeiro comando instala a versão de desenvolvimento da branch `main`. Ela pode ser diferente da versão publicada [v0.3.0](https://github.com/RunTwice/runtwice/releases/tag/v0.3.0). O segundo comando salva o guia em `.agents/skills/runtwice/SKILL.md`. Peça ao agente que use esse guia para revisar a mudança.
+O primeiro comando instala o RunTwice [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0). O segundo comando salva o guia em `.agents/skills/runtwice/SKILL.md`. Peça ao agente que use esse guia para revisar a mudança.
 
 > “Em até 60 segundos, escolha e rode os testes existentes mais relevantes para esta mudança e indique quais rodaram e quais ficaram de fora, sem desativar nenhuma verificação da CI.”
 
@@ -65,7 +65,7 @@ A demonstração roda as duas comparações e retorna código 0 apenas quando a 
 
 ## Use o RunTwice no seu projeto
 
-Se preferir usar o pip, instale o RunTwice em um ambiente virtual com `pip install git+https://github.com/RunTwice/runtwice.git@main`. A ferramenta de linha de comando usa apenas a biblioteca padrão do Python. Seu projeto continua precisando das ferramentas de compilação e teste de sempre.
+Se preferir usar o pip, instale o RunTwice em um ambiente virtual com `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0`. A ferramenta de linha de comando usa apenas a biblioteca padrão do Python. Seu projeto continua precisando das ferramentas de compilação e teste de sempre.
 
 | Pergunta | Comando | O que você fornece |
 | --- | --- | --- |

@@ -1,0 +1,51 @@
+# RunTwice
+
+> RunTwice is a testing toolkit for developers and coding agents. It pairs an installable skill and 16 method cards with your existing test runner, targeted mutation testing and simulation report checks.
+
+## Start with the testing problem
+
+- Install the project skill with `runtwice map --install-skill`. Inspect the diff, behavior contract, existing tests and CI first. The agent decides what to run and invokes project tools.
+- Slow feedback — `runtwice map compose` helps prioritize checks by the risk they uniquely cover and the time to an actionable result. Include planning and setup. Keep required CI. Report untested scope.
+- Too many input combinations — `runtwice map property`. Test a rule across generated examples and keep a small failing case.
+- A bug escaped green tests — replay the same case before and after a fix. For a suspected gap use `runtwice patches` with a user- or agent-supplied patch and focused command. Inspect the assertion that failed.
+- Long-running system tests — `runtwice map formal`, `runtwice map dst` and `runtwice map perf` describe bounded models, deterministic replay and work counters. These cards offer guidance. The CLI does not schedule CI or run a model checker for you.
+
+[RunTwice on GitHub](https://github.com/RunTwice/runtwice) · Python 3.10+ · MIT
+
+## Install the stable release
+
+- Run `uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0`, then `runtwice map --install-skill` from the target project.
+- Confirm with `runtwice --version` and `runtwice map --check`. Review local changes before reinstalling. `patches --demo` only checks the bundled example.
+- [Skill](https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md)
+- [Upgrade guide](https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.4.md) — `discovery_cues` replaces `recommended_tools`.
+
+## Answer a specific question
+
+- [Which regression test should run first?](https://runtwice.github.io/runtwice/test-prioritization/) — compare the wait for two test groups.
+- [Does an agent save time choosing the order?](https://runtwice.github.io/runtwice/agent-test-order/) — a small pilot measuring both planning and execution.
+- [Why do green tests miss regressions?](https://runtwice.github.io/runtwice/stronger-tests/) — targeted changes, example inputs and properties.
+- [How can I check a fix?](https://runtwice.github.io/runtwice/verify-a-fix/) — compare the same case on two revisions.
+- [Can pagination lose rows?](https://runtwice.github.io/runtwice/sqlite-pagination/) — a finite model checked against SQLite.
+
+## CLI Surface
+- `runtwice map [topic] [--all] [--json]` — 16 lightweight verification method cards (`entry` -> `core` -> `systems`) with ecosystem discovery cues. Add `--install-skill [--client project|codex|claude|gemini]` to install the slim `SKILL.md`.
+- `runtwice patches <FILE_OR_-> --test-cmd <CMD> [--root .] [--build-cmd <CMD>] [--budget 60] [--timeout 15] [--json]` — cross-language semantic fault sandbox in a temporary copy. Clones source/test files via CoW reflink or copy (never hardlinked); dependency dirs remain symlinked. Supports `--test-report go-json|vitest-json|summary`, `--require-execution`, `--min-executed N`, `--require-test NAME`, and `--cargo-cache run`. Sets `PYTHONDONTWRITEBYTECODE=1` and adds `-buildvcs=false` to `GOFLAGS` if no such flag was specified. An executed batch passes only if every patch is killed. A surviving patch fails it. Without a survivor, timeouts, untested IDs, compile errors or unexplained nonzero exits (`unattributed`) make it inconclusive. Inspect `results`, `untested_ids`, `tested` and `total_patches`.
+- `runtwice audit <RECEIPT_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] [--json]` — checks a simulation or fault-injection receipt implementing the language-agnostic JSON schema. Rejects duplicate keys, NaN/Inf, booleans-as-ints, zero SUT or oracle counters. Require faults explicitly with `--require-faults`.
+- `runtwice audit --run <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] [--json]` — clears stale receipts and runs the command. Use `--require-trace-hash` to require a trace on one run. Add `--determinism-check` to audit both reports independently before comparing recorded traces. On failure inspect `failed_run` and `second_audit` if available. Use `--bundle-out` to save failure details and input hashes.
+- `runtwice audit --replay <BUNDLE> [--cmd <CMD>] [--json]` — checks for changed inputs and compares recorded failures. A passing replay after an edit needs a valid receipt with recorded calls and independent checks.
+
+## Exit Codes
+- `0`: `pass`, `reproduced`, `reproduced_drifted`, `fixed`
+- `1`: `fail`, `nondeterministic`
+- `2`: `false_green_rejected`, `inconclusive`, `invalid`
+
+## Docs
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/patches.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/audit.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.2.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.3.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/README.md

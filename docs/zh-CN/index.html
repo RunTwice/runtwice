@@ -32,12 +32,12 @@
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="pt_BR">
-  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice：证明你的测试真能抓住关键 Bug">
+  <meta property="og:image:alt" content="RunTwice | 为编程 Agent 选择高收益的回归测试">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/og-image.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body data-copy="复制" data-copied="已复制" data-copy-fallback="请手动选择复制">
@@ -68,7 +68,7 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
         <h1>让现有测试<span>更早发现回归问题</span></h1>
         <p class="intro">RunTwice 帮助编程 Agent 判断先跑哪些测试，以及哪些场景即使测试全过也可能漏掉。装好 Skill，告诉 Agent 你关心的行为，就可以从项目已有的测试开始。</p>
         <a class="cta" href="#start">安装 Skill <span aria-hidden="true">↓</span></a>
@@ -97,11 +97,11 @@
       <div>
         <p class="label">快速开始</p>
         <h2>在下一次改动中试用</h2>
-        <p>在项目根目录用 Git、<a href="https://docs.astral.sh/uv/">uv</a> 和 Python 3.10+ 安装开发版。重新安装前请检查本地 Skill 的修改。</p>
-        <p>已发布的 <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a> 包含较早版本的 Skill。此页对应 <code>main</code>。</p>
+        <p>在项目根目录用 Git、<a href="https://docs.astral.sh/uv/">uv</a> 和 Python 3.10+ 安装 RunTwice。重新安装前请检查本地 Skill 的修改。</p>
+        <p>从 0.3 升级时，请先查看<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.4.md">版本迁移指南</a>。</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
 runtwice map --install-skill</code></pre>
         <p><strong>把这个问题交给 Agent</strong></p>
         <p>“用 RunTwice 看这次改动。第一轮只有 60 秒，先跑最有可能及早发现严重问题的检查。告诉我选它的理由、实际结果和还需要 CI 验证的部分。”</p>
@@ -113,7 +113,7 @@ runtwice map --install-skill</code></pre>
         </details>
         <details>
           <summary>复跑 SQLite 重试和购物车示例</summary>
-          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 python examples/04-retry-after-commit/demo.py
 python examples/03-order-independence/demo.py</code></pre>
@@ -175,6 +175,18 @@ python examples/03-order-independence/demo.py</code></pre>
       <h2>一个现象，怎样选出合适的测试？</h2>
       <p>每个示例都给出复跑命令、预期结果和未验证的范围。</p>
       <div class="cases">
+        <a href="agent-test-order/">
+          <span>排序成本实测</span>测试少等了 0.43 秒，排序却花了 25 秒
+        </a>
+        <a href="stronger-tests/">
+          <span>变异测试与属性测试</span>AI 写的测试全绿，为什么仍然漏错？
+        </a>
+        <a href="verify-a-fix/">
+          <span>修复前后对照</span>怎样通过实际回归验证修复？
+        </a>
+        <a href="sqlite-pagination/">
+          <span>SQLite / 有界模型</span>用有界模型检查 SQLite 分页漏行和重复行
+        </a>
         <a href="test-prioritization/">
           <span>SQLite / 测试优先级</span>先跑哪条测试能发现库存重复扣减？
         </a>
@@ -194,8 +206,9 @@ python examples/03-order-independence/demo.py</code></pre>
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="项目资源">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">基准测试</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/main/llms.txt">Agent 参考</a>
+      <a href="../llms.txt">Agent 参考</a>
       <a href="https://github.com/RunTwice/.github/blob/main/CONTRIBUTING.md">参与贡献</a>
+      <a href="https://github.com/RunTwice/.github/issues/new?template=verification_case.yml">分享一条漏测案例</a>
       <a href="https://github.com/RunTwice/runtwice/issues">Issues</a>
       <a href="https://github.com/RunTwice/runtwice/blob/main/LICENSE">MIT</a>
     </nav>

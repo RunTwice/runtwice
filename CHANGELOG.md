@@ -2,11 +2,19 @@
 
 All notable changes to `runtwice` are documented in this file.
 
-## Unreleased
+## [0.4.0] - 2026-12-29
 
-- Start with a testing problem in `runtwice map`. The project skill helps an agent prioritize existing tests by risk, additional coverage and cost while keeping required CI checks.
-- Try two offline examples covering [order-independent discounts](examples/03-order-independence/README.md) and [retrying a SQLite transaction](examples/04-retry-after-commit/README.md).
-- The three CLI commands, their flags and JSON outputs are unchanged by this guidance update.
+### What changed
+
+- Install the updated project skill and start with a testing problem in `runtwice map`. Choose a focused check, account for planning time and keep required CI in place.
+- [New field guides](https://runtwice.github.io/runtwice/#examples) cover test prioritization, pricing rules, SQLite retries, pagination and verifying a fix. Compare two serial groups with the [calculator](https://runtwice.github.io/runtwice/test-prioritization/#calculator).
+- `patches` copies source and test files using reflinks where supported or real copies elsewhere. Dependency directories still use symlinks. Workspace diagnostics and failure reporting are more precise.
+- Verify actual execution with structured reports, `--require-execution`, `--min-executed` and `--require-test`. Use `--cargo-cache run` for a per-run Rust build cache. Explicit timeouts are respected.
+
+### Upgrade notes
+
+- **Breaking for map JSON consumers.** `discovery_cues` replaces `recommended_tools`. Treat entries as search terms. All three top-level commands remain available. See the [migration guide](docs/migration-0.4.md).
+- The [pilot](benchmarks/prioritization.md) found that a separate ranking call cost more time than it saved in all three local cases. There is no automatic CI scheduler.
 
 ## [0.3.0] - 2026-12-27
 

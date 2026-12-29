@@ -186,38 +186,57 @@ class MapAndSkillTests(unittest.TestCase):
         root = tree.getroot()
         sm_ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "xhtml": "http://www.w3.org/1999/xhtml"}
         urls = root.findall("sm:url", sm_ns)
-        guides = {loc: f"{expected_urls[loc]}test-prioritization/" for loc in ("en", "zh-CN")}
-        for loc, url in guides.items():
-            home = REPO_ROOT / "docs" / ("" if loc == "en" else loc)
-            self.assertIn('href="test-prioritization/"', (home / "index.html").read_text(encoding="utf-8"))
-            page = home / "test-prioritization/index.html"
-            guide = page.read_text(encoding="utf-8")
-            self.assertIn(f'<link rel="canonical" href="{url}">', guide)
-            self.assertIn('id="calculator"', guide)
-            self.assertIn('priority.js"', guide)
-            self.assertEqual(guide.count("<output>"), 3)
-            for raw_target in REL_HTML_ATTR_RE.findall(guide):
-                if not _is_external(raw_target):
-                    dest = page.parent / raw_target.split("#", 1)[0]
-                    self.assertTrue(dest.exists(), f"broken link {raw_target!r} in {page}")
+        groups = {url: expected_urls for url in expected_urls.values()}
+        for slug in ("test-prioritization", "agent-test-order", "stronger-tests", "verify-a-fix", "sqlite-pagination"):
+            guides = {loc: f"{expected_urls[loc]}{slug}/" for loc in ("en", "zh-CN")}
+            for loc, url in guides.items():
+                groups[url] = guides
+                home = REPO_ROOT / "docs" / ("" if loc == "en" else loc)
+                self.assertIn(f'href="{slug}/"', (home / "index.html").read_text(encoding="utf-8"))
+                page = home / slug / "index.html"
+                guide = page.read_text(encoding="utf-8")
+                self.assertIn(f'<link rel="canonical" href="{url}">', guide)
+                for lang, link in {**guides, "x-default": guides["en"]}.items():
+                    self.assertIn(f'hreflang="{lang}" href="{link}"', guide)
+                if slug == "test-prioritization":
+                    self.assertIn('id="calculator"', guide)
+                    self.assertIn('priority.js"', guide)
+                    self.assertEqual(guide.count("<output>"), 3)
+                for raw_target in REL_HTML_ATTR_RE.findall(guide):
+                    if not _is_external(raw_target):
+                        dest = page.parent / raw_target.split("#", 1)[0]
+                        self.assertTrue(dest.exists(), f"broken link {raw_target!r} in {page}")
 
-        self.assertEqual(len(urls), len(LOCALES) + len(guides))
+        self.assertEqual(len(urls), len(groups))
         seen_locs = set()
         for url_el in urls:
             loc_el = url_el.find("sm:loc", sm_ns)
             assert loc_el is not None and loc_el.text
             seen_locs.add(loc_el.text)
             alts = url_el.findall("xhtml:link", sm_ns)
-            group = guides if loc_el.text in guides.values() else expected_urls
+            group = groups[loc_el.text]
             self.assertEqual(len(alts), len(group) + 1)
             self.assertEqual(
                 {link.attrib["hreflang"]: link.attrib["href"] for link in alts},
                 {**group, "x-default": group["en"]},
             )
-        self.assertEqual(seen_locs, set(expected_urls.values()) | set(guides.values()))
+        self.assertEqual(seen_locs, set(groups))
 
         robots = (REPO_ROOT / "docs/robots.txt").read_text(encoding="utf-8")
         self.assertIn(f"Sitemap: {SITE_BASE}sitemap.xml", robots)
+
+    def test_public_install_instructions_match_the_package(self):
+        from runtwice import __version__
+
+        docs = REPO_ROOT / "docs"
+        install = f"uv tool install git+https://github.com/RunTwice/runtwice.git@v{__version__}"
+        self.assertEqual((docs / "llms.txt").read_bytes(), (REPO_ROOT / "llms.txt").read_bytes())
+        self.assertIn(install, (docs / "llms.txt").read_text(encoding="utf-8"))
+        for loc in LOCALES:
+            base = docs if loc == "en" else docs / loc
+            readme = (REPO_ROOT if loc == "en" else base) / "README.md"
+            for page in [readme, base / "index.html"]:
+                self.assertIn(install, page.read_text(encoding="utf-8"), str(page))
 
     def test_packaged_and_repo_skill_match_and_install_flow(self):
         repo_skill = (REPO_ROOT / "skills" / "runtwice" / "SKILL.md").read_bytes()

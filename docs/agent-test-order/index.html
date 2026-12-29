@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>We saved 0.43 seconds of testing and spent 25 seconds choosing the order | RunTwice</title>
+  <meta name="description" content="Gemini moved a SQLite regression test from third to first. Compare execution and planning costs across three local test suites before paying for a separate ranking call.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/agent-test-order/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/agent-test-order/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/agent-test-order/">
+  <meta property="og:title" content="We saved 0.43 seconds of testing and spent 25 seconds choosing the order | RunTwice">
+  <meta property="og:description" content="Gemini moved a SQLite regression test from third to first. Compare execution and planning costs across three local test suites before paying for a separate ranking call.">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/agent-test-order/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/agent-test-order/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="We saved 0.43 seconds of testing and spent 25 seconds choosing the order | RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/agent-test-order/og-image.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="Main">
+      <a href="../#start">Quickstart</a>
+      <a href="../test-prioritization/">Test order guide</a>
+      <a href="../zh-CN/agent-test-order/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">Experiment · Test order</p>
+        <h1>We saved 0.43 seconds of testing <span>and spent 25 seconds choosing the order.</span></h1>
+        <p class="intro">Gemini put the right test first. A retry that deducted inventory twice surfaced in 0.177 seconds. Waiting for the ranking pushed the time to that first failure to 25.612 seconds. The existing order took 0.611.</p>
+        <div class="actions">
+          <a class="cta" href="#decision">Decide when to rank <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">See the measurements</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>SQLite</span><span>5 tests</span></div>
+        <table>
+          <caption>Time to the first relevant failure</caption>
+          <thead><tr><th scope="col">Order</th><th scope="col">Tests (s)</th><th scope="col">Plan (s)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Existing</th><td>0.611</td><td>—</td></tr>
+            <tr><th scope="row">Fastest first</th><td>0.620</td><td>—</td></tr>
+            <tr class="boundary"><th scope="row">Gemini</th><td>0.177</td><td>25.435</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Gemini moved the failure from third to first. A separate call added about 25 seconds to the wait.</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="experiment">
+      <div>
+        <p class="label">The test</p>
+        <h2>What made the first check useful?</h2>
+      </div>
+      <div>
+        <p>One order should reduce stock from two units to one. The faulty checkout commits the debit, then saves a receipt. Disconnect between those writes and retry. The missing receipt makes checkout deduct another item, leaving zero units.</p>
+        <p>A normal purchase and a lost reply after the final commit both pass. The third test, which disconnects after the debit, distinguishes the implementations. Gemini picked it first using the change description, test names and earlier timings. It never saw the failing labels.</p>
+        <p>Try the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/demo.py">SQLite example</a> from a v0.4.0 checkout with Python 3.10+. It replays the failure and the controls.</p>
+        <pre><code>python examples/04-retry-after-commit/demo.py</code></pre>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="contrast">
+      <div>
+        <p class="label">Two more cases</p>
+        <h2>A similar-looking test caught a different mistake</h2>
+      </div>
+      <div>
+        <p>In <a href="https://github.com/RunTwice/runtwice/pull/6">RunTwice’s own regression</a>, two simulations produced matching traces. The second recorded zero independent checks. The agent treated the two zero-check cases as similar and ran the only failing one last. Its tests took 3.47 seconds to expose the error, plus 31.14 seconds to plan.</p>
+        <p>The original order found it in 2.39 seconds and shortest first took 1.80. Running all nine tests together in one process took just 2.06 seconds on the affected revision.</p>
+        <p>In the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/README.md">cart discount example</a>, shortest first found a failure in 0.414 seconds. Gemini took 0.441 seconds of testing plus 25.613 seconds of planning. The original order took 0.730 seconds.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="decision">
+      <div>
+        <p class="label">Try this</p>
+        <h2>Charge planning time to the decision</h2>
+      </div>
+      <div>
+        <p><strong>Keep cheap tests together.</strong> If the whole group can finish while a planner is still thinking, run the group. Shared setup can matter more than its order.</p>
+        <p><strong>For a slow group, pick a past fix.</strong> Hide failure labels and freeze the proposed order. Start the clock before planning. Check that the same assertion fails on the affected revision and passes on the fix. Finish the suite and count any failures missed by the first checks.</p>
+        <p>Only count extra planning that blocks execution. Measure parallel jobs by elapsed time. <a href="../test-prioritization/#calculator">Compare two sequential groups</a> using your own costs.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="limits">
+      <div>
+        <p class="label">Scope</p>
+        <h2>Three local observations</h2>
+      </div>
+      <div>
+        <p>We used Windows, Python 3.12.16 and Gemini Neon Low via agy 1.6.4. Each prompt produced one order. Timings are medians of four runs per order for the teaching examples and three for the historical regression. Individual timings include a fresh Python process. Planning includes client startup. Prior timing collection is excluded.</p>
+        <p>These runs cannot predict savings in a long CI pipeline or the extra cost for an agent already reviewing a change. <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">Read the method and limits</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="Project resources">
+      <a href="../sqlite-pagination/">SQLite pagination</a>
+      <a href="../test-prioritization/">Test order guide</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+    </nav>
+  </footer>
+</body>
+</html>

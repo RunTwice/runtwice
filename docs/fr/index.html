@@ -32,12 +32,12 @@
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="pt_BR">
-  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/fr/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="RunTwice | Repérez les régressions plus tôt avec vos tests actuels">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/fr/og-image.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body data-copy="Copier" data-copied="Copié" data-copy-fallback="Sélectionner pour copier">
@@ -68,7 +68,7 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
         <h1>Repérez les régressions plus tôt <span>avec vos tests actuels.</span></h1>
         <p class="intro">RunTwice est une boîte à outils de test pour les développeurs et les agents de programmation. Elle complète le lanceur de tests du projet avec un guide à installer pour l’agent (skill), 16 fiches pratiques et des vérifications ciblées.</p>
         <a class="cta" href="#start">Installer le guide <span aria-hidden="true">↓</span></a>
@@ -98,11 +98,11 @@
         <p class="label">Démarrage rapide</p>
         <h2>Préparer votre agent</h2>
         <p>Ouvrez un terminal à la racine du projet. Il vous faut Git, <a href="https://docs.astral.sh/uv/">uv</a> et Python 3.10 ou une version ultérieure.</p>
-        <p>La première commande installe la version de développement de la branche <code>main</code>. Elle peut différer de la version publiée <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a>.</p>
+        <p>La première commande installe RunTwice <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a>.</p>
         <p>Vous pouvez choisir les tests et lancer les outils vous-même ou confier ces tâches à votre agent. RunTwice ne sélectionne pas les tests automatiquement et ne garantit ni gain de temps ni couverture complète.</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
 runtwice map --install-skill</code></pre>
         <p>La deuxième commande enregistre le guide dans <code>.agents/skills/runtwice/SKILL.md</code>. Demandez à votre agent de le suivre pour examiner la modification.</p>
         <p>« Consacre au maximum 60 secondes à choisir et à exécuter les tests existants les plus pertinents pour cette modification, puis indique les tests exécutés et ceux laissés de côté, sans désactiver aucune vérification de la CI. »</p>
@@ -115,7 +115,7 @@ runtwice map --install-skill</code></pre>
         <details>
           <summary>Lancer les exemples depuis un clone</summary>
           <p>Utilisez Bash et Python 3.10+ (<code>python3</code>) sous Linux ou macOS. Le second script compare deux rapports de simulation.</p>
-          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>
@@ -129,6 +129,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       <p><strong>Les résultats tardent à arriver ?</strong> Commencez par les tests existants qui portent sur le changement.</p>
       <p><strong>Quelles combinaisons vous échappent ?</strong> Utilisez des tests par propriétés pour générer des entrées variées et vérifier une règle documentée.</p>
       <p><strong>Tous les tests passent ?</strong> Introduisez une erreur précise dans une copie du code pour voir si les tests la détectent. C’est le principe du test de mutation ciblé.</p>
+      <p><a href="../test-prioritization/">Quel test de régression lancer en premier ? (EN)</a></p>
       <div class="guide">
         <code>runtwice patches</code>
         <div>

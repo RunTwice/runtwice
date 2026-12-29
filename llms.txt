@@ -12,12 +12,20 @@
 
 [RunTwice on GitHub](https://github.com/RunTwice/runtwice) · Python 3.10+ · MIT
 
-## Choose the matching documentation
-Check the install source. The release and the development branch may share a version string. This document describes `main`. In 0.3.0, `patches --check` validates changes without executing tests and `map --check` checks the installed skill. `patches --demo` runs the bundled example only.
-- v0.3.0: https://github.com/RunTwice/runtwice/blob/v0.3.0/skills/runtwice/SKILL.md
-- Development branch: https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md
-- Worked example: https://github.com/RunTwice/runtwice/blob/main/examples/01-catch-a-real-bug/README.md
-- Simulation audit example: https://github.com/RunTwice/runtwice/blob/main/examples/02-reject-a-false-green/README.md
+## Install the stable release
+
+- Run `uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0`, then `runtwice map --install-skill` from the target project.
+- Confirm with `runtwice --version` and `runtwice map --check`. Review local changes before reinstalling. `patches --demo` only checks the bundled example.
+- [Skill](https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md)
+- [Upgrade guide](https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.4.md) — `discovery_cues` replaces `recommended_tools`.
+
+## Answer a specific question
+
+- [Which regression test should run first?](https://runtwice.github.io/runtwice/test-prioritization/) — compare the wait for two test groups.
+- [Does an agent save time choosing the order?](https://runtwice.github.io/runtwice/agent-test-order/) — a small pilot measuring both planning and execution.
+- [Why do green tests miss regressions?](https://runtwice.github.io/runtwice/stronger-tests/) — targeted changes, example inputs and properties.
+- [How can I check a fix?](https://runtwice.github.io/runtwice/verify-a-fix/) — compare the same case on two revisions.
+- [Can pagination lose rows?](https://runtwice.github.io/runtwice/sqlite-pagination/) — a finite model checked against SQLite.
 
 ## CLI Surface
 - `runtwice map [topic] [--all] [--json]` — 16 lightweight verification method cards (`entry` -> `core` -> `systems`) with ecosystem discovery cues. Add `--install-skill [--client project|codex|claude|gemini]` to install the slim `SKILL.md`.
@@ -32,13 +40,12 @@ Check the install source. The release and the development branch may share a ver
 - `2`: `false_green_rejected`, `inconclusive`, `invalid`
 
 ## Docs
-- https://runtwice.github.io/runtwice/test-prioritization/
-- https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md
-- https://github.com/RunTwice/runtwice/blob/main/examples/03-order-independence/README.md
-- https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md
-- https://github.com/RunTwice/runtwice/blob/main/docs/patches.md
-- https://github.com/RunTwice/runtwice/blob/main/docs/audit.md
-- https://github.com/RunTwice/runtwice/blob/main/docs/migration-0.2.md
-- https://github.com/RunTwice/runtwice/blob/main/docs/migration-0.3.md
-- https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md
-- https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/patches.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/audit.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.2.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.3.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md
+- https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/README.md

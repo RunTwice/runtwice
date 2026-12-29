@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice: Prove that your tests catch the bugs that matter">
+  <meta property="og:image:alt" content="RunTwice | Regression testing toolkit for coding agents">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="style.css">
@@ -68,8 +68,8 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/tree/main">main</a></p>
-        <h1>Catch regressions earlier<span>with the tests you already have.</span></h1>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
+        <h1>Catch regressions earlier <span>with the tests you already have.</span></h1>
         <p class="intro">RunTwice helps your coding agent choose which tests to run first and find gaps in a passing suite. Install the skill alongside your test runner. Start with the behavior you care about.</p>
         <a class="cta" href="#start">Install the skill <span aria-hidden="true">↓</span></a>
         <a class="secondary" href="test-prioritization/">Which test first? <span aria-hidden="true">↗</span></a>
@@ -97,11 +97,11 @@
       <div>
         <p class="label">Quickstart</p>
         <h2>Try it on your next change</h2>
-        <p>From your project root, install the development version with Git, <a href="https://docs.astral.sh/uv/">uv</a> and Python 3.10+. Review any local skill edits before reinstalling.</p>
-        <p>The published <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.3.0">v0.3.0</a> includes an earlier skill. This guide follows <code>main</code>.</p>
+        <p>From your project root, install RunTwice with Git, <a href="https://docs.astral.sh/uv/">uv</a> and Python 3.10+. Review any local skill edits before reinstalling.</p>
+        <p>Upgrading from 0.3? Review the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.4.md">migration guide</a> before replacing your skill.</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@main
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
 runtwice map --install-skill</code></pre>
         <p><strong>Ask your agent</strong></p>
         <p>“Use RunTwice on this change. With 60 seconds for a first check, run the test most likely to catch a costly mistake. Explain why it came first, what ran and what still needs CI.”</p>
@@ -113,7 +113,7 @@ runtwice map --install-skill</code></pre>
         </details>
         <details>
           <summary>Replay the SQLite and cart examples</summary>
-          <pre><code>git clone --branch main --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 python examples/04-retry-after-commit/demo.py
 python examples/03-order-independence/demo.py</code></pre>
@@ -175,6 +175,18 @@ python examples/03-order-independence/demo.py</code></pre>
       <h2>Which check fits the problem?</h2>
       <p>Replay each example and compare the evidence with the expected behavior.</p>
       <div class="cases">
+        <a href="agent-test-order/">
+          <span>Measured costs</span>We saved 0.43 seconds of testing and spent 25 seconds choosing the order
+        </a>
+        <a href="stronger-tests/">
+          <span>Mutation and property testing</span>Why do passing AI-written tests miss regressions?
+        </a>
+        <a href="verify-a-fix/">
+          <span>Before and after</span>How to verify a fix against a real regression
+        </a>
+        <a href="sqlite-pagination/">
+          <span>SQLite / Bounded models</span>Find missing or repeated rows in SQLite pagination
+        </a>
         <a href="test-prioritization/">
           <span>SQLite / Test prioritization</span>Which test catches the double deduction?
         </a>
@@ -194,8 +206,9 @@ python examples/03-order-independence/demo.py</code></pre>
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="Project resources">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">Benchmarks</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/main/llms.txt">Agent reference</a>
+      <a href="llms.txt">Agent reference</a>
       <a href="https://github.com/RunTwice/.github/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/RunTwice/.github/issues/new?template=verification_case.yml">Share a missed case</a>
       <a href="https://github.com/RunTwice/runtwice/issues">Issues</a>
       <a href="https://github.com/RunTwice/runtwice/blob/main/LICENSE">MIT</a>
     </nav>

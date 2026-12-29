@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>为什么 AI 写的测试全通过了，还是会漏掉 Bug？ | RunTwice</title>
+  <meta name="description" content="用 RunTwice 的折扣示例检查全绿测试漏掉的边界，再交换购物车商品顺序做属性测试，看看为什么还要按业务规则独立计算预期金额。">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/stronger-tests/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/stronger-tests/">
+  <meta property="og:title" content="为什么 AI 写的测试全通过了，还是会漏掉 Bug？ | RunTwice">
+  <meta property="og:description" content="用 RunTwice 的折扣示例检查全绿测试漏掉的边界，再交换购物车商品顺序做属性测试，看看为什么还要按业务规则独立计算预期金额。">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="为什么 AI 写的测试全通过了，还是会漏掉 Bug？ | RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/og-image.png">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="主导航">
+      <a href="../#start">快速开始</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR 审查</a>
+      <a href="../../stronger-tests/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">测试质量</p>
+        <h1>为什么 AI 写的测试全通过了，<span>还是会漏掉 Bug？</span></h1>
+        <p class="intro">AI 可能把同一个错误假设写进实现和测试。先根据业务规则独立算出预期结果，再选一个能让正确实现和错误实现给出不同答案的输入。</p>
+        <div class="actions">
+          <a class="cta" href="#mutation">运行变异测试示例 <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="#order">试试交换商品顺序</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>pricing.py</span><span>满 100 打九折</span></div>
+        <div class="table-scroll">
+          <table>
+            <caption>折扣条件只改一个字符，会少优惠多少？</caption>
+            <thead>
+              <tr><th scope="col">订单金额</th><th scope="col">&gt;= 100</th><th scope="col">&gt; 100</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">50</th><td>50</td><td>50</td></tr>
+              <tr class="boundary"><th scope="row">100</th><td>90</td><td>100</td></tr>
+              <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>右侧两列是顾客的实付金额。只测 50 和 200，两种写法的结果都一样。订单恰好为 100 时，少写一个等号就让顾客多付了 10。</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="mutation">
+      <div>
+        <p class="label">定向变异测试</p>
+        <h2>折扣条件改错了，测试能抓住吗？</h2>
+        <p><a href="../#start">安装 RunTwice</a> 后运行内置示例。它使用临时项目，不会改动你的业务代码。</p>
+      </div>
+      <div>
+        <pre><code>runtwice patches --demo</code></pre>
+        <p>两组测试在原始代码上都通过了。RunTwice 把 <code>&gt;= 100</code> 改为 <code>&gt; 100</code>，再分别运行两组测试。这样有意引入的改动叫作变异。</p>
+        <p><strong>第一组漏掉了错误。</strong>它只测 50 和 200，改错后照样通过。输出中的 <code>survived: 1</code> 表示有一处变异没被发现。</p>
+        <p><strong>第二组抓住了错误。</strong>它测 99、100 和 200。订单金额为 100 时，断言期望实付 90，实际却是 100。输出显示 <code>killed: 1</code>。</p>
+        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/runtwice/demo.py">示例程序</a>确认这两种结果都符合预期时才返回成功。你的项目还没有接受检查。用自己的代码做<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/patches.md">变异测试</a>时，要核对失败的断言是否真的检查了目标行为。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="order">
+      <div>
+        <p class="label">属性测试</p>
+        <h2>交换两件商品的顺序，价格会变吗？</h2>
+        <p>这个购物车示例采用另一条规则。订单总额满 100，<strong>固定减 10，只减一次</strong>。总额 200 时实付 190。按上面的九折规则，则实付 180。</p>
+      </div>
+      <div>
+        <p>原实现只看第一件商品的价格来决定是否优惠，已有的四个例子却都通过了。根据业务规则，还能推出一条可以直接测试的性质。商品不变，只换排列顺序，实付金额也应保持不变。</p>
+        <p>在 <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0 源码</a>根目录中，使用 Python 3.10 或更新版本运行以下命令。</p>
+        <pre><code>python examples/03-order-independence/demo.py
+python -m unittest -v tests.test_order_example</code></pre>
+        <p><strong>换个顺序就能发现第一处问题。</strong>原实现对 <code>[1, 100]</code> 收取 101，对 <code>[100, 1]</code> 收取 91。两种顺序都应该收 91。</p>
+        <p><strong>两次结果一致也可能一起算错。</strong>对 <code>[1, 99]</code> 和 <code>[99, 1]</code>，原实现都收 100，交换顺序的检查通过了。按总额计算，两种顺序都应该收 90。</p>
+        <p>确认输出包含 <code>EXAMPLE_03_OK</code>，并且两项测试均通过。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/demo.py">示例</a>从 1、99、100 和 101 中选取两件商品进行比较，未覆盖更多商品、税费或优惠叠加。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="review">
+      <div>
+        <p class="label">审查改动</p>
+        <h2>如何让编程 Agent 帮忙找漏测？</h2>
+        <p>把业务规则告诉 Agent，由你或 Agent 选择要执行的测试。</p>
+      </div>
+      <div>
+        <blockquote>找一个能暴露折扣计算错误的输入。按书面规则独立算出实付金额，再加一个相邻用例。运行这两项测试，告诉我是哪条断言发现了错误，还有哪些情况没查。</blockquote>
+        <p>抓住这次变异，只能说明测试对这一处错误敏感。要确认实际修复是否有效，还需要<a href="../verify-a-fix/">在修复前后运行同一条回归测试</a>。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="延伸阅读">
+      <a href="../verify-a-fix/">怎样验证修复</a>
+      <a href="../test-prioritization/">回归测试如何排序</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent 技能</a>
+    </nav>
+  </footer>
+</body>
+</html>
