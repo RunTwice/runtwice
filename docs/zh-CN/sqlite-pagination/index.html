@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>用有界模型能发现 SQLite 分页漏行吗？ | RunTwice</title>
+  <meta name="description" content="两个商品就能复现一次分页漏行。用 Python 和 SQLite 对照八条游标过滤条件、360 组输入，查看模型反例怎样变成可复跑的回归测试。">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/sqlite-pagination/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/sqlite-pagination/">
+  <meta property="og:title" content="用有界模型能发现 SQLite 分页漏行吗？ | RunTwice">
+  <meta property="og:description" content="两个商品就能复现一次分页漏行。用 Python 和 SQLite 对照八条游标过滤条件、360 组输入，查看模型反例怎样变成可复跑的回归测试。">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="用有界模型能发现 SQLite 分页漏行吗？ | RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/og-image.png">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="主导航">
+      <a href="../#start">快速开始</a>
+      <a href="../test-prioritization/">测试排序指南</a>
+      <a href="../../sqlite-pagination/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">案例 · 游标分页</p>
+        <h1>用有界模型能发现<span>SQLite 分页漏行吗？</span></h1>
+        <p class="intro">能。两行数据就够了。八条人工构造的过滤条件中，有五条会漏行或重复返回记录。让 Gemini 直接提出测试，也找到了同样五条。有界枚举还列出了各条规则在哪些输入下出错。</p>
+        <div class="actions">
+          <a class="cta" href="#replay">用 SQLite 复跑 <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/demo.py">阅读 Python 源码</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>8 条过滤条件</span><span>每条 360 组输入</span></div>
+        <table>
+          <caption>不符合排序规则的输入有多少组？</caption>
+          <thead><tr><th scope="col">过滤条件</th><th scope="col">模型预测</th><th scope="col">SQLite 实测</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">J</th><td>90</td><td>90</td></tr>
+            <tr><th scope="row">K</th><td>0</td><td>0</td></tr>
+            <tr><th scope="row">L</th><td>210</td><td>210</td></tr>
+            <tr><th scope="row">M</th><td>0</td><td>0</td></tr>
+            <tr class="boundary"><th scope="row">N</th><td>161</td><td>161</td></tr>
+            <tr><th scope="row">P</th><td>345</td><td>345</td></tr>
+            <tr><th scope="row">R</th><td>0</td><td>0</td></tr>
+            <tr><th scope="row">V</th><td>49</td><td>49</td></tr>
+          </tbody>
+        </table>
+        <figcaption>数字只适用于本次枚举范围。0 表示这组输入全部通过。下文用 N 演示漏行。</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="case">
+      <div>
+        <p class="label">两条记录</p>
+        <h2>第二页为什么空了？</h2>
+      </div>
+      <div>
+        <p>商品按优先级从高到低展示，同级按 ID 升序。商品 1 的优先级为 0，商品 2 的优先级为 1。每页一件，顾客应该先看到 2，再看到 1。</p>
+        <p>条件 N 要求下一件商品的 ID 大于 2，即使优先级已经降低，仍会把商品 1 排除。条件 R 只在优先级相同时才比较 ID。</p>
+        <pre><code>N  p &lt;= :x AND id &gt; :y
+        R  p &lt; :x OR (p = :x AND id &gt; :y)</code></pre>
+        <p><code>:x</code> 和 <code>:y</code> 分别是上一页最后一件商品的优先级和 ID。把每页数量调成 3，N 看起来也正常。两件商品在第一页就展示完了，根本用不到游标。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="model">
+      <div>
+        <p class="label">实验设计</p>
+        <h2>先写下模型预测，再执行查询</h2>
+      </div>
+      <div>
+        <p><strong>规则。</strong>把每页的 ID 依次拼接，必须与全量排序结果完全一致，顺序相同且每条恰好出现一次。第一页不加过滤条件。遇到不足一页就停，最多查询 <code>n + 1</code> 次，防止游标不断重复。</p>
+        <p><strong>范围。</strong>每份目录 1 到 4 条记录，ID 从 1 连续编号。优先级取 0、1、2，枚举所有组合得到 120 份目录。每份目录分别按每页 1、2、3 条查询，数据始终不变。</p>
+        <p><strong>两组预测。</strong>一组让 Gemini 为每条可疑条件直接给出一个测试。另一组让 Gemini 把给定条件翻译为布尔表达式，再由独立程序枚举输入，按记录数、优先级向量和每页条数找到最小反例。两组都在执行 SQLite 查询前固定预测。</p>
+        <details><summary>展开八条续页过滤条件</summary><pre><code>J  p &lt; :x OR (p = :x AND id &gt; :y AND p &gt; 0)
+        K  (p &lt;= :x AND id &gt; :y) OR p &lt; :x
+        L  p &lt; :x OR id &gt; :y
+        M  p &lt; :x OR (p = :x AND id &gt; :y) OR :y &lt; 1
+        N  p &lt;= :x AND id &gt; :y
+        P  p &lt; :x OR (p = :x AND id &gt;= :y)
+        R  p &lt; :x OR (p = :x AND id &gt; :y)
+        V  p &lt; :x OR (p = :x AND id &gt; :y AND :y &lt; 3)</code></pre></details>
+        <p><strong>实际执行。</strong>原实验用三个独立的 SQLite 会话重复每个候选反例，再对照修正后的查询和较大的分页。全部 2,880 组组合中，模型和 SQLite 返回的 ID 序列逐项一致。两种方法都找到了 J、L、N、P、V。P 会重复返回游标所在的行，共有 345 组输入违反规则。</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="replay">
+      <div>
+        <p class="label">本地复核</p>
+        <h2>把两件商品留作回归用例</h2>
+      </div>
+      <div>
+        <p>进入 RunTwice v0.4.0 仓库根目录，使用 Python 3.10+ 和标准库的 <code>sqlite3</code> 模块。</p>
+        <pre><code>python examples/05-pagination/demo.py</code></pre>
+        <p>N 返回 <code>[[2], []]</code>，R 返回 <code>[[2], [1], []]</code>。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/README.md">离线示例</a>还会检查较大分页的对照，并跑完八条过滤条件。两种实现的结果一致、失败计数符合记录后，输出 <code>EXAMPLE_05_OK</code>。</p>
+        <p>脚本使用固定的 Python 表达式，不调用 Gemini。这里测的是人工构造的分页条件，不能据此判断 SQLite 内核有错误，也不能推算生产故障率。更大的目录和翻页期间发生的数据变动还需另测。<a href="https://github.com/RunTwice/runtwice/issues/12">查看原实验记录</a>。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="项目资源">
+      <a href="../agent-test-order/">测试排序的成本</a>
+      <a href="../test-prioritization/">测试排序指南</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent 技能</a>
+    </nav>
+  </footer>
+</body>
+</html>

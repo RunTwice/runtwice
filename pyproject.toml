@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "runtwice"
-version = "0.3.0"
+version = "0.4.0"
 description = "A testing toolkit for developers and coding agents to choose focused checks, strengthen existing tests and catch regressions earlier."
 readme = "README.md"
 license = "MIT"

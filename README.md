@@ -32,7 +32,7 @@ For example, a database change splits a stock update and its receipt into two co
 From your project root with Git, [uv](https://docs.astral.sh/uv/) and Python 3.10+ installed, run these two commands.
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@main
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
 runtwice map --install-skill
 ```
 
@@ -42,7 +42,7 @@ The second command writes `.agents/skills/runtwice/SKILL.md`. Review local edits
 
 The agent decides what to run. The CLI does not automatically schedule tests or enforce this time window. Keep required CI in place. For a quick check, the best next step may be a single native test.
 
-These instructions track the development branch. [v0.3.0](https://github.com/RunTwice/runtwice/releases/tag/v0.3.0) includes the discount demo and an earlier skill. The updated cards, file isolation and execution checks below are on `main`.
+These commands install [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0). [Upgrading from 0.3?](docs/migration-0.4.md) Check the new method card JSON field and refresh the project skill.
 
 ## Start with the problem
 
@@ -55,6 +55,13 @@ These instructions track the development branch. [v0.3.0](https://github.com/Run
 | A query gets slow only as data grows. | Compare rows scanned and elapsed time across relevant sizes and distributions. | `runtwice map perf` |
 
 Use `runtwice map` to [browse all 16 methods](#verification-map). Cards guide the agent to tools in your project. Specialized runners and solvers are separate.
+
+## Field guides
+
+- [We saved 0.43 seconds of testing and spent 25 seconds choosing the order](https://runtwice.github.io/runtwice/agent-test-order/)
+- [Why do passing AI-written tests miss regressions?](https://runtwice.github.io/runtwice/stronger-tests/)
+- [How to verify a fix against a real regression](https://runtwice.github.io/runtwice/verify-a-fix/)
+- [Find missing or repeated rows in SQLite pagination](https://runtwice.github.io/runtwice/sqlite-pagination/)
 
 ## Try targeted mutation testing
 
@@ -77,7 +84,7 @@ The demo runs both comparisons. It exits 0 when the weak suite misses the bug **
 
 ## Use RunTwice on your project
 
-With pip, install `pip install git+https://github.com/RunTwice/runtwice.git@main` in a virtual environment. The CLI uses only the standard library. Your project still needs its usual build tools and test dependencies.
+With pip, install `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0` in a virtual environment. The CLI uses only the standard library. Your project still needs its usual build tools and test dependencies.
 
 | Question | Command | What you supply |
 | --- | --- | --- |

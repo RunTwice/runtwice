@@ -32,7 +32,7 @@
 准备好 Git、[uv](https://docs.astral.sh/uv/) 和 Python 3.10+ 后，在项目根目录运行以下两条命令。
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@main
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
 runtwice map --install-skill
 ```
 
@@ -42,7 +42,7 @@ runtwice map --install-skill
 
 Agent 负责选择和执行测试。60 秒是给 Agent 的规划预算，CLI 不会自动调度测试或强制限时。项目原有的必跑 CI 保持不变。简单改动有时直接跑一条原生测试就够了。
 
-以上安装命令跟随开发分支。[v0.3.0](https://github.com/RunTwice/runtwice/releases/tag/v0.3.0) 包含折扣演示和早期 Skill，下面介绍的新版方法卡、文件隔离和实际执行检查位于 `main`。
+以上命令安装 [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0)。[从 0.3 升级](../migration-0.4.md)时请留意方法卡的 JSON 字段变化，并更新项目 Skill。
 
 ## 从你遇到的问题开始
 
@@ -55,6 +55,13 @@ Agent 负责选择和执行测试。60 秒是给 Agent 的规划预算，CLI 不
 | 数据一多，查询就突然变慢 | 在不同规模和分布的数据上，对比扫描行数和耗时。 | `runtwice map perf` |
 
 运行 `runtwice map` 可以[浏览全部 16 种方法](#verification-map)。方法卡引导 Agent 选用项目已有的工具。专用运行器和求解器需要另行准备。
+
+## 实战指南
+
+- [测试少等了 0.43 秒，排序却花了 25 秒](https://runtwice.github.io/runtwice/zh-CN/agent-test-order/)
+- [AI 写的测试全绿，为什么仍然漏错？](https://runtwice.github.io/runtwice/zh-CN/stronger-tests/)
+- [怎样通过实际回归验证修复？](https://runtwice.github.io/runtwice/zh-CN/verify-a-fix/)
+- [用有界模型检查 SQLite 分页漏行和重复行](https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/)
 
 ## 试跑内置的折扣示例
 
@@ -77,7 +84,7 @@ runtwice patches --demo
 
 ## 直接使用 CLI
 
-也可以在虚拟环境中用 pip 安装，命令为 `pip install git+https://github.com/RunTwice/runtwice.git@main`。CLI 仅依赖 Python 标准库，目标项目仍需自带对应的构建工具和测试依赖。
+也可以在虚拟环境中用 pip 安装，命令为 `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0`。CLI 仅依赖 Python 标准库，目标项目仍需自带对应的构建工具和测试依赖。
 
 | 问题 | 命令 | 你需要提供 |
 | --- | --- | --- |

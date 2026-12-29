@@ -130,4 +130,52 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/test-prioritization/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/test-prioritization/"/>
   </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/agent-test-order/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/agent-test-order/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/agent-test-order/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/zh-CN/agent-test-order/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/agent-test-order/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/agent-test-order/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/agent-test-order/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/stronger-tests/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/stronger-tests/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/stronger-tests/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/zh-CN/stronger-tests/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/stronger-tests/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/stronger-tests/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/verify-a-fix/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/verify-a-fix/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/verify-a-fix/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/verify-a-fix/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/zh-CN/verify-a-fix/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/verify-a-fix/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/verify-a-fix/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/verify-a-fix/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/sqlite-pagination/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/sqlite-pagination/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/sqlite-pagination/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/sqlite-pagination/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/sqlite-pagination/"/>
+  </url>
 </urlset>

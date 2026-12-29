@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>How do I check that a regression test really proves a fix? | RunTwice</title>
+  <meta name="description" content="Run the same check before and after a fix. Reproduce a real RunTwice reporting bug, confirm the expected failure and compare a control with enough time to finish.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/verify-a-fix/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/verify-a-fix/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/verify-a-fix/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/verify-a-fix/">
+  <meta property="og:title" content="How do I check that a regression test really proves a fix? | RunTwice">
+  <meta property="og:description" content="Run the same check before and after a fix. Reproduce a real RunTwice reporting bug, confirm the expected failure and compare a control with enough time to finish.">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/verify-a-fix/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/verify-a-fix/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How do I check that a regression test really proves a fix? | RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/verify-a-fix/og-image.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="Main">
+      <a href="../#start">Quickstart</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR review</a>
+      <a href="../zh-CN/verify-a-fix/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">Regression testing</p>
+        <h1>How do I check that a regression test <span>really proves a fix?</span></h1>
+        <p class="intro">Run the same test against the broken and revised code. Confirm that it fails for the reported reason before the fix and passes afterward. Add a nearby case that should behave the same on both versions.</p>
+        <div class="actions">
+          <a class="cta" href="#focused">Run the focused test <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="#replay">Compare revisions</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>runtwice patches</span><span>2 changes</span></div>
+        <div class="table-scroll">
+          <table>
+            <caption>What did the batch report?</caption>
+            <thead>
+              <tr><th scope="col">Budget</th><th scope="col">Before</th><th scope="col">After</th></tr>
+            </thead>
+            <tbody>
+              <tr class="boundary"><th scope="row">0.95 s</th><td>0</td><td>2</td></tr>
+              <tr><th scope="row">15 s</th><td>1</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>These are CLI exit codes. At 0.95 seconds only one change ran. The fix replaces an incorrect pass (0) with inconclusive (2). At 15 seconds both versions report a missed change (1).</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="case">
+      <div>
+        <p class="label">A real reporting bug</p>
+        <h2>How did one detected change hide an untested one?</h2>
+        <p>In <a href="https://github.com/RunTwice/runtwice/pull/6">RunTwice PR #6</a>, a passing report could hide an unfinished batch. The code below checks the behavior that changed.</p>
+      </div>
+      <div>
+        <p>The original value is 1. The test accepts every value except 2. We request two separate mutations, first to 2 and then to 3. When the value is 2, the test waits 1.3 seconds before failing.</p>
+        <p><strong>Short budget.</strong> After the first mutation, the 0.95-second budget is already spent. One detection gives no evidence about the second mutation. The old CLI reported <code>pass</code>. The revised CLI reports <code>inconclusive</code>.</p>
+        <p><strong>Control.</strong> With 15 seconds both mutations run. The test accepts 3, so both versions report <code>fail</code>. This shows why the second mutation mattered.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="focused">
+      <div>
+        <p class="label">Quick check</p>
+        <h2>Is the regression test still active?</h2>
+        <p>Run from the <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0 source checkout</a> with Python 3.10+. The <a href="../#start">installed CLI</a> alone does not include the repository tests.</p>
+      </div>
+      <div>
+        <pre><code>python -B -m unittest -v -k budget_expires_before_first_or_second_patch tests.test_patch_verdicts</code></pre>
+        <p>Expect <code>Ran 1 test</code> and <code>OK</code>. The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/tests/test_patch_verdicts.py">test</a> controls the clock and runner outcomes. It checks what happens when the budget expires before the first or second change. It verifies the verdict and the list of untested changes.</p>
+        <p>This result covers the current reporting logic. To observe the original mistake and the fix with real test processes, replay the two historical versions below.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="replay">
+      <div>
+        <p class="label">Before and after</p>
+        <h2>Can I reproduce the same failure?</h2>
+        <p>Use a full Git checkout containing <a href="https://github.com/RunTwice/runtwice/commit/a677715c077a5cf1d09b2831b8d9c4b80e34c374">a677715</a> and its successor <a href="https://github.com/RunTwice/runtwice/commit/9b12dca13c11e4472dc34214c6a5adb05e7bc2f0">9b12dca</a>. A ZIP download or a shallow checkout may lack these commits.</p>
+      </div>
+      <div>
+        <p>The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/history.md">original benchmark, case B</a> used a v0.3.0 candidate. This replay pins the comparison to the parent and merged revision. It extracts both versions into temporary directories and leaves the current checkout in place.</p>
+        <details>
+          <summary>Show the Python replay script</summary>
+          <pre><code>import io, json, os, shlex, subprocess, sys, tempfile, zipfile
+from pathlib import Path
+
+versions = ("a677715", "9b12dca")
+patches = [
+    dict(id=name, file="app.py", find="VALUE = 1", replace=f"VALUE = {value}")
+    for name, value in (("detected", 2), ("missed", 3))
+]
+args = [sys.executable, "-B", "check.py"]
+cmd = subprocess.list2cmdline(args) if os.name == "nt" else shlex.join(args)
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    case = root / "case"
+    case.mkdir()
+    (case / "app.py").write_text("VALUE = 1\n")
+    (case / "check.py").write_text(
+        "import app, time\nif app.VALUE == 2: time.sleep(1.3)\nassert app.VALUE != 2\n"
+    )
+    for rev in versions:
+        data = subprocess.check_output(["git", "archive", "--format=zip", rev, "runtwice"])
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            archive.extractall(root / rev)
+        for seconds in ("0.95", "15"):
+            p = subprocess.run(
+                [sys.executable, "-B", "-m", "runtwice", "patches", "-",
+                 "--root", str(case), "--test-cmd", cmd, "--budget", seconds, "--json"],
+                cwd=root / rev, input=json.dumps(patches), text=True, stdout=subprocess.PIPE,
+            )
+            r = json.loads(p.stdout)
+            print(rev, seconds, r["verdict"], p.returncode)
+            for key in ("tested", "killed", "survived", "timeout", "budget_stopped"):
+                print(" ", key, r[key])</code></pre>
+        </details>
+        <p>Save the script as <code>check_batch.py</code> and run it from the repository root.</p>
+        <pre><code>python -B check_batch.py</code></pre>
+        <p>Compare the short runs only when both report <code>tested 1</code>, <code>killed 1</code>, <code>timeout 0</code> and <code>budget_stopped True</code>. For the longer runs, expect <code>tested 2</code>, <code>killed 1</code> and <code>survived 1</code>. Check the CLI exit codes against the table above.</p>
+        <p>If the baseline alone consumes the short budget, the run missed the intended boundary. Record the result as unverified and retry on an idle machine. A command error or broken import cannot establish that the regression occurred.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="evidence">
+      <div>
+        <p class="label">PR review</p>
+        <h2>What should the reviewer be able to check?</h2>
+        <p>Use the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR template</a> to record the revisions, command, result and open questions.</p>
+      </div>
+      <div>
+        <blockquote>Hold the test, input and expected result constant. Show the failing assertion on the base revision and the passing result on the fix. Run one neighboring case on both. Tell me what you could not reproduce.</blockquote>
+        <p>This comparison checks the verdict for one unfinished batch. Other interruptions and timeouts need their own checks. To see whether a test could miss a different mistake, <a href="../stronger-tests/">try a targeted mutation</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="Related guides">
+      <a href="../stronger-tests/">Find gaps in tests</a>
+      <a href="../test-prioritization/">Which test first?</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+    </nav>
+  </footer>
+</body>
+</html>

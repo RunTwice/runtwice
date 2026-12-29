@@ -18,12 +18,12 @@
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/test-prioritization/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice">
+  <meta property="og:image:alt" content="Which regression test should run first? | RunTwice">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/test-prioritization/og-image.png">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../priority.css">
 </head>
@@ -33,7 +33,7 @@
     <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="Main">
       <a href="../#start">Quickstart</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR review</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR review</a>
       <a href="../zh-CN/test-prioritization/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     </nav>
   </header>
@@ -86,11 +86,11 @@
       </div>
       <div>
         <pre><code>python -m unittest -v -k disconnect_after_debit tests.test_retry_example</code></pre>
-        <p>Look for <code>Ran 1 test</code> and <code>OK</code>. The <a href="https://github.com/RunTwice/runtwice/blob/main/tests/test_retry_example.py">regression test</a> checks both rows in the table. It passes when it reproduces the double debit with two commits and confirms a single debit in one transaction.</p>
+        <p>Look for <code>Ran 1 test</code> and <code>OK</code>. The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/tests/test_retry_example.py">regression test</a> checks both rows in the table. It passes when it reproduces the double debit with two commits and confirms a single debit in one transaction.</p>
         <pre><code>python examples/04-retry-after-commit/demo.py
 python -m unittest tests.test_retry_example</code></pre>
-        <p>The <a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/demo.py">demo</a> prints <code>EXAMPLE_04_OK</code> after replaying five cases per implementation against fresh SQLite files. It checks normal completion and a disconnect after lookup, debit, receipt insertion or final commit.</p>
-        <p>This <a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md">bounded model</a> covers one client, one request, at most one connection close and one retry. Rerun the check in your project to assess a real fix. Power loss, concurrent clients and failover need separate tests.</p>
+        <p>The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/demo.py">demo</a> prints <code>EXAMPLE_04_OK</code> after replaying five cases per implementation against fresh SQLite files. It checks normal completion and a disconnect after lookup, debit, receipt insertion or final commit.</p>
+        <p>This <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/README.md">bounded model</a> covers one client, one request, at most one connection close and one retry. Rerun the check in your project to assess a real fix. Power loss, concurrent clients and failover need separate tests.</p>
       </div>
     </section>
 
@@ -130,16 +130,17 @@ python -m unittest tests.test_retry_example</code></pre>
           <dt>Total cost and missed failures</dt>
           <dd>Record planning time and total runner time separately. Check what the full CI run caught later. A different order can reveal a failure sooner while the full suite takes just as long.</dd>
         </dl>
-        <p>In a local pilot, an agent moved the first SQLite failure from third to first, saving 0.43 seconds of test execution. Asking for that order separately took about 25 seconds. <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/prioritization.md">See all three cases and limitations</a>.</p>
+        <p>In a local pilot, an agent moved the first SQLite failure from third to first, saving 0.43 seconds of test execution. Asking for that order separately took about 25 seconds. <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">See all three cases and limitations</a>.</p>
       </div>
     </section>
   </main>
   <footer class="wrap">
     <strong>RunTwice</strong>
     <nav aria-label="Project resources">
-      <a href="https://github.com/RunTwice/runtwice/blob/main/examples/04-retry-after-commit/README.md">SQLite example</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">Agent skill</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR evidence template</a>
+      <a href="../agent-test-order/">Planning cost study</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/README.md">SQLite example</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR evidence template</a>
     </nav>
   </footer>
   <script src="../priority.js"></script>

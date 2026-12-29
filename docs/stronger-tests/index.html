@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>Why do AI-generated tests pass and still miss bugs? | RunTwice</title>
+  <meta name="description" content="See how a discount regression slips through passing tests. Try targeted mutation testing, then check a shopping cart property against an independent expected price.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/stronger-tests/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/stronger-tests/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/stronger-tests/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/stronger-tests/">
+  <meta property="og:title" content="Why do AI-generated tests pass and still miss bugs? | RunTwice">
+  <meta property="og:description" content="See how a discount regression slips through passing tests. Try targeted mutation testing, then check a shopping cart property against an independent expected price.">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/stronger-tests/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/stronger-tests/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Why do AI-generated tests pass and still miss bugs? | RunTwice">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/stronger-tests/og-image.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../priority.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="Main">
+      <a href="../#start">Quickstart</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR review</a>
+      <a href="../zh-CN/stronger-tests/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">Test quality</p>
+        <h1>Why do AI-generated tests pass <span>and still miss bugs?</span></h1>
+        <p class="intro">A coding agent can copy the same assumption into the code and its tests. Start with a rule you can check independently. Then ask which input would make a plausible mistake visible.</p>
+        <div class="actions">
+          <a class="cta" href="#mutation">Run the mutation demo <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="#order">Check item order</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>pricing.py</span><span>10% off from 100</span></div>
+        <div class="table-scroll">
+          <table>
+            <caption>Change one character in the discount rule</caption>
+            <thead>
+              <tr><th scope="col">Order total</th><th scope="col">&gt;= 100</th><th scope="col">&gt; 100</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">50</th><td>50</td><td>50</td></tr>
+              <tr class="boundary"><th scope="row">100</th><td>90</td><td>100</td></tr>
+              <tr><th scope="row">200</th><td>180</td><td>180</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>Each column shows what the customer pays. Orders of 50 and 200 give the same answers under both rules. Only an order of exactly 100 exposes the missing equals sign.</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="mutation">
+      <div>
+        <p class="label">Targeted mutation testing</p>
+        <h2>Would the tests catch a change to the rule?</h2>
+        <p>After <a href="../#start">installing RunTwice</a>, run the built-in example. It uses a temporary project and leaves your code alone.</p>
+      </div>
+      <div>
+        <pre><code>runtwice patches --demo</code></pre>
+        <p>Both suites pass on the original code. RunTwice changes <code>&gt;= 100</code> to <code>&gt; 100</code> and runs each suite again. That deliberate change is called a mutation.</p>
+        <p><strong>The first suite misses it.</strong> It checks 50 and 200. The mutated code still passes, so the demo reports <code>survived: 1</code>.</p>
+        <p><strong>The second suite catches it.</strong> It checks 99, 100 and 200. At 100 the assertion expects 90 but gets 100. The demo reports <code>killed: 1</code>.</p>
+        <p>The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/runtwice/demo.py">demo</a> exits successfully when it sees both outcomes. Your own suite is still untested. For a real change, inspect <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/patches.md">the failing assertion</a> to confirm that the intended behavior triggered it.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="order">
+      <div>
+        <p class="label">Property testing</p>
+        <h2>Could swapping two items change the price?</h2>
+        <p>This checkout uses a different rule. Take a <strong>fixed 10 off once</strong> when the cart total reaches 100. At 200 the customer pays 190. The percentage discount above would charge 180.</p>
+      </div>
+      <div>
+        <p>Four examples pass even though the code checks the first item’s price instead of the total. The rule gives us a property to test. Reordering the same items must leave the price unchanged.</p>
+        <p>From the root of a <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0 source checkout</a>, use Python 3.10 or later.</p>
+        <pre><code>python examples/03-order-independence/demo.py
+python -m unittest -v tests.test_order_example</code></pre>
+        <p><strong>A swap exposes one mistake.</strong> The original function charges 101 for <code>[1, 100]</code> and 91 for <code>[100, 1]</code>. Both orders should cost 91.</p>
+        <p><strong>Agreement can hide another.</strong> It charges 100 for both <code>[1, 99]</code> and <code>[99, 1]</code>. The swap check passes. The total reaches 100, so the customer should pay 90.</p>
+        <p>Look for <code>EXAMPLE_03_OK</code> and two passing tests. The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/demo.py">example</a> tries pairs drawn from 1, 99, 100 and 101. It does not cover larger carts, tax or multiple promotions.</p>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="review">
+      <div>
+        <p class="label">Review a change</p>
+        <h2>What should I ask my coding agent?</h2>
+        <p>Give the agent the business rule and ask it to challenge the implementation. You or the agent choose the tests.</p>
+      </div>
+      <div>
+        <blockquote>Find one input where a plausible discount mistake would change the amount due. Calculate the expected price from the written rule. Run a test for that input and one nearby case. Show the exact assertion that caught the mistake and list what you left unchecked.</blockquote>
+        <p>A caught mutation tells you the suite can detect that specific mistake. If you need to check a real fix, <a href="../verify-a-fix/">run the same regression test on both revisions</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="Related guides">
+      <a href="../verify-a-fix/">Verify a fix</a>
+      <a href="../test-prioritization/">Which test first?</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+    </nav>
+  </footer>
+</body>
+</html>
