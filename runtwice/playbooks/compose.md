@@ -1,50 +1,59 @@
-# What should I run first?
+# What should I run or write next?
 
 **Trigger**
 
-A full regression run is slow, the change crosses modules, the user has a limited feedback window, or you suspect hidden bugs behind green tests.
+You are reviewing a change, checking a module for blind spots behind passing tests, facing a slow suite, or deciding where the next unit of testing effort earns the most value.
 
 **Minimal real experiment**
 
-Choose the cheapest branch that can settle the risk—do not force every task through every step:
+Use this loop to reallocate testing effort as evidence arrives:
 
-```text
-Human concern
-  └─ Falsifiable invariant
-       ├─ Focused regression test suffices       -> run it and stop
-       ├─ Cross-tx, request, or lifecycle risk   -> observe existing tests with a temporary probe
-       └─ Large input space / competing paths    -> constrained property or differential check
-                                                    (combine when useful) -> verify at entry point
-```
+1. **Orient on default delivery.** Identify how users actually run the system (container, compose, config defaults, entry routes) and tag candidate paths as `default`, `optional`, `test-only`, or `unknown`. In a one-shot review, summarize your default scope in three short lines (primary targets, deferred items, how to redirect) and begin immediately.
+2. **Compose a focused check across six dimensions.** Combine project-native tools freely instead of adding dozens of similar happy-path tests:
+   ```text
+   behavior (core user promise on the default path)
+     -> inputs / action sequences (boundary values, legal multi-step sequences, constrained pairs)
+     -> state perturbation (rollback, retry, expiry, concurrent edit, lost ack, restart)
+     -> independent oracle (tiny model, conservation law, metamorphic relation, contract)
+     -> downstream observation point (real outgoing request, cache/peer reader, visible state)
+     -> mutation check (verify one plausible mistake fails the target assertion)
+   ```
+3. **Rank the next investment by leverage.** Weigh each candidate across six practical criteria:
+   | Dimension | Question to answer |
+   | --- | --- |
+   | Risk value | How costly is a failure on a real user path? |
+   | New coverage | What failure mode can this catch that existing tests leave open? |
+   | Oracle strength | Is there a reliable, independent way to judge correctness? |
+   | State reachability | Can the setup actually reach the risky state? |
+   | Reuse | Can existing fixtures, suites, or local harnesses carry this check? |
+   | Feedback cost | How much time does it take to write, build, run, and maintain? |
+4. **Reassess after each result.** Keep required CI intact. Group independent quick checks together, and move to the next highest-leverage risk as soon as a check settles its question.
 
-1. Name the changed behavior and one neighboring case that should stay unchanged. Trace both to existing tests using the diff, callers, fixtures and CI. Check for a repository-provided affected-target command.
-2. Rank checks by likely new information for this decision against incremental time (planning, builds, fixtures). Reuse compatible setup. An expensive end-to-end test may be the only check of a critical behavior.
-3. Run the focused command and verify the intended cases executed. On a relevant failure, record the assertion and input. On a pass, spend remaining time on the next distinct risk. Stop open-ended search once a minimal counterexample is ready to verify.
-4. Leave required CI in place. Report elapsed time, remaining checks and the reason for deferring each.
+**Worked routing examples (different first results -> different next steps)**
 
-**Example**
+- **Missed trigger (repair reachability first).** A retry-after-timeout test finishes green, and a quick check shows the timeout hook recorded zero hits. Raising the iteration count teaches nothing new; tighten the trigger condition or confirm the hook fires on a known event before interpreting the result.
+- **Row check passed, consumer still open.** A rollback test confirms the database row reverted to the previous provider and stays green. The high-leverage next step is asserting what the next real workflow request actually calls and bills (downstream consumer check), then escalating to random edit sequences if ordering remains uncertain.
+- **Confirmed counterexample vs clean high-risk path.**
+  - When a cold-vs-fresh reader check diverges, shrink the sequence, replay through a supported public entry point, confirm it is not a documented difference, and land the minimal regression test in the target repository.
+  - When the core default path holds across targeted checks (with verified execution and trigger hits), record `no_violation_observed` with scope and command. An honest, repeatable clean verdict on a high-risk path is as valuable as finding a defect.
 
-A change splits a stock update and its receipt into separate writes. A normal order and a retry after the final commit could both pass. Try a reconnect between the two writes first, then the normal order as a control. Expect one deduction and one receipt. If a layer is expensive to start, run the related cases together.
+**When reordering existing tests pays off**
 
-**When reordering cannot pay off**
-
-If a 22-second test group runs before a 20-minute group, moving the long group first saves at most 22 seconds when only that group fails. An extra 23 seconds of blocking planning would consume the entire gain. Try a targeted case from the long group while the rest of CI proceeds. Compare actual timelines for parallel jobs.
+If a 22-second test group runs before a 20-minute group, moving the long group first saves at most 22 seconds when only that group fails; a 23-second blocking planning turn consumes the entire gain. Run cheap suites together, and focus planning effort on designing higher-leverage checks for high-risk paths.
 
 **Independent oracle**
 
-For a fix, compare the same input with a documented rule on both revisions. If a new test claims to improve detection, compare the original and expanded suites against the same two implementations.
+Compare the same input and documented rule across base and fix (or baseline and a targeted injected mistake). Keep a neighboring control passing on both revisions. Label simulated faults separately from real regressions.
 
 | Test suite | Broken revision or injected mistake | Intact implementation |
 | --- | --- | --- |
 | Existing tests | A pass identifies a possible gap | Must pass |
 | With the new regression test | Expect a failure at the target assertion | Must pass |
 
-Keep the neighboring control green on both versions. If the original suite already caught the problem, consider running that test earlier. Label simulated faults separately.
-
 **False-green and false-positive pitfalls**
 
-Do not drop checks as duplicates based on similar names. A check on the second attempt may be the only one that exposes lost state. A filter may select zero cases. Setup errors, skipped tests, zero relevant observer events, and unrelated failures leave the question open (`inconclusive`). A fast pass cannot certify the deferred suite. Never infer a speedup by comparing runs with different scopes without reporting the difference.
+Track executed tests, reached triggers, and actual oracle checks separately. Zero relevant observations, skipped tests, unverified probes, or incomplete harness runs leave the question `inconclusive`. Name what remains deferred or untested, and keep distinct attempts and transaction boundaries separated rather than merging them by name alone.
 
 **Ecosystem discovery**
 
-Look for test filters, dependency graphs, CI timings and fixture helpers in the project first. Many input combinations suggest `runtwice map property`. Equivalent old and new paths suggest `runtwice map differential`. Hidden cross-tx or lifecycle invariants suggest `runtwice map invariants` or `runtwice map concurrency`. Use `runtwice map mutation` when you need evidence a test detects a specific mistake.
+Inspect existing test filters, dependency graphs, CI timings, and fixture helpers first. For focused method guidance, load only what you need: `runtwice map property` (alias `stateful` or `combinatorial`), `runtwice map differential` (alias `metamorphic` or `consistency`), `runtwice map invariants` (alias `semantic`), `runtwice map concurrency` (alias `history`), `runtwice map dst` (alias `temporal` or `recovery`), `runtwice map formal`, `runtwice map perf`, or `runtwice map mutation`.

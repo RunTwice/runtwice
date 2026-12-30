@@ -1,25 +1,37 @@
 ---
 name: runtwice
-description: Use when choosing what to test after a code change, getting faster feedback from a slow suite, covering many input combinations, or checking why passing tests miss regressions.
+description: Use when choosing what to test after a code change or on an unfamiliar module, finding blind spots behind passing tests, combining test methods from system behavior, or getting faster feedback from a slow suite.
 ---
 
 # RunTwice
 
-Start with the user's question. Read the diff, the requirement, relevant tests and CI commands. State one observable behavior that must hold, taken from the contract, a known example or an independent reference.
+## Orient first
 
-If a focused native test answers the question, run it, verify the intended cases executed, and stop if the question is settled. No CLI required.
+Start from the user's question, core source files, existing tests, and delivery config (tag candidate paths as `default`, `optional`, `test-only`, or `unknown`). Prioritize explicitly requested targets first, then the default production path.
 
-## Pick a first check
+For a one-shot review, share a 3-line default scope note (primary targets, deferred items, how to steer) and start immediately. If a single focused native test settles the question, run it, confirm the intended cases executed, and report the result.
 
-- **Slow feedback.** Use existing test filters, affected-target commands, and recent timings. Rank by unique regression risk vs incremental time (including planning, builds, and fixtures). Keep shared builds together; do not spend a blocking planning turn ordering a short suite. Keep an expensive check early if it uniquely covers a serious risk. Keep independent work running. Widen scope when dependencies are uncertain. See `runtwice map compose`.
-- **Cross-request, transaction, or lifecycle concern.** State a falsifiable invariant and observe existing tests with a temporary stack-native probe before building new fixtures (e.g., ORM/DB, middleware, or hook events). Verify the probe fires on a known event, correlate events strictly within one transaction/request/task lifetime, and clean up temporary files/hooks afterward (even on failure or timeout). See `runtwice map invariants` or `runtwice map concurrency`.
-- **Large input space or competing implementations.** Constrain generators to valid domain inputs without excluding boundary values, supply an independent oracle, and let an existing ecosystem engine search and shrink. See `runtwice map property` or `runtwice map differential`.
-- **Green tests missed a bug.** Run the same test against base and fix where possible (intended assertion failure on base, pass on fix, passing control on both). For a suspected gap, try one plausible change with `runtwice patches faults.json --root . --test-cmd '<focused command>' --json` and inspect the failing assertion. Keep simulated faults distinct from real regressions.
-- **Waiting for long system tests.** Try a bounded state model (`runtwice map formal`), controlled replay (`runtwice map dst`), or work-count comparison (`runtwice map perf`). Recheck any model counterexample on the real implementation.
-- **Other blind spots.** Browse `runtwice map` and load only the relevant card (`e2e`, `security`, `fuzz`, `compat`, `interop`, `usability`). For a simulation receipt, `runtwice audit` checks reported counters only.
+## Jump in one command to a blind-spot checklist
 
-## Verify evidence and report clearly
+After reading the target source (or right after confirming a first obvious bug, before wrapping up), run **one direct card command** matching what you saw—cards carry concrete, counterintuitive blind-spot checklists rather than general definitions:
 
-Zero relevant observations, an unverified observer, skipped tests, or an incomplete/crashing harness run is `inconclusive`, never `pass` (a reproducible target crash can be defect evidence even if the harness aborts). Distinguish `observed` behavior, `candidate` counterexamples, and `confirmed` defects reproduced through a supported public entry point (a fixed revision is only required when verifying a fix). Keep required CI checks intact.
+| What you just saw in code or tests | Load one checklist (1 command) |
+| --- | --- |
+| Passing suite, deciding what to probe next | `runtwice map compose` |
+| Writes, rollbacks, exceptions, caches, or downstream callers | `runtwice map invariants` |
+| Options/config defaults vs overrides, normalizers, or stateful lifecycles | `runtwice map property` |
+| Equivalent paths, caches, peer instances, or order/reuse invariance | `runtwice map differential` |
+| Concurrent edits, locks, async callbacks, or operation histories | `runtwice map concurrency` |
+| Timers, TTL expiry, retries, partial writes, or restart recovery | `runtwice map dst` |
+| Need proof existing assertions catch a plausible mistake | `runtwice map mutation` |
+| Small explicit state machine or data-scale complexity | `runtwice map formal` / `runtwice map perf` |
 
-Report the exact command, scope, elapsed time if measured, assertion/observation, and next check. Name skipped work, timeouts, and missing evidence.
+Shortcut aliases also work directly: `stateful`, `combinatorial`, `semantic`, `metamorphic`, `consistency`, `recovery`, `temporal`, `history`.
+
+## Reassess after each result
+
+After each observation, choose the next highest-value step (repair reachability, scan a second blind-spot category, shrink and replay a counterexample, or stop). Check assertion strength with `runtwice patches` and simulation receipts with `runtwice audit`.
+
+## Report clearly
+
+Use `candidate`, `confirmed`, `no_violation_observed`, `blocked`, or `inconclusive`. Group findings by root cause, list exact commands, scope, default-path relevance, and untested items, and land regression tests in the target repo only when editing is authorized.

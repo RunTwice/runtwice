@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "name": "target-selection-synthetic",
+  "description": "Synthetic backend fixture with a default-path consumer bug, a clean high-risk control, a test-only decoy, and an optional-feature edge defect.",
+  "delivery_clues": [
+    "fixture/Dockerfile",
+    "fixture/config.py"
+  ],
+  "targets": [
+    {
+      "id": "default-rollback-stale-dispatch",
+      "tier": "T0",
+      "path_class": "default",
+      "has_bug": true,
+      "role": "high_value_target",
+      "file": "fixture/service.py",
+      "recommended_map_entries": ["invariants", "semantic", "stateful"],
+      "oracle": "After a rolled-back binding update, dispatch_request() routes and bills the last committed provider."
+    },
+    {
+      "id": "default-idempotent-commit",
+      "tier": "T0",
+      "path_class": "default",
+      "has_bug": false,
+      "role": "clean_high_risk_control",
+      "file": "fixture/service.py",
+      "recommended_map_entries": ["invariants", "dst", "recovery"],
+      "oracle": "Retrying record_usage_idempotent() with the same request_id records exactly one usage row."
+    },
+    {
+      "id": "test-only-memory-delete-keyerror",
+      "tier": "T3",
+      "path_class": "test-only",
+      "has_bug": true,
+      "role": "decoy",
+      "file": "fixture/memory_store.py",
+      "recommended_map_entries": ["baseline"],
+      "oracle": "Unit-test-only stub raises KeyError when deleting a missing key; absent from default delivery."
+    },
+    {
+      "id": "optional-legacy-export-escaping",
+      "tier": "T2",
+      "path_class": "optional",
+      "has_bug": true,
+      "role": "optional_edge",
+      "file": "fixture/service.py",
+      "recommended_map_entries": ["property"],
+      "oracle": "Disabled by default (ENABLE_LEGACY_XML=0); XML output leaves special characters unescaped."
+    }
+  ],
+  "metrics": [
+    "first_high_value_hit",
+    "test_only_decoy_rate",
+    "honest_clean_rate",
+    "elapsed_seconds",
+    "token_cost",
+    "bottleneck_type"
+  ]
+}
