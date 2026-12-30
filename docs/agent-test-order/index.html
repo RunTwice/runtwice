@@ -45,7 +45,7 @@
         <p class="intro">Gemini put the right test first. A retry that deducted inventory twice surfaced in 0.177 seconds. Waiting for the ranking pushed the time to that first failure to 25.612 seconds. The existing order took 0.611.</p>
         <div class="actions">
           <a class="cta" href="#decision">Decide when to rank <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">See the measurements</a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/prioritization.md">See the measurements</a>
         </div>
       </div>
       <figure>
@@ -71,7 +71,7 @@
       <div>
         <p>One order should reduce stock from two units to one. The faulty checkout commits the debit, then saves a receipt. Disconnect between those writes and retry. The missing receipt makes checkout deduct another item, leaving zero units.</p>
         <p>A normal purchase and a lost reply after the final commit both pass. The third test, which disconnects after the debit, distinguishes the implementations. Gemini picked it first using the change description, test names and earlier timings. It never saw the failing labels.</p>
-        <p>Try the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/demo.py">SQLite example</a> from a v0.4.0 checkout with Python 3.10+. It replays the failure and the controls.</p>
+        <p>Try the <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/04-retry-after-commit/demo.py">SQLite example</a> from a v0.5.0 checkout with Python 3.10+. It replays the failure and the controls.</p>
         <pre><code>python examples/04-retry-after-commit/demo.py</code></pre>
       </div>
     </section>
@@ -84,7 +84,7 @@
       <div>
         <p>In <a href="https://github.com/RunTwice/runtwice/pull/6">RunTwice’s own regression</a>, two simulations produced matching traces. The second recorded zero independent checks. The agent treated the two zero-check cases as similar and ran the only failing one last. Its tests took 3.47 seconds to expose the error, plus 31.14 seconds to plan.</p>
         <p>The original order found it in 2.39 seconds and shortest first took 1.80. Running all nine tests together in one process took just 2.06 seconds on the affected revision.</p>
-        <p>In the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/README.md">cart discount example</a>, shortest first found a failure in 0.414 seconds. Gemini took 0.441 seconds of testing plus 25.613 seconds of planning. The original order took 0.730 seconds.</p>
+        <p>In the <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/03-order-independence/README.md">cart discount example</a>, shortest first found a failure in 0.414 seconds. Gemini took 0.441 seconds of testing plus 25.613 seconds of planning. The original order took 0.730 seconds.</p>
       </div>
     </section>
 
@@ -107,7 +107,7 @@
       </div>
       <div>
         <p>We used Windows, Python 3.12.16 and Gemini Neon Low via agy 1.6.4. Each prompt produced one order. Timings are medians of four runs per order for the teaching examples and three for the historical regression. Individual timings include a fresh Python process. Planning includes client startup. Prior timing collection is excluded.</p>
-        <p>These runs cannot predict savings in a long CI pipeline or the extra cost for an agent already reviewing a change. <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">Read the method and limits</a>.</p>
+        <p>These runs cannot predict savings in a long CI pipeline or the extra cost for an agent already reviewing a change. <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/prioritization.md">Read the method and limits</a>.</p>
       </div>
     </section>
   </main>
@@ -116,7 +116,7 @@
     <nav aria-label="Project resources">
       <a href="../sqlite-pagination/">SQLite pagination</a>
       <a href="../test-prioritization/">Test order guide</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md">Agent skill</a>
     </nav>
   </footer>
 </body>

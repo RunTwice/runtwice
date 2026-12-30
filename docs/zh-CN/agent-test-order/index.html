@@ -45,7 +45,7 @@
         <p class="intro">Gemini 选对了第一项。测试只跑了 0.177 秒，就发现重试会重复扣库存。算上等模型给出顺序的时间，看到失败用了 25.612 秒。按原来的顺序跑，只需 0.611 秒。</p>
         <div class="actions">
           <a class="cta" href="#decision">判断值不值得排 <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">查看实测记录</a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/prioritization.md">查看实测记录</a>
         </div>
       </div>
       <figure>
@@ -71,7 +71,7 @@
       <div>
         <p>库存有两件，顾客只买了一件。出错的结账流程先提交扣库存，再写回执。如果在两步之间断开连接，重试时查不到回执，系统又扣了一件，库存变成零。</p>
         <p>正常下单、最后一次提交后丢失回复，两种实现都能通过。第三项专门在扣库存后断开，才分出了差别。Gemini 只看变更摘要、测试名称和历史耗时，就把这项排在了最前面。</p>
-        <p>在 v0.4.0 仓库根目录用 Python 3.10+ 运行 <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/demo.py">SQLite 示例</a>，可复核重复扣减和相邻对照。</p>
+        <p>在 v0.5.0 仓库根目录用 Python 3.10+ 运行 <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/04-retry-after-commit/demo.py">SQLite 示例</a>，可复核重复扣减和相邻对照。</p>
         <pre><code>python examples/04-retry-after-commit/demo.py</code></pre>
       </div>
     </section>
@@ -84,7 +84,7 @@
       <div>
         <p><a href="https://github.com/RunTwice/runtwice/pull/6">RunTwice 自己的一次回归</a>里，两轮模拟的轨迹样本相同，但第二轮独立检查次数为零。模型认为两项零次检查的测试相似，把唯一能复现问题的第二轮测试放在最后。跑到失败用了 3.47 秒，排序另花了 31.14 秒。</p>
         <p>原顺序用了 2.39 秒，按耗时从短到长用了 1.80 秒。在出错的版本上，把九项测试放在同一个进程里全部跑完，也只要 2.06 秒。</p>
-        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/README.md">购物车折扣示例</a>里，短耗时优先用 0.414 秒发现问题，原顺序用 0.730 秒。Gemini 的顺序用了 0.441 秒，另需等待排序 25.613 秒。</p>
+        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/03-order-independence/README.md">购物车折扣示例</a>里，短耗时优先用 0.414 秒发现问题，原顺序用 0.730 秒。Gemini 的顺序用了 0.441 秒，另需等待排序 25.613 秒。</p>
       </div>
     </section>
 
@@ -107,7 +107,7 @@
       </div>
       <div>
         <p>环境为 Windows、Python 3.12.16、agy 1.6.4 和 Gemini Neon Low。每个提示只排一次。两个教学示例每种顺序跑四轮，历史回归跑三轮，均取中位数。单项测试含 Python 进程启动时间，排序含客户端启动时间，未计入预先收集正常耗时的成本。</p>
-        <p>这些结果无法估算长 CI 的平均收益，也没有测已经在审查代码的助手顺手排序要多花多久。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">查看方法和局限</a>。</p>
+        <p>这些结果无法估算长 CI 的平均收益，也没有测已经在审查代码的助手顺手排序要多花多久。<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/prioritization.md">查看方法和局限</a>。</p>
       </div>
     </section>
   </main>
@@ -116,7 +116,7 @@
     <nav aria-label="项目资源">
       <a href="../sqlite-pagination/">SQLite 分页反例</a>
       <a href="../test-prioritization/">测试排序指南</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent 技能</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md">Agent 技能</a>
     </nav>
   </footer>
 </body>

@@ -2,6 +2,18 @@
 
 All notable changes to `runtwice` are documented in this file.
 
+## [0.5.0] - 2026-12-30
+
+### What changed
+
+- **Behavior-based method discovery & 8 shortcut aliases.** `runtwice map` now starts from observed system behavior cues instead of problem labels and adds 8 shortcut aliases (`stateful`, `metamorphic`, `semantic`, `combinatorial`, `recovery`, `temporal`, `consistency`, `history`) derived dynamically from `TOPIC_ALIASES` while keeping all 16 canonical cards unchanged.
+- **One-hop `SKILL.md` routing & high-yield blind-spot checklists.** Slimmed `SKILL.md` (2,630 bytes, byte-identical across `runtwice/` and `skills/runtwice/`) to jump straight to one targeted `runtwice map <topic>` command, restored the `2×2` verification matrix in `compose.md`, unified `candidate` / `confirmed` / `no_violation_observed` / `blocked` / `inconclusive` statuses, scoped `dst.md` assertions to each module's real contract, and added compact blind-spot checklists to `property.md`, `invariants.md`, and `differential.md`.
+- **Benchmarks & incubating QA skill.** Added the offline synthetic `benchmarks/target_selection/` fixture, published the 27-slot Go/JS/Python [one-hop method discovery pilot](benchmarks/method-discovery-pilot.md) (9/9 direct card loads, 4.7% fewer total tokens than the native baseline, tied 7/9 target recall), and added the standalone incubating `experimental/user-journey-testing/` skill (excluded from wheels and source package discovery).
+
+### Upgrade notes
+
+- **No breaking CLI or JSON schema changes.** All three flat commands (`map`, `patches`, `audit`) and the 16 canonical `runtwice map --json` topics stay compatible. Refresh `.agents/skills/runtwice/SKILL.md` to adopt the one-hop routing layout. See the [migration guide](docs/migration-0.5.md).
+
 ## [0.4.0] - 2026-12-29
 
 ### What changed

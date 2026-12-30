@@ -32,7 +32,7 @@
 准备好 Git、[uv](https://docs.astral.sh/uv/) 和 Python 3.10+ 后，在项目根目录运行以下两条命令。
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill
 ```
 
@@ -42,7 +42,7 @@ runtwice map --install-skill
 
 Agent 负责选择和执行测试。60 秒是给 Agent 的规划预算，CLI 不会自动调度测试或强制限时。项目原有的必跑 CI 保持不变。简单改动有时直接跑一条原生测试就够了。
 
-以上命令安装 [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0)。[从 0.3 升级](../migration-0.4.md)时请留意方法卡的 JSON 字段变化，并更新项目 Skill。
+以上命令安装 [v0.5.0](https://github.com/RunTwice/runtwice/releases/tag/v0.5.0)。[从 0.3 升级](../migration-0.5.md)时请留意方法卡的 JSON 字段变化，并更新项目 Skill。
 
 ## 从你遇到的问题开始
 
@@ -85,7 +85,7 @@ runtwice patches --demo
 
 ## 直接使用 CLI
 
-也可以在虚拟环境中用 pip 安装，命令为 `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0`。CLI 仅依赖 Python 标准库，目标项目仍需自带对应的构建工具和测试依赖。
+也可以在虚拟环境中用 pip 安装，命令为 `pip install git+https://github.com/RunTwice/runtwice.git@v0.5.0`。CLI 仅依赖 Python 标准库，目标项目仍需自带对应的构建工具和测试依赖。
 
 | 问题 | 命令 | 你需要提供 |
 | --- | --- | --- |

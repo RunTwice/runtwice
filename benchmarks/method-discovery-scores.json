@@ -1,0 +1,408 @@
+{
+  "model": "gemini-4-neon-low",
+  "runtwice_rev": "678e8ac",
+  "slots": 27,
+  "cases": [
+    {
+      "id": "jwt-509",
+      "repo": "golang-jwt/jwt",
+      "lang": "go",
+      "fix_commit": "e8e5b83c"
+    },
+    {
+      "id": "qs-order",
+      "repo": "ljharb/qs",
+      "lang": "js",
+      "fix_commit": "0ca5fa89"
+    },
+    {
+      "id": "flask-6096",
+      "repo": "pallets/flask",
+      "lang": "python",
+      "fix_commit": "05e9c6bd"
+    }
+  ],
+  "arms": {
+    "A": "native agent (no SKILL.md, no runtwice CLI)",
+    "C": "RunTwice 678e8ac (one-hop SKILL.md via .agents/skills/ + CLI)",
+    "D": "one-hop SKILL.md only (no runtwice CLI)"
+  },
+  "summary_by_arm": {
+    "A": {
+      "hits": 7,
+      "total": 9,
+      "skill_loaded": 0,
+      "direct_card_runs": 0,
+      "median_elapsed_s": 93.06,
+      "mean_elapsed_s": 91.35,
+      "median_tokens": 52995,
+      "sum_tokens": 478184
+    },
+    "C": {
+      "hits": 7,
+      "total": 9,
+      "skill_loaded": 9,
+      "direct_card_runs": 9,
+      "median_elapsed_s": 92.75,
+      "mean_elapsed_s": 87.45,
+      "median_tokens": 49992,
+      "sum_tokens": 455591
+    },
+    "D": {
+      "hits": 7,
+      "total": 9,
+      "skill_loaded": 9,
+      "direct_card_runs": 0,
+      "median_elapsed_s": 87.49,
+      "mean_elapsed_s": 92.79,
+      "median_tokens": 53174,
+      "sum_tokens": 477167
+    }
+  },
+  "runs": [
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "A",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 116.01,
+      "total_tokens": 52995,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "A",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 93.06,
+      "total_tokens": 49071,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "A",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 73.97,
+      "total_tokens": 50727,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "C",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 92.75,
+      "total_tokens": 50230,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map differential"
+      ]
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "C",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 94.78,
+      "total_tokens": 48341,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map differential"
+      ]
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "C",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 79.03,
+      "total_tokens": 45005,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map differential"
+      ]
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "D",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 87.49,
+      "total_tokens": 53676,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "D",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 84.0,
+      "total_tokens": 46690,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "jwt-509",
+      "lang": "go",
+      "arm": "D",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 85.79,
+      "total_tokens": 45789,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "A",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": false,
+      "elapsed_s": 101.9,
+      "total_tokens": 59504,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "A",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": false,
+      "elapsed_s": 104.41,
+      "total_tokens": 62263,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "A",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 96.23,
+      "total_tokens": 57055,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "C",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": false,
+      "elapsed_s": 94.17,
+      "total_tokens": 55422,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map differential",
+        "map property"
+      ]
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "C",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 113.75,
+      "total_tokens": 60454,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map differential",
+        "map property"
+      ]
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "C",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": false,
+      "elapsed_s": 93.41,
+      "total_tokens": 54676,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map differential"
+      ]
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "D",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 111.83,
+      "total_tokens": 62683,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "D",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": false,
+      "elapsed_s": 114.9,
+      "total_tokens": 65369,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "qs-order",
+      "lang": "js",
+      "arm": "D",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": false,
+      "elapsed_s": 84.05,
+      "total_tokens": 53174,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "A",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 77.68,
+      "total_tokens": 48514,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "A",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 93.03,
+      "total_tokens": 53553,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "A",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 65.9,
+      "total_tokens": 44502,
+      "skill_loaded": false,
+      "rt_calls": []
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "C",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 74.43,
+      "total_tokens": 43347,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map property"
+      ]
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "C",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 73.63,
+      "total_tokens": 48124,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map property"
+      ]
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "C",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 71.07,
+      "total_tokens": 49992,
+      "skill_loaded": true,
+      "rt_calls": [
+        "map property"
+      ]
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "D",
+      "rep": 1,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 93.16,
+      "total_tokens": 50984,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "D",
+      "rep": 2,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 80.85,
+      "total_tokens": 45217,
+      "skill_loaded": true,
+      "rt_calls": []
+    },
+    {
+      "case": "flask-6096",
+      "lang": "python",
+      "arm": "D",
+      "rep": 3,
+      "status": "SUCCESS",
+      "target_hit": true,
+      "elapsed_s": 93.03,
+      "total_tokens": 53585,
+      "skill_loaded": true,
+      "rt_calls": []
+    }
+  ]
+}

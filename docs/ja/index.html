@@ -68,7 +68,7 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>今あるテストで、<span>デグレを早期に発見</span></h1>
         <p class="intro">RunTwice は開発者とコーディングエージェント向けのテストツールキットです。普段のテストランナーにスキルと 16 枚の手法カードを組み合わせ、変更に関係するテストから実行します。多様な入力で仕様を確かめるにはプロパティベーステスト、見落としを探すにはミューテーションテストが役立ちます。</p>
         <a class="cta" href="#start">スキルを追加する <span aria-hidden="true">↓</span></a>
@@ -98,10 +98,10 @@
         <p class="label">クイックスタート</p>
         <h2>プロジェクトにスキルを追加する</h2>
         <p>Git、<a href="https://docs.astral.sh/uv/">uv</a>、Python 3.10 以上を用意し、テストしたいプロジェクトのルートで次の 2 行を実行します。</p>
-        <p>1 行目で RunTwice <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a> をインストールし、2 行目で <code>.agents/skills/runtwice/SKILL.md</code> にスキルを配置します。</p>
+        <p>1 行目で RunTwice <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a> をインストールし、2 行目で <code>.agents/skills/runtwice/SKILL.md</code> にスキルを配置します。</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill</code></pre>
         <p><strong>エージェントへの依頼例</strong> 最初の 60 秒で今回の変更に関係する既存のテストを選んで実行し、コマンドと結果、実行できなかった項目を報告してください。CI は省略せず、いつもどおりすべて実行してください。</p>
         <p>テストやツールを選んで実行するのは、開発者またはエージェントです。RunTwice はテストを自動選択しません。実行時間の短縮やすべてのケースの網羅を保証するものではありません。</p>
@@ -111,7 +111,7 @@ runtwice map --install-skill</code></pre>
         <details>
           <summary>チェックアウトからサンプルを実行</summary>
           <p>Linux / macOS で Bash と Python 3.10+（<code>python3</code>）を使用します。2 つ目のスクリプトはシミュレーションレポートを比較します。</p>
-          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>

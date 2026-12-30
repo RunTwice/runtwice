@@ -45,7 +45,7 @@
         <p class="intro">Yes. Two rows were enough. Five of eight hand-written filters skipped or repeated records. Gemini’s direct test suggestions found the same five as the bounded search. The search also told us which inputs broke each rule.</p>
         <div class="actions">
           <a class="cta" href="#replay">Replay with SQLite <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/demo.py">Read the Python code</a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/05-pagination/demo.py">Read the Python code</a>
         </div>
       </div>
       <figure>
@@ -109,9 +109,9 @@
         <h2>Keep the two-row case</h2>
       </div>
       <div>
-        <p>From a RunTwice v0.4.0 checkout, use Python 3.10+ with its standard <code>sqlite3</code> module.</p>
+        <p>From a RunTwice v0.5.0 checkout, use Python 3.10+ with its standard <code>sqlite3</code> module.</p>
         <pre><code>python examples/05-pagination/demo.py</code></pre>
-        <p>Look for <code>[[2], []]</code> under N and <code>[[2], [1], []]</code> under R. The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/README.md">offline demo</a> checks the larger-page control and all eight filters. It prints <code>EXAMPLE_05_OK</code> when the two implementations agree and the counts match the pilot.</p>
+        <p>Look for <code>[[2], []]</code> under N and <code>[[2], [1], []]</code> under R. The <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/05-pagination/README.md">offline demo</a> checks the larger-page control and all eight filters. It prints <code>EXAMPLE_05_OK</code> when the two implementations agree and the counts match the pilot.</p>
         <p>The script uses fixed Python translations. It makes no model calls. These synthetic filters show how to check a pagination rule. They establish neither a SQLite engine bug nor a production failure rate. Larger catalogs and changing data need separate tests. <a href="https://github.com/RunTwice/runtwice/issues/12">See the original experiment</a>.</p>
       </div>
     </section>
@@ -121,7 +121,7 @@
     <nav aria-label="Project resources">
       <a href="../agent-test-order/">Cost of ranking tests</a>
       <a href="../test-prioritization/">Test order guide</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md">Agent skill</a>
     </nav>
   </footer>
 </body>

@@ -33,7 +33,7 @@
     <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="Main">
       <a href="../#start">Quickstart</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR review</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/agent-review.md">PR review</a>
       <a href="../zh-CN/verify-a-fix/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     </nav>
   </header>
@@ -83,11 +83,11 @@
       <div>
         <p class="label">Quick check</p>
         <h2>Is the regression test still active?</h2>
-        <p>Run from the <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0 source checkout</a> with Python 3.10+. The <a href="../#start">installed CLI</a> alone does not include the repository tests.</p>
+        <p>Run from the <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0 source checkout</a> with Python 3.10+. The <a href="../#start">installed CLI</a> alone does not include the repository tests.</p>
       </div>
       <div>
         <pre><code>python -B -m unittest -v -k budget_expires_before_first_or_second_patch tests.test_patch_verdicts</code></pre>
-        <p>Expect <code>Ran 1 test</code> and <code>OK</code>. The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/tests/test_patch_verdicts.py">test</a> controls the clock and runner outcomes. It checks what happens when the budget expires before the first or second change. It verifies the verdict and the list of untested changes.</p>
+        <p>Expect <code>Ran 1 test</code> and <code>OK</code>. The <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/tests/test_patch_verdicts.py">test</a> controls the clock and runner outcomes. It checks what happens when the budget expires before the first or second change. It verifies the verdict and the list of untested changes.</p>
         <p>This result covers the current reporting logic. To observe the original mistake and the fix with real test processes, replay the two historical versions below.</p>
       </div>
     </section>
@@ -99,7 +99,7 @@
         <p>Use a full Git checkout containing <a href="https://github.com/RunTwice/runtwice/commit/a677715c077a5cf1d09b2831b8d9c4b80e34c374">a677715</a> and its successor <a href="https://github.com/RunTwice/runtwice/commit/9b12dca13c11e4472dc34214c6a5adb05e7bc2f0">9b12dca</a>. A ZIP download or a shallow checkout may lack these commits.</p>
       </div>
       <div>
-        <p>The <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/history.md">original benchmark, case B</a> used a v0.3.0 candidate. This replay pins the comparison to the parent and merged revision. It extracts both versions into temporary directories and leaves the current checkout in place.</p>
+        <p>The <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/history.md">original benchmark, case B</a> used a v0.3.0 candidate. This replay pins the comparison to the parent and merged revision. It extracts both versions into temporary directories and leaves the current checkout in place.</p>
         <details>
           <summary>Show the Python replay script</summary>
           <pre><code>import io, json, os, shlex, subprocess, sys, tempfile, zipfile
@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as tmp:
       <div>
         <p class="label">PR review</p>
         <h2>What should the reviewer be able to check?</h2>
-        <p>Use the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR template</a> to record the revisions, command, result and open questions.</p>
+        <p>Use the <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/agent-review.md">PR template</a> to record the revisions, command, result and open questions.</p>
       </div>
       <div>
         <blockquote>Hold the test, input and expected result constant. Show the failing assertion on the base revision and the passing result on the fix. Run one neighboring case on both. Tell me what you could not reproduce.</blockquote>
@@ -160,7 +160,7 @@ with tempfile.TemporaryDirectory() as tmp:
     <nav aria-label="Related guides">
       <a href="../stronger-tests/">Find gaps in tests</a>
       <a href="../test-prioritization/">Which test first?</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent skill</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md">Agent skill</a>
     </nav>
   </footer>
 </body>

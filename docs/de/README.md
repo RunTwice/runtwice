@@ -36,11 +36,11 @@ Wähle selbst die Tests aus und starte die Werkzeuge oder lass deinen Agenten be
 Öffne ein Terminal im Stammverzeichnis deines Projekts. Du brauchst Git, [uv](https://docs.astral.sh/uv/) und Python ab Version 3.10.
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill
 ```
 
-Der erste Befehl installiert RunTwice [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0). Der zweite Befehl legt den Skill unter `.agents/skills/runtwice/SKILL.md` ab. Bitte deinen Agenten, die Änderung anhand dieses Leitfadens zu prüfen.
+Der erste Befehl installiert RunTwice [v0.5.0](https://github.com/RunTwice/runtwice/releases/tag/v0.5.0). Der zweite Befehl legt den Skill unter `.agents/skills/runtwice/SKILL.md` ab. Bitte deinen Agenten, die Änderung anhand dieses Leitfadens zu prüfen.
 
 > „Wähle in höchstens 60 Sekunden passende vorhandene Tests für diese Änderung aus, führe sie in dieser Zeit aus und nenne mir die ausgeführten und ausgelassenen Tests, ohne die vollständige CI zu ändern.“
 
@@ -65,7 +65,7 @@ Die Demo führt beide Vergleiche aus und liefert Exit 0 nur, wenn die schwache S
 
 ## RunTwice im eigenen Projekt nutzen
 
-Alternativ kannst du RunTwice in einer virtuellen Umgebung mit `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0` installieren. Das Kommandozeilenprogramm nutzt nur die Python-Standardbibliothek. Dein Projekt benötigt weiterhin seine üblichen Build- und Testwerkzeuge.
+Alternativ kannst du RunTwice in einer virtuellen Umgebung mit `pip install git+https://github.com/RunTwice/runtwice.git@v0.5.0` installieren. Das Kommandozeilenprogramm nutzt nur die Python-Standardbibliothek. Dein Projekt benötigt weiterhin seine üblichen Build- und Testwerkzeuge.
 
 | Frage | Befehl | Was du bereitstellst |
 | --- | --- | --- |

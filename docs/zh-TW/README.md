@@ -36,11 +36,11 @@
 準備好 Git、[uv](https://docs.astral.sh/uv/) 和 Python 3.10 以上版本後，在**你的專案根目錄**執行以下兩行指令。
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill
 ```
 
-第一行安裝 RunTwice [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0)，第二行將技能寫入 `.agents/skills/runtwice/SKILL.md`。
+第一行安裝 RunTwice [v0.5.0](https://github.com/RunTwice/runtwice/releases/tag/v0.5.0)，第二行將技能寫入 `.agents/skills/runtwice/SKILL.md`。
 
 接著，把這句話交給程式設計助理。
 
@@ -67,7 +67,7 @@ runtwice patches --demo
 
 ## 在你的專案中使用 RunTwice
 
-如果慣用 pip，可在虛擬環境執行 `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0`。CLI 只用到 Python 標準函式庫，專案本身仍需原有的建置工具和測試相依套件。
+如果慣用 pip，可在虛擬環境執行 `pip install git+https://github.com/RunTwice/runtwice.git@v0.5.0`。CLI 只用到 Python 標準函式庫，專案本身仍需原有的建置工具和測試相依套件。
 
 | 問題 | 指令 | 你需要提供 |
 | --- | --- | --- |

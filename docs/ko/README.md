@@ -36,11 +36,11 @@
 Git, [uv](https://docs.astral.sh/uv/), Python 3.10 이상을 준비한 뒤 **테스트할 프로젝트의 루트 디렉터리**에서 다음 두 명령을 실행하세요.
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill
 ```
 
-첫 번째 명령은 RunTwice [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0)을 설치하고, 두 번째 명령은 `.agents/skills/runtwice/SKILL.md`에 스킬을 저장합니다.
+첫 번째 명령은 RunTwice [v0.5.0](https://github.com/RunTwice/runtwice/releases/tag/v0.5.0)을 설치하고, 두 번째 명령은 `.agents/skills/runtwice/SKILL.md`에 스킬을 저장합니다.
 
 이제 에이전트에게 이렇게 요청해 보세요.
 
@@ -67,7 +67,7 @@ runtwice patches --demo
 
 ## 프로젝트에서 RunTwice 사용하기
 
-pip을 쓰려면 가상 환경에서 `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0`을 실행하세요. CLI는 Python 표준 라이브러리만 사용합니다. 프로젝트에 필요한 빌드 도구와 테스트 의존성은 별도로 준비하세요.
+pip을 쓰려면 가상 환경에서 `pip install git+https://github.com/RunTwice/runtwice.git@v0.5.0`을 실행하세요. CLI는 Python 표준 라이브러리만 사용합니다. 프로젝트에 필요한 빌드 도구와 테스트 의존성은 별도로 준비하세요.
 
 | 질문 | 명령어 | 준비할 것 |
 | --- | --- | --- |

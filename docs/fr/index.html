@@ -68,7 +68,7 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>Repérez les régressions plus tôt <span>avec vos tests actuels.</span></h1>
         <p class="intro">RunTwice est une boîte à outils de test pour les développeurs et les agents de programmation. Elle complète le lanceur de tests du projet avec un guide à installer pour l’agent (skill), 16 fiches pratiques et des vérifications ciblées.</p>
         <a class="cta" href="#start">Installer le guide <span aria-hidden="true">↓</span></a>
@@ -98,11 +98,11 @@
         <p class="label">Démarrage rapide</p>
         <h2>Préparer votre agent</h2>
         <p>Ouvrez un terminal à la racine du projet. Il vous faut Git, <a href="https://docs.astral.sh/uv/">uv</a> et Python 3.10 ou une version ultérieure.</p>
-        <p>La première commande installe RunTwice <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a>.</p>
+        <p>La première commande installe RunTwice <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a>.</p>
         <p>Vous pouvez choisir les tests et lancer les outils vous-même ou confier ces tâches à votre agent. RunTwice ne sélectionne pas les tests automatiquement et ne garantit ni gain de temps ni couverture complète.</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill</code></pre>
         <p>La deuxième commande enregistre le guide dans <code>.agents/skills/runtwice/SKILL.md</code>. Demandez à votre agent de le suivre pour examiner la modification.</p>
         <p>« Consacre au maximum 60 secondes à choisir et à exécuter les tests existants les plus pertinents pour cette modification, puis indique les tests exécutés et ceux laissés de côté, sans désactiver aucune vérification de la CI. »</p>
@@ -115,7 +115,7 @@ runtwice map --install-skill</code></pre>
         <details>
           <summary>Lancer les exemples depuis un clone</summary>
           <p>Utilisez Bash et Python 3.10+ (<code>python3</code>) sous Linux ou macOS. Le second script compare deux rapports de simulation.</p>
-          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>

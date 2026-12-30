@@ -68,7 +68,7 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>用現有的測試，<span>及早發現回歸問題</span></h1>
         <p class="intro">RunTwice 是給開發者和 AI 程式設計助理的測試工具組。搭配專案原有的測試工具、可安裝的技能和 16 張方法卡，先跑和改動最相關的測試，再用屬性測試檢查不同輸入是否符合規格，或用變異測試找出漏檢的情況。</p>
         <a class="cta" href="#start">安裝助理技能 <span aria-hidden="true">↓</span></a>
@@ -98,10 +98,10 @@
         <p class="label">快速開始</p>
         <h2>在專案中安裝助理技能</h2>
         <p>準備好 Git、<a href="https://docs.astral.sh/uv/">uv</a> 和 Python 3.10 以上版本後，在你的專案根目錄執行這兩行指令。</p>
-        <p>第一行安裝 RunTwice <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a>，第二行將技能寫入 <code>.agents/skills/runtwice/SKILL.md</code>。</p>
+        <p>第一行安裝 RunTwice <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a>，第二行將技能寫入 <code>.agents/skills/runtwice/SKILL.md</code>。</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill</code></pre>
         <p><strong>可以這樣問助理。</strong> 請先用 60 秒挑出並執行和這次改動最相關的現有測試，列出指令、結果和還沒跑的項目，完整的 CI 流程照常執行。</p>
         <p>要執行哪些測試、使用哪些工具，由你或助理決定。RunTwice 不會自動挑選測試，也不保證能縮短執行時間或涵蓋所有情況。</p>
@@ -111,7 +111,7 @@ runtwice map --install-skill</code></pre>
         <details>
           <summary>從原始碼儲存庫執行範例</summary>
           <p>在 Linux 或 macOS 上使用 Bash 與 Python 3.10+（<code>python3</code>）。第二個腳本會對比兩份模擬回執範例。</p>
-          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 bash examples/01-catch-a-real-bug/run.sh
 bash examples/02-reject-a-false-green/run.sh</code></pre>
