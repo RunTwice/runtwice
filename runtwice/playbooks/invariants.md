@@ -12,8 +12,9 @@
 **Independent oracle**
 - Assert global invariants, downstream consumer behavior, and post-failure cleanup ledgers in addition to return codes: balances preserved, zero orphan temp files/rows, handles/tasks back to baseline, idempotent retry outcomes.
 - Use consistent evidence states when reporting:
+  - `candidate` — possible violation observed; still awaiting replay through a supported public entry point.
   - `confirmed` — real violation reproduced through a supported public entry point under valid config.
-  - `no_violation_observed` — valid, non-empty checks executed on the stated scope with triggers hit and zero violations (carries equal value to finding a defect when verifying a core path).
+  - `no_violation_observed` — valid, non-empty checks executed on the stated scope with triggers hit and zero violations (a high-value result in its own right on core paths).
   - `blocked` — required dependency, credential, or environment capability is unavailable.
   - `inconclusive` — zero relevant observations, check never ran, unverified observer, or incomplete/crashed test harness.
 

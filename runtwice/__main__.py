@@ -23,6 +23,7 @@ def _exit_for_verdict(verdict: str) -> int:
 
 
 def _print_map(data: dict) -> None:
+    from .guidance import TOPIC_ALIASES
     print("Start from what you notice in the system")
     print("  Slow feedback or deciding what to test next                 runtwice map compose")
     print("  Write feeds cache, index, or worker (downstream consumer)   runtwice map invariants")
@@ -33,7 +34,8 @@ def _print_map(data: dict) -> None:
     print("  Small, explicit state space to exhaust                      runtwice map formal")
     print("  Passing tests missed a real bug                             runtwice map mutation")
     print("  Latency or work grows with data scale                       runtwice map perf")
-    print("\nShortcut aliases: stateful, metamorphic, semantic, combinatorial, recovery, temporal, consistency, history (e.g. `runtwice map stateful`)")
+    aliases_s = ", ".join(TOPIC_ALIASES)
+    print(f"\nShortcut aliases: {aliases_s} (e.g. `runtwice map stateful`)")
     print("\nAll method cards (run `runtwice map <topic>` for one card)\n")
     for row in data["topics"]:
         cues_s = ", ".join(row["discovery_cues"])

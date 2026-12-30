@@ -45,6 +45,11 @@ If a 22-second test group runs before a 20-minute group, moving the long group f
 
 Compare the same input and documented rule across base and fix (or baseline and a targeted injected mistake). Keep a neighboring control passing on both revisions. Label simulated faults separately from real regressions.
 
+| Test suite | Broken revision or injected mistake | Intact implementation |
+| --- | --- | --- |
+| Existing tests | A pass identifies a possible gap | Must pass |
+| With the new regression test | Expect a failure at the target assertion | Must pass |
+
 **False-green and false-positive pitfalls**
 
 Track executed tests, reached triggers, and actual oracle checks separately. Zero relevant observations, skipped tests, unverified probes, or incomplete harness runs leave the question `inconclusive`. Name what remains deferred or untested, and keep distinct attempts and transaction boundaries separated rather than merging them by name alone.

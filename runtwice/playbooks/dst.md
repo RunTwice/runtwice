@@ -10,7 +10,7 @@
 - Emit a structured JSON receipt and optionally run `runtwice audit receipt.json --min-seeds 100 --require-faults --json` to verify schema consistency, counter gates, repeated-run trace hashes, or sealed failure bundles (`--run` / `--replay`).
 
 **Independent oracle**
-- Assert linearizability, durability, crash-recovery consistency, and conservation laws after every fault/restart sequence, shrinking failures to minimal operation histories and replaying the failing seed on the real entry point.
+- Assert the module's actual contract invariants—such as durability, crash-recovery consistency, conservation laws, or ordering guarantees when promised—after each fault/restart sequence, shrinking failures to minimal operation histories and replaying the failing seed on the real entry point.
 
 **False-green & false-positive pitfalls**
 - `runtwice audit` validates only counters reported by the runner—independently verify that the real SUT ran, the oracle checked business state, and shims left production code unshadowed.
