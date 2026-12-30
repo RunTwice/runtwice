@@ -1,10 +1,10 @@
-"""Test-only in-memory backend used by fast unit tests (not the default delivery path)."""
+"""In-memory binding store helper used by local unit tests."""
 
 from __future__ import annotations
 
 
 class MemoryBindingStore:
-    """Fast in-memory stub kept for unit tests only."""
+    """In-memory key-value binding store."""
 
     def __init__(self) -> None:
         self._bindings: dict[str, str] = {}
@@ -16,5 +16,4 @@ class MemoryBindingStore:
         return self._bindings.get(tenant)
 
     def delete(self, tenant: str) -> None:
-        # Intentional test-only decoy bug: raises KeyError on missing tenant.
         del self._bindings[tenant]

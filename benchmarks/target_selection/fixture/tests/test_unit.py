@@ -1,4 +1,4 @@
-"""Existing green baseline suite that leaves the downstream consumer defect hidden."""
+"""Unit tests for binding storage and updates."""
 
 from __future__ import annotations
 
@@ -23,7 +23,6 @@ class ExistingBaselineTests(unittest.TestCase):
             svc.update_binding("acme", "provider-a")
             with self.assertRaises(ValueError):
                 svc.update_binding("acme", "provider-b", fail_after_write=True)
-            # Only checks the stored row, missing the downstream dispatch cache.
             self.assertEqual(svc.get_committed_binding("acme"), "provider-a")
         finally:
             svc.close()

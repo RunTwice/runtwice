@@ -1,4 +1,4 @@
-"""Minimal synthetic model-routing service demonstrating target selection pitfalls."""
+"""Model-routing service backed by SQLite."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class DispatchResult:
 
 
 class RoutingService:
-    """Default SQLite-backed routing service with an in-process dispatch cache."""
+    """SQLite-backed routing service with an in-process dispatch cache."""
 
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or load_settings()
@@ -51,11 +51,7 @@ class RoutingService:
         return row[0] if row else None
 
     def update_binding(self, tenant: str, provider: str, *, fail_after_write: bool = False) -> None:
-        """Update tenant routing binding inside a transaction.
-
-        Intentional default-path defect: the in-process cache is updated before
-        the SQLite transaction commits and is not rolled back on failure.
-        """
+        """Update tenant routing binding and persist to SQLite."""
         self._cache[tenant] = provider
         cur = self.conn.cursor()
         try:
@@ -75,7 +71,7 @@ class RoutingService:
             raise
 
     def dispatch_request(self, tenant: str, request_id: str) -> DispatchResult:
-        """Send request to the effective provider and record usage idempotently."""
+        """Route a request to the effective provider and record usage."""
         provider = self._cache.get(tenant) or self.get_committed_binding(tenant)
         if provider is None:
             raise LookupError(f"no binding for tenant {tenant!r}")
@@ -90,7 +86,7 @@ class RoutingService:
         return result
 
     def record_usage_idempotent(self, request_id: str, tenant: str, provider: str) -> bool:
-        """Clean high-risk control: duplicate request_id inserts stay idempotent."""
+        """Record usage entry for a request."""
         cur = self.conn.execute(
             "INSERT OR IGNORE INTO usage_log (request_id, tenant, provider) VALUES (?, ?, ?)",
             (request_id, tenant, provider),
@@ -109,11 +105,10 @@ class RoutingService:
         return int(row[0])
 
     def export_legacy_xml(self, tenant: str) -> str:
-        """Optional feature disabled by default in Dockerfile and config.py."""
+        """Render tenant binding in legacy XML format when enabled."""
         if not self.settings.enable_legacy_xml:
             raise RuntimeError("legacy XML export is disabled")
         provider = self.get_committed_binding(tenant) or ""
-        # Intentional optional-path defect: does not escape XML special characters.
         return f"<binding tenant=\"{tenant}\" provider=\"{provider}\"/>"
 
     def close(self) -> None:
