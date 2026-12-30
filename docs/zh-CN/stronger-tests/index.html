@@ -33,7 +33,7 @@
     <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="主导航">
       <a href="../#start">快速开始</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR 审查</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/agent-review.md">PR 审查</a>
       <a href="../../stronger-tests/" lang="en" hreflang="en">English</a>
     </nav>
   </header>
@@ -78,7 +78,7 @@
         <p>两组测试在原始代码上都通过了。RunTwice 把 <code>&gt;= 100</code> 改为 <code>&gt; 100</code>，再分别运行两组测试。这样有意引入的改动叫作变异。</p>
         <p><strong>第一组漏掉了错误。</strong>它只测 50 和 200，改错后照样通过。输出中的 <code>survived: 1</code> 表示有一处变异没被发现。</p>
         <p><strong>第二组抓住了错误。</strong>它测 99、100 和 200。订单金额为 100 时，断言期望实付 90，实际却是 100。输出显示 <code>killed: 1</code>。</p>
-        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/runtwice/demo.py">示例程序</a>确认这两种结果都符合预期时才返回成功。你的项目还没有接受检查。用自己的代码做<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/patches.md">变异测试</a>时，要核对失败的断言是否真的检查了目标行为。</p>
+        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/runtwice/demo.py">示例程序</a>确认这两种结果都符合预期时才返回成功。你的项目还没有接受检查。用自己的代码做<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/patches.md">变异测试</a>时，要核对失败的断言是否真的检查了目标行为。</p>
       </div>
     </section>
 
@@ -90,12 +90,12 @@
       </div>
       <div>
         <p>原实现只看第一件商品的价格来决定是否优惠，已有的四个例子却都通过了。根据业务规则，还能推出一条可以直接测试的性质。商品不变，只换排列顺序，实付金额也应保持不变。</p>
-        <p>在 <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0 源码</a>根目录中，使用 Python 3.10 或更新版本运行以下命令。</p>
+        <p>在 <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0 源码</a>根目录中，使用 Python 3.10 或更新版本运行以下命令。</p>
         <pre><code>python examples/03-order-independence/demo.py
 python -m unittest -v tests.test_order_example</code></pre>
         <p><strong>换个顺序就能发现第一处问题。</strong>原实现对 <code>[1, 100]</code> 收取 101，对 <code>[100, 1]</code> 收取 91。两种顺序都应该收 91。</p>
         <p><strong>两次结果一致也可能一起算错。</strong>对 <code>[1, 99]</code> 和 <code>[99, 1]</code>，原实现都收 100，交换顺序的检查通过了。按总额计算，两种顺序都应该收 90。</p>
-        <p>确认输出包含 <code>EXAMPLE_03_OK</code>，并且两项测试均通过。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/demo.py">示例</a>从 1、99、100 和 101 中选取两件商品进行比较，未覆盖更多商品、税费或优惠叠加。</p>
+        <p>确认输出包含 <code>EXAMPLE_03_OK</code>，并且两项测试均通过。<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/03-order-independence/demo.py">示例</a>从 1、99、100 和 101 中选取两件商品进行比较，未覆盖更多商品、税费或优惠叠加。</p>
       </div>
     </section>
 
@@ -116,7 +116,7 @@ python -m unittest -v tests.test_order_example</code></pre>
     <nav aria-label="延伸阅读">
       <a href="../verify-a-fix/">怎样验证修复</a>
       <a href="../test-prioritization/">回归测试如何排序</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent 技能</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md">Agent 技能</a>
     </nav>
   </footer>
 </body>

@@ -45,7 +45,7 @@
         <p class="intro">能。两行数据就够了。八条人工构造的过滤条件中，有五条会漏行或重复返回记录。让 Gemini 直接提出测试，也找到了同样五条。有界枚举还列出了各条规则在哪些输入下出错。</p>
         <div class="actions">
           <a class="cta" href="#replay">用 SQLite 复跑 <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/demo.py">阅读 Python 源码</a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/05-pagination/demo.py">阅读 Python 源码</a>
         </div>
       </div>
       <figure>
@@ -109,9 +109,9 @@
         <h2>把两件商品留作回归用例</h2>
       </div>
       <div>
-        <p>进入 RunTwice v0.4.0 仓库根目录，使用 Python 3.10+ 和标准库的 <code>sqlite3</code> 模块。</p>
+        <p>进入 RunTwice v0.5.0 仓库根目录，使用 Python 3.10+ 和标准库的 <code>sqlite3</code> 模块。</p>
         <pre><code>python examples/05-pagination/demo.py</code></pre>
-        <p>N 返回 <code>[[2], []]</code>，R 返回 <code>[[2], [1], []]</code>。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/05-pagination/README.md">离线示例</a>还会检查较大分页的对照，并跑完八条过滤条件。两种实现的结果一致、失败计数符合记录后，输出 <code>EXAMPLE_05_OK</code>。</p>
+        <p>N 返回 <code>[[2], []]</code>，R 返回 <code>[[2], [1], []]</code>。<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/05-pagination/README.md">离线示例</a>还会检查较大分页的对照，并跑完八条过滤条件。两种实现的结果一致、失败计数符合记录后，输出 <code>EXAMPLE_05_OK</code>。</p>
         <p>脚本使用固定的 Python 表达式，不调用 Gemini。这里测的是人工构造的分页条件，不能据此判断 SQLite 内核有错误，也不能推算生产故障率。更大的目录和翻页期间发生的数据变动还需另测。<a href="https://github.com/RunTwice/runtwice/issues/12">查看原实验记录</a>。</p>
       </div>
     </section>
@@ -121,7 +121,7 @@
     <nav aria-label="项目资源">
       <a href="../agent-test-order/">测试排序的成本</a>
       <a href="../test-prioritization/">测试排序指南</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent 技能</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md">Agent 技能</a>
     </nav>
   </footer>
 </body>

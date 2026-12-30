@@ -36,11 +36,11 @@
 Git、[uv](https://docs.astral.sh/uv/)、Python 3.10 以上を用意し、**テストしたいプロジェクトのルート**で次の 2 行を実行します。
 
 ```sh
-uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill
 ```
 
-1 行目で RunTwice [v0.4.0](https://github.com/RunTwice/runtwice/releases/tag/v0.4.0) をインストールし、2 行目で `.agents/skills/runtwice/SKILL.md` にスキルを配置します。
+1 行目で RunTwice [v0.5.0](https://github.com/RunTwice/runtwice/releases/tag/v0.5.0) をインストールし、2 行目で `.agents/skills/runtwice/SKILL.md` にスキルを配置します。
 
 まずはエージェントにこんなふうに頼んでみてください。
 
@@ -67,7 +67,7 @@ runtwice patches --demo
 
 ## 自分のプロジェクトで使う
 
-pip を使う場合は、仮想環境で `pip install git+https://github.com/RunTwice/runtwice.git@v0.4.0` を実行します。CLI は Python の標準ライブラリだけで動作します。プロジェクトのビルドやテストに使うツールは別途用意してください。
+pip を使う場合は、仮想環境で `pip install git+https://github.com/RunTwice/runtwice.git@v0.5.0` を実行します。CLI は Python の標準ライブラリだけで動作します。プロジェクトのビルドやテストに使うツールは別途用意してください。
 
 | 知りたいこと | コマンド | 用意するもの |
 | --- | --- | --- |

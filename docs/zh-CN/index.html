@@ -68,7 +68,7 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>让现有测试<span>更早发现回归问题</span></h1>
         <p class="intro">RunTwice 帮助编程 Agent 判断先跑哪些测试，以及哪些场景即使测试全过也可能漏掉。装好 Skill，告诉 Agent 你关心的行为，就可以从项目已有的测试开始。</p>
         <a class="cta" href="#start">安装 Skill <span aria-hidden="true">↓</span></a>
@@ -98,10 +98,10 @@
         <p class="label">快速开始</p>
         <h2>在下一次改动中试用</h2>
         <p>在项目根目录用 Git、<a href="https://docs.astral.sh/uv/">uv</a> 和 Python 3.10+ 安装 RunTwice。重新安装前请检查本地 Skill 的修改。</p>
-        <p>从 0.3 升级时，请先查看<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.4.md">版本迁移指南</a>。</p>
+        <p>从 0.3 升级时，请先查看<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/migration-0.5.md">版本迁移指南</a>。</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill</code></pre>
         <p><strong>把这个问题交给 Agent</strong></p>
         <p>“用 RunTwice 看这次改动。第一轮只有 60 秒，先跑最有可能及早发现严重问题的检查。告诉我选它的理由、实际结果和还需要 CI 验证的部分。”</p>
@@ -113,7 +113,7 @@ runtwice map --install-skill</code></pre>
         </details>
         <details>
           <summary>复跑 SQLite 重试和购物车示例</summary>
-          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 python examples/04-retry-after-commit/demo.py
 python examples/03-order-independence/demo.py</code></pre>

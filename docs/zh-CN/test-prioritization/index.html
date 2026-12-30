@@ -33,7 +33,7 @@
     <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="主导航">
       <a href="../#start">快速开始</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR 审查</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/agent-review.md">PR 审查</a>
       <a href="../../test-prioritization/" lang="en" hreflang="en">English</a>
     </nav>
   </header>
@@ -86,11 +86,11 @@
       </div>
       <div>
         <pre><code>python -m unittest -v -k disconnect_after_debit tests.test_retry_example</code></pre>
-        <p>确认输出包含 <code>Ran 1 test</code> 和 <code>OK</code>。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/tests/test_retry_example.py">这项回归测试</a>会核对表中的两行。通过意味着示例复现了分两次提交时的重复扣减，也验证了使用同一事务时只扣一次。</p>
+        <p>确认输出包含 <code>Ran 1 test</code> 和 <code>OK</code>。<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/tests/test_retry_example.py">这项回归测试</a>会核对表中的两行。通过意味着示例复现了分两次提交时的重复扣减，也验证了使用同一事务时只扣一次。</p>
         <pre><code>python examples/04-retry-after-commit/demo.py
 python -m unittest tests.test_retry_example</code></pre>
-        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/demo.py">示例程序</a>用全新的 SQLite 文件为每种实现各复跑 5 个场景，核对完成后输出 <code>EXAMPLE_04_OK</code>。场景包括正常完成，以及分别在查询回执、扣库存、插入回执、最终提交后中断。</p>
-        <p>这个<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/README.md">有界模型</a>只考虑一个客户端、一个请求、最多一次关闭连接和一次重试。要判断实际改动是否修好问题，还得在真实项目里复跑。断电、多客户端并发和故障切换需要另外验证。</p>
+        <p><a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/04-retry-after-commit/demo.py">示例程序</a>用全新的 SQLite 文件为每种实现各复跑 5 个场景，核对完成后输出 <code>EXAMPLE_04_OK</code>。场景包括正常完成，以及分别在查询回执、扣库存、插入回执、最终提交后中断。</p>
+        <p>这个<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/04-retry-after-commit/README.md">有界模型</a>只考虑一个客户端、一个请求、最多一次关闭连接和一次重试。要判断实际改动是否修好问题，还得在真实项目里复跑。断电、多客户端并发和故障切换需要另外验证。</p>
       </div>
     </section>
 
@@ -130,7 +130,7 @@ python -m unittest tests.test_retry_example</code></pre>
           <dt>总成本和漏检</dt>
           <dd>分别记录选测试花的时间和跑完整套测试花的时间，再核对完整 CI 后来发现了哪些遗漏。更早看到失败，不代表整套测试跑得更快。</dd>
         </dl>
-        <p>在本地试验中，Agent 把 SQLite 示例里第一个失败从第三项提到第一项，测试少等了 0.43 秒。单独调用 Agent 却花了约 25 秒。<a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md">查看三组实测及局限</a>。</p>
+        <p>在本地试验中，Agent 把 SQLite 示例里第一个失败从第三项提到第一项，测试少等了 0.43 秒。单独调用 Agent 却花了约 25 秒。<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/prioritization.md">查看三组实测及局限</a>。</p>
       </div>
     </section>
   </main>
@@ -138,9 +138,9 @@ python -m unittest tests.test_retry_example</code></pre>
     <strong>RunTwice</strong>
     <nav aria-label="项目资源">
       <a href="../agent-test-order/">排序成本实测</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/README.md">SQLite 示例</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md">Agent 技能</a>
-      <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md">PR 验证模板</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/04-retry-after-commit/README.md">SQLite 示例</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md">Agent 技能</a>
+      <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/agent-review.md">PR 验证模板</a>
     </nav>
   </footer>
   <script src="../../priority.js"></script>

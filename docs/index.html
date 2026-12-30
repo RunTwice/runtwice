@@ -68,7 +68,7 @@
   <main id="main">
     <div class="hero wrap">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.4.0">v0.4.0</a></p>
+        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>Catch regressions earlier <span>with the tests you already have.</span></h1>
         <p class="intro">RunTwice helps your coding agent choose which tests to run first and find gaps in a passing suite. Install the skill alongside your test runner. Start with the behavior you care about.</p>
         <a class="cta" href="#start">Install the skill <span aria-hidden="true">↓</span></a>
@@ -98,10 +98,10 @@
         <p class="label">Quickstart</p>
         <h2>Try it on your next change</h2>
         <p>From your project root, install RunTwice with Git, <a href="https://docs.astral.sh/uv/">uv</a> and Python 3.10+. Review any local skill edits before reinstalling.</p>
-        <p>Upgrading from 0.3? Review the <a href="https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.4.md">migration guide</a> before replacing your skill.</p>
+        <p>Upgrading from 0.3? Review the <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/migration-0.5.md">migration guide</a> before replacing your skill.</p>
       </div>
       <div>
-        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill</code></pre>
         <p><strong>Ask your agent</strong></p>
         <p>“Use RunTwice on this change. With 60 seconds for a first check, run the test most likely to catch a costly mistake. Explain why it came first, what ran and what still needs CI.”</p>
@@ -113,7 +113,7 @@ runtwice map --install-skill</code></pre>
         </details>
         <details>
           <summary>Replay the SQLite and cart examples</summary>
-          <pre><code>git clone --branch v0.4.0 --depth 1 https://github.com/RunTwice/runtwice.git
+          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
 cd runtwice
 python examples/04-retry-after-commit/demo.py
 python examples/03-order-independence/demo.py</code></pre>

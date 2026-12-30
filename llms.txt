@@ -15,10 +15,10 @@
 
 ## Install the stable release
 
-- Run `uv tool install git+https://github.com/RunTwice/runtwice.git@v0.4.0`, then `runtwice map --install-skill` from the target project.
+- Run `uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0`, then `runtwice map --install-skill` from the target project.
 - Confirm with `runtwice --version` and `runtwice map --check`. Review local changes before reinstalling. `patches --demo` only checks the bundled example.
-- [Skill](https://github.com/RunTwice/runtwice/blob/v0.4.0/skills/runtwice/SKILL.md)
-- [Upgrade guide](https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.4.md) — `discovery_cues` replaces `recommended_tools`.
+- [Skill](https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md)
+- [Upgrade guide](https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/migration-0.5.md) — one-hop `SKILL.md`, 8 shortcut aliases, and blind-spot checklists (no breaking changes from 0.4).
 
 ## Answer a specific question
 
@@ -29,7 +29,7 @@
 - [Can pagination lose rows?](https://runtwice.github.io/runtwice/sqlite-pagination/) — a finite model checked against SQLite.
 
 ## CLI Surface
-- `runtwice map [topic] [--all] [--json]` — 16 lightweight verification method cards (`entry` -> `core` -> `systems`) with ecosystem discovery cues. Add `--install-skill [--client project|codex|claude|gemini]` to install the slim `SKILL.md`.
+- `runtwice map [topic|alias] [--all] [--json]` — 16 lightweight verification method cards (`entry` -> `core` -> `systems`) plus 8 shortcut aliases (`stateful`, `metamorphic`, `semantic`, `combinatorial`, `recovery`, `temporal`, `consistency`, `history`) and ecosystem discovery cues. Add `--install-skill [--client project|codex|claude|gemini]` to install the slim `SKILL.md`.
 - `runtwice patches <FILE_OR_-> --test-cmd <CMD> [--root .] [--build-cmd <CMD>] [--budget 60] [--timeout 15] [--json]` — cross-language semantic fault sandbox in a temporary copy. Clones source/test files via CoW reflink or copy (never hardlinked); dependency dirs remain symlinked. Supports `--test-report go-json|vitest-json|summary`, `--require-execution`, `--min-executed N`, `--require-test NAME`, and `--cargo-cache run`. Sets `PYTHONDONTWRITEBYTECODE=1` and adds `-buildvcs=false` to `GOFLAGS` if no such flag was specified. An executed batch passes only if every patch is killed. A surviving patch fails it. Without a survivor, timeouts, untested IDs, compile errors or unexplained nonzero exits (`unattributed`) make it inconclusive. Inspect `results`, `untested_ids`, `tested` and `total_patches`.
 - `runtwice audit <RECEIPT_OR_-> [--min-seeds N] [--require-faults] [--require-fault-site SITE] [--require-trace-hash] [--json]` — checks a simulation or fault-injection receipt implementing the language-agnostic JSON schema. Rejects duplicate keys, NaN/Inf, booleans-as-ints, zero SUT or oracle counters. Require faults explicitly with `--require-faults`.
 - `runtwice audit --run <CMD> [--replay-cmd <CMD>] [--sut PATH] [--driver PATH] [--determinism-check] [--bundle-out FILE] [--json]` — clears stale receipts and runs the command. Use `--require-trace-hash` to require a trace on one run. Add `--determinism-check` to audit both reports independently before comparing recorded traces. On failure inspect `failed_run` and `second_audit` if available. Use `--bundle-out` to save failure details and input hashes.
@@ -41,12 +41,13 @@
 - `2`: `false_green_rejected`, `inconclusive`, `invalid`
 
 ## Docs
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/prioritization.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/03-order-independence/README.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/examples/04-retry-after-commit/README.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/patches.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/audit.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.2.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/migration-0.3.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/docs/agent-review.md
-- https://github.com/RunTwice/runtwice/blob/v0.4.0/benchmarks/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/method-discovery-pilot.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/prioritization.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/03-order-independence/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/examples/04-retry-after-commit/README.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/patches.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/audit.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/migration-0.2.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/migration-0.3.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/agent-review.md
+- https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/README.md
