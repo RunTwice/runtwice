@@ -10,6 +10,16 @@
 - Write **strict valid-domain constraints** (legal enums, types, shapes, and key boundaries such as empty, Unicode, delimiters, wildcards, NaN/Inf, and duplicates) and track effective samples that actually satisfy preconditions.
 - Once a minimal counterexample appears, stop open-ended searching, replay it through a supported public entry point, and land the minimal input or sequence (plus seed and environment) as a deterministic regression test in the target repository.
 
+**High-yield blind spots passing tests miss**
+
+| Pattern | What to check directly |
+| --- | --- |
+| Global default x local override | Cover `global(on/off) x local(unset/on/off)`—especially disabling globally while explicitly enabling locally |
+| Normalization collisions | Test two distinct declared names/keys that collapse under case-folding, separator replacement, or aliasing (not just single-name matching) |
+| Omitted vs explicit empty sentinels | Compare omitted (`UNSET`) against explicit `None`, empty string, or empty collection where tests usually pass full arguments |
+| Orthogonal flag pairs | Pair independent switches (`required x multiple x default x fallback/prompt`) instead of exercising one flag at a time |
+| Multi-step stateful lifecycles | Drive `create -> mutate -> rollback/retry -> consume -> delete` against a tiny independent model and shrink failing sequences |
+
 **Independent oracle**
 - Check algebraic laws (round-trip `decode(encode(x)) == x`, idempotence, monotonicity, ordering) or step-by-step agreement with a tiny reference model—always derived from the contract rather than production helpers.
 

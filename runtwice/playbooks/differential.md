@@ -8,6 +8,14 @@
 - **Single-path metamorphic check (shortcut: `runtwice map metamorphic`):** With one implementation and no complete oracle, compare transformed executions that should preserve a contract relation (for example whole vs partitioned delivery, reordered independent filters, retry after commit, or cache rebuild vs live state), paired with at least one small known-answer control so two identical wrong results stand out.
 - Drive input generation with an existing property/fuzz engine using **strict domain constraints**, track effective valid samples, and shrink any diverging input while verifying it stays inside the supported domain.
 
+**High-yield equivalence blind spots**
+
+| Pattern | What to check directly |
+| --- | --- |
+| Registration / evaluation order | Swap the registration or execution order of independent rules, routes, or filters to expose accidental shadowing |
+| Warm vs fresh vs peer readers | After writes or rollbacks, compare warm cache, cold restart, and peer-instance visible state |
+| Reusable vs single-pass inputs | Pass a one-shot iterator/generator into paths that may register or execute more than once and verify the second pass keeps all entries |
+
 **Independent oracle**
 - Compare both observable values (type-sensitively) and error/conflict/reason classifications against the contract, the metamorphic relation, or a tiny independent reference—keeping mutable caches isolated between compared paths.
 - Separate `candidate` divergences from `confirmed` defects by validating the counterexample through a supported public entry point (during discovery before a patch exists, a fixed revision is not required to confirm a real defect).
