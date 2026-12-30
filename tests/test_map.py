@@ -83,6 +83,47 @@ class MapAndSkillTests(unittest.TestCase):
                 self.assertEqual(status, 0)
                 self.assertEqual(json.loads(data)["id"], topic)
 
+    def test_behavior_shortcut_aliases_resolve_to_canonical_cards(self):
+        expected = {
+            "stateful": "property",
+            "metamorphic": "differential",
+            "semantic": "invariants",
+            "combinatorial": "property",
+            "recovery": "dst",
+            "temporal": "dst",
+            "consistency": "differential",
+            "history": "concurrency",
+        }
+        rc_list, list_out = _invoke("map", "--json")
+        self.assertEqual(rc_list, 0)
+        self.assertEqual(len(json.loads(list_out)["topics"]), 16)
+
+        rc_txt, txt = _invoke("map")
+        self.assertEqual(rc_txt, 0)
+        self.assertIn("Shortcut aliases:", txt)
+        for alias in expected:
+            self.assertIn(alias, txt)
+
+        for alias, target in expected.items():
+            with self.subTest(alias=alias):
+                rc, out = _invoke("map", alias, "--json")
+                self.assertEqual(rc, 0)
+                card = json.loads(out)
+                self.assertEqual(card["id"], target)
+                self.assertEqual(card["resolved_from"], alias)
+                self.assertTrue(card["focus"])
+                self.assertIsNone(SISTER_REPO_RE.search(card["focus"]))
+
+                rc_t, out_t = _invoke("map", alias)
+                self.assertEqual(rc_t, 0)
+                self.assertTrue(out_t.startswith(f"Focus ({alias} -> {target}): "))
+
+        rc_bad, out_bad = _invoke("map", "unknown_alias", "--json")
+        self.assertEqual(rc_bad, 2)
+        payload = json.loads(out_bad)
+        self.assertEqual(payload["verdict"], "invalid")
+        self.assertIn("aliases:", payload["reason"])
+
     def test_unknown_topic_and_all(self):
         rc, out = _invoke("map", "nonexistent", "--json")
         self.assertEqual(rc, 2)

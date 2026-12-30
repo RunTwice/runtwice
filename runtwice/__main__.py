@@ -23,14 +23,17 @@ def _exit_for_verdict(verdict: str) -> int:
 
 
 def _print_map(data: dict) -> None:
-    print("Start with the testing problem")
-    print("  Slow feedback                 runtwice map compose")
-    print("  Too many input combinations   runtwice map property")
-    print("  Green tests missed a bug      runtwice map mutation")
-    print("  Two paths should agree        runtwice map differential")
-    print("  Complex state transitions     runtwice map formal")
-    print("  Rare retry or recovery bugs   runtwice map dst")
-    print("  A query slows as data grows   runtwice map perf")
+    print("Start from what you notice in the system")
+    print("  Slow feedback or deciding what to test next                 runtwice map compose")
+    print("  Write feeds cache, index, or worker (downstream consumer)   runtwice map invariants")
+    print("  Stateful lifecycle or many input combinations               runtwice map property")
+    print("  Equivalent paths, warm/fresh readers, or metamorphic checks runtwice map differential")
+    print("  Concurrent edits, async callbacks, or operation histories   runtwice map concurrency")
+    print("  Retries, expiry, virtual time, or crash recovery            runtwice map dst")
+    print("  Small, explicit state space to exhaust                      runtwice map formal")
+    print("  Passing tests missed a real bug                             runtwice map mutation")
+    print("  Latency or work grows with data scale                       runtwice map perf")
+    print("\nShortcut aliases: stateful, metamorphic, semantic, combinatorial, recovery, temporal, consistency, history (e.g. `runtwice map stateful`)")
     print("\nAll method cards (run `runtwice map <topic>` for one card)\n")
     for row in data["topics"]:
         cues_s = ", ".join(row["discovery_cues"])
@@ -239,7 +242,12 @@ def main(argv: list[str] | None = None) -> int:
             msg = exc.args[0]
             print(json.dumps({"verdict": "invalid", "reason": msg}) if args.json else f"invalid: {msg}")
             return 2
-        print(json.dumps(card)) if args.json else print(card["content"].rstrip())
+        if args.json:
+            print(json.dumps(card))
+        else:
+            if card.get("resolved_from"):
+                print(f"Focus ({card['resolved_from']} -> {card['id']}): {card['focus']}\n")
+            print(card["content"].rstrip())
         return 0
 
     if args.command == "patches":
