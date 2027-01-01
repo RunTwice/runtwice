@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
   <title>LayerFS field test: 5 FUSE journeys passed, 3 of 10 mutants survived | RunTwice</title>
-  <meta name="description" content="Field evaluation of RunTwice v0.5.0 and the incubating user-journey-testing skill on Ephemeral-AI-Lab/layerfs v2.0.2: black-box FUSE journeys, semantic mutation testing, and 30 blind-eval slots.">
+  <meta name="description" content="Testing Ephemeral-AI-Lab/layerfs v2.0.2 from two angles: 5 no-source FUSE user journeys with SIGKILL recovery, plus 10 targeted Rust semantic mutants where 3 survived.">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/layerfs-field-test/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/layerfs-field-test/">
   <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/layerfs-field-test/">
   <meta property="og:title" content="LayerFS field test: 5 FUSE journeys passed, 3 of 10 mutants survived | RunTwice">
-  <meta property="og:description" content="Black-box FUSE journeys, 10 targeted Rust semantic mutants, and narrow vs broad blind-eval trigger measurements on LayerFS v2.0.2.">
+  <meta property="og:description" content="5 no-source FUSE user journeys with SIGKILL recovery and 10 targeted Rust semantic mutants (3 survived) on LayerFS v2.0.2.">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/layerfs-field-test/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
@@ -31,7 +31,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "LayerFS field test: 5 FUSE journeys passed, 3 of 10 mutants survived",
-    "description": "Black-box FUSE journeys, 10 targeted Rust semantic mutants, and narrow vs broad blind-eval trigger measurements on LayerFS v2.0.2.",
+    "description": "5 no-source FUSE user journeys with SIGKILL recovery and 10 targeted Rust semantic mutants (3 survived) on LayerFS v2.0.2.",
     "inLanguage": "en",
     "mainEntityOfPage": "https://runtwice.github.io/runtwice/layerfs-field-test/",
     "url": "https://runtwice.github.io/runtwice/layerfs-field-test/",
@@ -57,7 +57,7 @@
     <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="Main">
       <a href="../#start">Quickstart</a>
-      <a href="../one-hop-skill/">One-hop skill pilot</a>
+      <a href="../stronger-tests/">Why passing tests miss bugs</a>
       <a href="../zh-CN/layerfs-field-test/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     </nav>
   </header>
@@ -66,22 +66,21 @@
       <div>
         <p class="label">Field test · Rust · LayerFS v2.0.2</p>
         <h1>5 FUSE journeys ran clean — <span>3 of 10 semantic mutants still survived.</span></h1>
-        <p class="intro"><strong>Takeaway:</strong> Testing <a href="https://github.com/Ephemeral-AI-Lab/layerfs"><code>Ephemeral-AI-Lab/layerfs</code></a> (<code>v2.0.2</code>) without source hints surfaced 3 concrete packaging/UX observations via <code>user-journey-testing</code>; white-box <code>runtwice patches</code> caught 3 surviving boundary/guard gaps out of 10 real Rust mutants (0 compile errors); and two blind-eval batches (30 slots total) exposed exactly when agents load a skill — and when they skip it.</p>
+        <p class="intro"><strong>Takeaway:</strong> Testing <a href="https://github.com/Ephemeral-AI-Lab/layerfs"><code>Ephemeral-AI-Lab/layerfs</code></a> (<code>v2.0.2</code>) without reading its source surfaced 3 concrete packaging, compatibility, and UX observations across 5 real FUSE user journeys. Switching inside the repo and injecting 10 targeted Rust semantic mutants then showed 3 boundary and guard gaps where focused unit tests stayed green.</p>
         <div class="actions">
           <a class="cta" href="#mutations">See mutant results <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="../one-hop-skill/">Read 27-slot skill pilot</a>
+          <a class="secondary" href="../stronger-tests/">Why passing tests miss bugs</a>
         </div>
       </div>
       <figure>
         <div class="file"><span>LayerFS v2.0.2</span><span>Field test summary</span></div>
         <div class="table-scroll">
           <table>
-            <caption>Three complementary probes on one real Rust system</caption>
+            <caption>Two complementary probes on one real Rust system</caption>
             <thead><tr><th scope="col">Layer</th><th scope="col">Method</th><th scope="col">Outcome</th></tr></thead>
             <tbody>
               <tr><th scope="row">Black-box</th><td>5 FUSE journeys</td><td>3 handoff observations</td></tr>
-              <tr><th scope="row">White-box</th><td>10 Rust mutants</td><td>7 killed · 3 survived</td></tr>
-              <tr class="boundary"><th scope="row">Trigger eval</th><td>Narrow vs broad</td><td>0/9 → 5/5 skill loaded</td></tr>
+              <tr class="boundary"><th scope="row">White-box</th><td>10 Rust mutants</td><td>7 killed · 3 survived</td></tr>
             </tbody>
           </table>
         </div>
@@ -91,7 +90,7 @@
 
     <section class="wrap columns" id="blackbox">
       <div>
-        <p class="label">Phase 1A · No source hints</p>
+        <p class="label">Probe 1 · No source hints</p>
         <h2>Black-box user journeys &amp; 6-field handoffs</h2>
       </div>
       <div>
@@ -113,7 +112,7 @@
     </section>
 
     <section class="wrap" id="mutations">
-      <p class="label">Phase 1B · White-box</p>
+      <p class="label">Probe 2 · White-box</p>
       <h2>10 targeted Rust semantic mutants via <code>runtwice patches</code></h2>
       <p>Against <code>layerfs</code> commit <code>48cf3546</code>, we ran two focused <code>runtwice patches</code> batches (5 mutants each, zero compile errors, zero timeouts) reusing a local Cargo target directory.</p>
       <div class="table-scroll">
@@ -139,33 +138,15 @@
       <p>Those 3 surviving mutants mark concrete gaps in the targeted test suites (boundary equality checks and the directory guard in <code>merge_replaced</code>), not confirmed data-corruption bugs on <code>main</code>.</p>
     </section>
 
-    <section class="wrap" id="blind-eval">
-      <p class="label">Phase 2 · Trigger &amp; ceiling eval</p>
-      <h2>Why narrow audits skipped the skill (0/9) while broad prompts loaded it (5/5)</h2>
-      <p>We validated 4 dual-revision Rust historical regressions (<code>027094a7</code> #1682, <code>52f0e410</code> #1525, <code>091db505</code> #1678, <code>c4dda435</code> #1690) and ran two blind-eval batches on the first three using <code>gemini-4-neon-low</code> with LayerFS’s 4 native <code>.agents/skills/*</code> left intact:</p>
-      <div class="table-scroll">
-        <table>
-          <caption>Comparison of narrow file-audit prompts vs broad module-test prompts</caption>
-          <thead><tr><th scope="col">Batch</th><th scope="col">Prompt style</th><th scope="col">Arm</th><th scope="col">Completed</th><th scope="col">Target hits</th><th scope="col"><code>SKILL.md</code> loaded</th><th scope="col">Tried CLI</th><th scope="col">Mean time / sum tokens</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Batch 1 (18 slots)</th><td>Narrow file audit</td><td>A (native)</td><td>9/9</td><td>9/9</td><td>0/9</td><td>0/9</td><td>153.05s / 818,528</td></tr>
-            <tr><th scope="row">Batch 1 (18 slots)</th><td>Narrow file audit</td><td>C (<code>v0.5.0</code>)</td><td>9/9</td><td>9/9</td><td><strong>0/9</strong></td><td>0/9</td><td>140.13s / 763,658</td></tr>
-            <tr><th scope="row">Batch 2 (12 slots)</th><td>Broad test coverage</td><td>A (native)</td><td>5/6*</td><td>5/5</td><td>0/5</td><td>0/5</td><td>145.25s / 443,845</td></tr>
-            <tr class="boundary"><th scope="row">Batch 2 (12 slots)</th><td>Broad test coverage</td><td>C (<code>v0.5.0</code>)</td><td>5/6*</td><td>5/5</td><td><strong>5/5</strong></td><td><strong>4/5†</strong></td><td>136.42s / 479,504</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p><em>Notes:</em> *Two slots in Batch 2 failed on transient model/API errors (<code>content-1525_A_r2</code> EOF; <code>content-1525_C_r1</code> transient model-list rejection). †In Batch 2 Arm C, 4 of 5 successful runs attempted to invoke <code>runtwice</code> (including one direct <code>runtwice map invariants</code> call), and 3 ran <code>which runtwice</code> — the sandbox did not mount the external wrapper directory, so <code>runtwice</code> returned <code>command not found</code>. Token/time differences in both batches cannot be attributed to RunTwice CLI execution. Notably, 4 of 6 runs on <code>content-1525</code> (<code>52f0e410^</code>) also independently discovered a companion <code>REVIVE_ALL</code> bug (already fixed upstream before <code>48cf3546</code>).</p>
-    </section>
-
-    <section class="wrap columns" id="limits">
+    <section class="wrap columns" id="takeaways">
       <div>
-        <p class="label">Limits &amp; next step</p>
-        <h2>What this changes for <code>v0.5.1</code></h2>
+        <p class="label">Takeaways</p>
+        <h2>Takeaways for your own repo</h2>
       </div>
       <div>
-        <p><strong>Narrow vs broad routing is real:</strong> when a prompt names an exact buggy file, agents read it directly and skip skills (0/9). When given a realistic module-level test-strengthening request, agents loaded <code>runtwice/SKILL.md</code> <strong>5/5</strong> over the repo’s own 4 skills.</p>
-        <p><strong>Next benchmark fixes:</strong> (1) put <code>runtwice</code> on a sandbox-safe path so attempted CLI calls actually execute; (2) stop naming the target crate/test binary when trying to break a 100% recall ceiling.</p>
+        <p><strong>Test from public surfaces before reading code.</strong> Running real CLI, filesystem, and crash-recovery journeys using only release artifacts and <code>--help</code> catches packaging, compatibility, and ambiguous output gaps that source-first reviews routinely skip.</p>
+        <p><strong>Inject 5–10 realistic bugs into core paths.</strong> A green suite tells you what executed, not what is guarded. Small targeted mutations quickly show whether boundary comparisons and safety guards are actually pinned down.</p>
+        <p><strong>Hand off observations with 6 plain fields.</strong> Separating <code>subject</code>, <code>claim</code>, <code>conditions</code>, <code>reproducer</code>, <code>oracle</code>, and <code>evidence</code> keeps black-box findings crisp before white-box triage confirms whether a behavior is a bug or an intentional trade-off.</p>
         <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill
 runtwice patches --check patches.json</code></pre>
@@ -175,7 +156,7 @@ runtwice patches --check patches.json</code></pre>
   <footer class="wrap">
     <strong>RunTwice</strong>
     <nav aria-label="Project resources">
-      <a href="../one-hop-skill/">One-hop skill pilot</a>
+      <a href="../stronger-tests/">Why passing tests miss bugs</a>
       <a href="../agent-test-order/">Test order pilot</a>
       <a href="../llms.txt">llms.txt</a>
     </nav>

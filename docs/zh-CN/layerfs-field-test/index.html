@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
   <title>LayerFS 靶场实战：5 条 FUSE 旅程全过后，10 个语义变异仍有 3 个存活 | RunTwice</title>
-  <meta name="description" content="在 Ephemeral-AI-Lab/layerfs v2.0.2 上的完整实战：无源码黑盒 FUSE 旅程、runtwice patches 定向语义变异，以及 30 槽窄/宽 Prompt 自然触发对照实测。">
+  <meta name="description" content="在 Ephemeral-AI-Lab/layerfs v2.0.2 上的双视角验证实战：不读源码跑通 5 条真实 FUSE 用户旅程与 SIGKILL 恢复，再对核心 Rust 模块注入 10 个定向语义变异，在全绿单测中发现 3 个边界/保护盲区。">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/layerfs-field-test/">
   <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/layerfs-field-test/">
   <meta property="og:title" content="LayerFS 靶场实战：5 条 FUSE 旅程全过后，10 个语义变异仍有 3 个存活 | RunTwice">
-  <meta property="og:description" content="在热门 Rust 分层文件系统 LayerFS v2.0.2 上的无源码黑盒、10 个语义变异与 30 槽盲测触发复盘。">
+  <meta property="og:description" content="在 Rust 分层文件系统 LayerFS v2.0.2 上，不读源码跑 5 条 FUSE 旅程与 SIGKILL 恢复，并注入 10 个语义变异（3 个存活）。">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
@@ -31,7 +31,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "LayerFS 靶场实战：5 条 FUSE 旅程全过后，10 个语义变异仍有 3 个存活",
-    "description": "在 Ephemeral-AI-Lab/layerfs v2.0.2 上的无源码黑盒、10 个语义变异与 30 槽盲测触发复盘。",
+    "description": "在 Rust 分层文件系统 LayerFS v2.0.2 上，不读源码跑 5 条 FUSE 旅程与 SIGKILL 恢复，并注入 10 个语义变异（3 个存活）。",
     "inLanguage": "zh-CN",
     "mainEntityOfPage": "https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/",
     "url": "https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/",
@@ -57,7 +57,7 @@
     <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
     <nav aria-label="主导航">
       <a href="../#start">快速上手</a>
-      <a href="../one-hop-skill/">一跳 Skill 实证</a>
+      <a href="../stronger-tests/">为什么全绿仍漏错</a>
       <a href="../../layerfs-field-test/" lang="en" hreflang="en">English</a>
     </nav>
   </header>
@@ -66,22 +66,21 @@
       <div>
         <p class="label">靶场实战 · Rust · LayerFS v2.0.2</p>
         <h1>5 条 FUSE 旅程跑通后，<span>10 个语义变异仍有 3 个存活。</span></h1>
-        <p class="intro"><strong>核心结论：</strong>在开源 Rust 分层文件系统 <a href="https://github.com/Ephemeral-AI-Lab/layerfs"><code>Ephemeral-AI-Lab/layerfs</code></a>（<code>v2.0.2</code>）上，无源码黑盒 <code>user-journey-testing</code> 发现 3 条兼容/UX 观察；白盒 <code>runtwice patches</code> 跑 10 个真实语义变异（0 编译错），抓出 3 个存活的边界/保护盲区；两批共 30 槽盲测则直接看清了 Agent 何时触发 Skill（0/9 → 5/5）。</p>
+        <p class="intro"><strong>核心结论：</strong>在不读源码的情况下，仅用官方二进制和 <code>--help</code> 对 <a href="https://github.com/Ephemeral-AI-Lab/layerfs"><code>Ephemeral-AI-Lab/layerfs</code></a>（<code>v2.0.2</code>）跑 5 条真实 FUSE 用户旅程与 <code>SIGKILL</code> 恢复，带出了 3 条打包、兼容与默认输出观察；再切回源码注入 10 个定向语义变异，则在全绿单测中找出 3 处未覆盖的边界/保护分支。</p>
         <div class="actions">
           <a class="cta" href="#mutations">查看变异结果 <span aria-hidden="true">↓</span></a>
-          <a class="secondary" href="../one-hop-skill/">看 27 槽 Skill 实证</a>
+          <a class="secondary" href="../stronger-tests/">为什么全绿测试仍漏错</a>
         </div>
       </div>
       <figure>
         <div class="file"><span>LayerFS v2.0.2</span><span>靶场实测总览</span></div>
         <div class="table-scroll">
           <table>
-            <caption>同一套真实 Rust 系统的三层验证</caption>
+            <caption>同一套真实 Rust 系统的双视角验证</caption>
             <thead><tr><th scope="col">层次</th><th scope="col">手段</th><th scope="col">结果</th></tr></thead>
             <tbody>
               <tr><th scope="row">无源码黑盒</th><td>5 条真实 FUSE 旅程</td><td>产出 3 张 6 字段交接卡</td></tr>
-              <tr><th scope="row">白盒变异</th><td>10 个真实语义变异</td><td>7 killed · 3 survived</td></tr>
-              <tr class="boundary"><th scope="row">触发盲测</th><td>窄审计 vs 宽测试</td><td>0/9 → 5/5 加载 Skill</td></tr>
+              <tr class="boundary"><th scope="row">白盒变异</th><td>10 个真实语义变异</td><td>7 killed · 3 survived</td></tr>
             </tbody>
           </table>
         </div>
@@ -91,7 +90,7 @@
 
     <section class="wrap columns" id="blackbox">
       <div>
-        <p class="label">Phase 1A · 无源码黑盒</p>
+        <p class="label">视角一 · 无源码黑盒</p>
         <h2>5 条真实 FUSE 用户旅程与 6 字段交接卡</h2>
       </div>
       <div>
@@ -113,7 +112,7 @@
     </section>
 
     <section class="wrap" id="mutations">
-      <p class="label">Phase 1B · 白盒定向变异</p>
+      <p class="label">视角二 · 白盒定向变异</p>
       <h2><code>runtwice patches</code> 跑完 10 个真实语义变异</h2>
       <p>基于 <code>layerfs</code> commit <code>48cf3546</code> 跑了两批定向变异（每批 5 个，<strong>0 编译错、0 超时</strong>）：</p>
       <div class="table-scroll">
@@ -139,33 +138,15 @@
       <p>这 3 个 <code>survived</code> 标记的是当前目标单测未覆盖的边界/保护分支，不直接代表 <code>main</code> 存在数据损坏缺陷。</p>
     </section>
 
-    <section class="wrap" id="blind-eval">
-      <p class="label">Phase 2 · 触发率与天花板盲测</p>
-      <h2>为什么窄审计跳过 Skill（0/9），而宽测试 Prompt 100% 加载（5/5）</h2>
-      <p>我们验证了 4 个双版本判据全过的 Rust 历史回归（<code>027094a7</code> #1682、<code>52f0e410</code> #1525、<code>091db505</code> #1678、<code>c4dda435</code> #1690），在保留 <code>layerfs</code> 自带 4 个 <code>.agents/skills/*</code> 的前提下，用 <code>gemini-4-neon-low</code> 对前 3 个跑了两批对照：</p>
-      <div class="table-scroll">
-        <table>
-          <caption>窄文件审计 Prompt vs 宽模块测试 Prompt 对照</caption>
-          <thead><tr><th scope="col">批次</th><th scope="col">Prompt 风格</th><th scope="col">组别</th><th scope="col">完成</th><th scope="col">目标命中</th><th scope="col">加载 <code>SKILL.md</code></th><th scope="col">尝试 CLI</th><th scope="col">均值耗时 / 总 Token</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">第 1 批（18 槽）</th><td>窄文件审计</td><td>A（原生）</td><td>9/9</td><td>9/9</td><td>0/9</td><td>0/9</td><td>153.05s / 818,528</td></tr>
-            <tr><th scope="row">第 1 批（18 槽）</th><td>窄文件审计</td><td>C（<code>v0.5.0</code>）</td><td>9/9</td><td>9/9</td><td><strong>0/9</strong></td><td>0/9</td><td>140.13s / 763,658</td></tr>
-            <tr><th scope="row">第 2 批（12 槽）</th><td>宽模块测试</td><td>A（原生）</td><td>5/6*</td><td>5/5</td><td>0/5</td><td>0/5</td><td>145.25s / 443,845</td></tr>
-            <tr class="boundary"><th scope="row">第 2 批（12 槽）</th><td>宽模块测试</td><td>C（<code>v0.5.0</code>）</td><td>5/6*</td><td>5/5</td><td><strong>5/5</strong></td><td><strong>4/5†</strong></td><td>136.42s / 479,504</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p><em>诚实说明：</em>*第 2 批有 2 槽因远端瞬时接口错误失败（<code>content-1525_A_r2</code> EOF；<code>content-1525_C_r1</code> 模型列表瞬时报错）。†第 2 批成功完成的 5 个 C 组槽位里，4 个主动尝试调用 <code>runtwice</code>（含 1 次直达 <code>runtwice map invariants</code>、3 次执行 <code>which runtwice</code>），但沙盒未挂载评测 wrapper 所在目录，导致调用返回 <code>command not found</code>——<strong>因此两批的 Token/耗时差异都不能归因给 RunTwice</strong>。另外，<code>content-1525</code>（<code>52f0e410^</code>）上有 4/6 次运行顺手挖出了另一个真实伴生缺陷（<code>REVIVE_ALL</code>，已在 <code>48cf3546</code> 之前修复）。</p>
-    </section>
-
-    <section class="wrap columns" id="limits">
+    <section class="wrap columns" id="takeaways">
       <div>
-        <p class="label">经验与下一步</p>
-        <h2>对 <code>v0.5.1</code> 与后续基准的直接启示</h2>
+        <p class="label">方法沉淀</p>
+        <h2>可复用的工程做法</h2>
       </div>
       <div>
-        <p><strong>触发规律非常清楚：</strong>Prompt 直接点破单个 Bug 文件时，Agent 会直接读代码跳过 Skill（0/9）；改成真实的宽模块测试请求后，哪怕仓库自带 4 个 Skills，<code>runtwice/SKILL.md</code> 仍然实现了 <strong>5/5 自动加载</strong>、4/5 尝试调 CLI。</p>
-        <p><strong>下一步评测改进：</strong>① 将 <code>runtwice</code> 放到沙盒标准可见路径中，确保 CLI 真实执行；② 不再在 Prompt 里点名目标 crate/测试二进制，真正打破 100% 命中天花板。</p>
+        <p><strong>先从公开入口测用户承诺，再读代码。</strong>只用发行包和 <code>--help</code> 跑安装、挂载、冲突和强杀恢复，更容易抓出打包依赖、系统兼容和默认输出歧义这类白盒评审容易忽略的问题。</p>
+        <p><strong>往核心模块注入 5–10 个真实改动，反查绿测。</strong>测试全绿只说明跑完了，不说明约束被守住。小批定向语义变异能迅速暴露哪些等号边界和保护分支其实没人盯着。</p>
+        <p><strong>用 6 字段契约交接具体观察。</strong>把 <code>subject</code>、<code>claim</code>、<code>conditions</code>、<code>reproducer</code>、<code>oracle</code> 和 <code>evidence</code> 写清楚，再回到源码核实是缺陷还是已知设计取舍，能省掉大量来回沟通。</p>
         <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill
 runtwice patches --check patches.json</code></pre>
@@ -175,7 +156,7 @@ runtwice patches --check patches.json</code></pre>
   <footer class="wrap">
     <strong>RunTwice</strong>
     <nav aria-label="项目资源">
-      <a href="../one-hop-skill/">一跳 Skill 实证</a>
+      <a href="../stronger-tests/">为什么全绿仍漏错</a>
       <a href="../agent-test-order/">排序实测</a>
       <a href="../../llms.txt">llms.txt</a>
     </nav>
