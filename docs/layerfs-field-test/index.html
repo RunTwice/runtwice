@@ -155,7 +155,7 @@
           </tbody>
         </table>
       </div>
-      <p><em>Notes:</em> *Two slots in Batch 2 failed on transient model/API errors (<code>content-1525_A_r2</code> EOF; <code>content-1525_C_r1</code> transient model-list rejection). †In Batch 2 Arm C, 4 of 5 successful runs attempted to invoke <code>runtwice</code> (including one direct <code>runtwice map invariants</code> call), and 3 ran <code>which runtwice</code> — the sandbox reset <code>PATH</code>, hiding our wrapper binary. Token/time differences in both batches cannot be attributed to RunTwice CLI execution. Notably, 4 of 6 runs on <code>content-1525</code> (<code>52f0e410^</code>) also independently discovered a companion <code>REVIVE_ALL</code> bug (already fixed upstream before <code>48cf3546</code>).</p>
+      <p><em>Notes:</em> *Two slots in Batch 2 failed on transient model/API errors (<code>content-1525_A_r2</code> EOF; <code>content-1525_C_r1</code> transient model-list rejection). †In Batch 2 Arm C, 4 of 5 successful runs attempted to invoke <code>runtwice</code> (including one direct <code>runtwice map invariants</code> call), and 3 ran <code>which runtwice</code> — the sandbox did not mount the external wrapper directory, so <code>runtwice</code> returned <code>command not found</code>. Token/time differences in both batches cannot be attributed to RunTwice CLI execution. Notably, 4 of 6 runs on <code>content-1525</code> (<code>52f0e410^</code>) also independently discovered a companion <code>REVIVE_ALL</code> bug (already fixed upstream before <code>48cf3546</code>).</p>
     </section>
 
     <section class="wrap columns" id="limits">
