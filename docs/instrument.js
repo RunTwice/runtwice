@@ -19,25 +19,36 @@
 
     let activeEl = container.querySelector('[aria-current="true"]') || null;
 
+    function clearCovered() {
+      items.forEach((it) => it.classList.remove('is-ink-covered'));
+    }
+
     function place(el) {
-      if (!el) {
+      clearCovered();
+      if (!el || getComputedStyle(bar).display === 'none') {
         bar.classList.remove('is-visible');
         return;
       }
       const cr = container.getBoundingClientRect();
       const ir = el.getBoundingClientRect();
-      if (!cr.width || !ir.width) return;
+      if (!cr.width || !ir.width) {
+        bar.classList.remove('is-visible');
+        return;
+      }
       const left = Math.max(0, ir.left - cr.left);
       const right = Math.max(0, cr.right - ir.right);
       const top = Math.max(0, ir.top - cr.top);
       const bottom = Math.max(0, cr.bottom - ir.bottom);
       bar.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
       bar.classList.add('is-visible');
+      el.classList.add('is-ink-covered');
     }
 
     items.forEach((item) => {
       item.addEventListener('pointerenter', () => place(item));
-      item.addEventListener('focus', () => place(item));
+      item.addEventListener('focus', () => {
+        if (item.matches(':focus-visible')) place(item);
+      });
     });
     container.addEventListener('pointerleave', () => place(activeEl));
     container.addEventListener('focusout', () => {
