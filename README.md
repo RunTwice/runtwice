@@ -59,6 +59,8 @@ Use `runtwice map` to [browse all 16 methods](#verification-map). Cards guide th
 
 ## Field guides
 
+- [LayerFS field test: 5 FUSE journeys passed, 3 of 10 mutants survived](https://runtwice.github.io/runtwice/layerfs-field-test/)
+- [One-hop SKILL.md routing: 0/6 to 9/9 card loads, tied 7/9 recall](https://runtwice.github.io/runtwice/one-hop-skill/)
 - [We saved 0.43 seconds of testing and spent 25 seconds choosing the order](https://runtwice.github.io/runtwice/agent-test-order/)
 - [Why do passing AI-written tests miss regressions?](https://runtwice.github.io/runtwice/stronger-tests/)
 - [How to verify a fix against a real regression](https://runtwice.github.io/runtwice/verify-a-fix/)

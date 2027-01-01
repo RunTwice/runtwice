@@ -155,7 +155,7 @@
           </tbody>
         </table>
       </div>
-      <p><em>诚实说明：</em>*第 2 批有 2 槽因远端瞬时接口错误失败（<code>content-1525_A_r2</code> EOF；<code>content-1525_C_r1</code> 模型列表瞬时报错）。†第 2 批成功完成的 5 个 C 组槽位里，4 个主动尝试调用 <code>runtwice</code>（含 1 次直达 <code>runtwice map invariants</code>、3 次执行 <code>which runtwice</code>），但沙盒重置了 <code>PATH</code> 导致评测 wrapper 未被执行——<strong>因此两批的 Token/耗时差异都不能归因给 RunTwice</strong>。另外，<code>content-1525</code>（<code>52f0e410^</code>）上有 4/6 次运行顺手挖出了另一个真实伴生缺陷（<code>REVIVE_ALL</code>，已在 <code>48cf3546</code> 之前修复）。</p>
+      <p><em>诚实说明：</em>*第 2 批有 2 槽因远端瞬时接口错误失败（<code>content-1525_A_r2</code> EOF；<code>content-1525_C_r1</code> 模型列表瞬时报错）。†第 2 批成功完成的 5 个 C 组槽位里，4 个主动尝试调用 <code>runtwice</code>（含 1 次直达 <code>runtwice map invariants</code>、3 次执行 <code>which runtwice</code>），但沙盒未挂载评测 wrapper 所在目录，导致调用返回 <code>command not found</code>——<strong>因此两批的 Token/耗时差异都不能归因给 RunTwice</strong>。另外，<code>content-1525</code>（<code>52f0e410^</code>）上有 4/6 次运行顺手挖出了另一个真实伴生缺陷（<code>REVIVE_ALL</code>，已在 <code>48cf3546</code> 之前修复）。</p>
     </section>
 
     <section class="wrap columns" id="limits">

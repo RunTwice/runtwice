@@ -59,6 +59,8 @@ Agent 负责选择和执行测试。60 秒是给 Agent 的规划预算，CLI 不
 
 ## 实战指南
 
+- [LayerFS 靶场实战：5 条 FUSE 旅程全过后，10 个语义变异仍有 3 个存活](https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/)
+- [一跳 SKILL.md 路由实证：调用从 0/6 到 9/9，命中率诚实打平 7/9](https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/)
 - [测试少等了 0.43 秒，排序却花了 25 秒](https://runtwice.github.io/runtwice/zh-CN/agent-test-order/)
 - [AI 写的测试全绿，为什么仍然漏错？](https://runtwice.github.io/runtwice/zh-CN/stronger-tests/)
 - [怎样通过实际回归验证修复？](https://runtwice.github.io/runtwice/zh-CN/verify-a-fix/)
