@@ -228,7 +228,7 @@ class MapAndSkillTests(unittest.TestCase):
         sm_ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "xhtml": "http://www.w3.org/1999/xhtml"}
         urls = root.findall("sm:url", sm_ns)
         groups = {url: expected_urls for url in expected_urls.values()}
-        for slug in ("test-prioritization", "agent-test-order", "stronger-tests", "verify-a-fix", "sqlite-pagination"):
+        for slug in ("test-prioritization", "agent-test-order", "stronger-tests", "verify-a-fix", "sqlite-pagination", "one-hop-skill", "layerfs-field-test"):
             guides = {loc: f"{expected_urls[loc]}{slug}/" for loc in ("en", "zh-CN")}
             for loc, url in guides.items():
                 groups[url] = guides
@@ -262,6 +262,18 @@ class MapAndSkillTests(unittest.TestCase):
                 {**group, "x-default": group["en"]},
             )
         self.assertEqual(seen_locs, set(groups))
+
+        # JSON-LD structured data sanity check on primary EN/ZH pages.
+        for jpath in [REPO_ROOT / "docs/index.html", REPO_ROOT / "docs/zh-CN/index.html"]:
+            m = re.search(r'<script type="application/ld\+json">(.*?)</script>', jpath.read_text(encoding="utf-8"), re.S)
+            self.assertIsNotNone(m, f"missing JSON-LD in {jpath}")
+            json.loads(m.group(1))
+        for slug in ("test-prioritization", "agent-test-order", "stronger-tests", "verify-a-fix", "sqlite-pagination", "one-hop-skill", "layerfs-field-test"):
+            for loc in ("en", "zh-CN"):
+                jpath = REPO_ROOT / "docs" / (f"{slug}/index.html" if loc == "en" else f"{loc}/{slug}/index.html")
+                m = re.search(r'<script type="application/ld\+json">(.*?)</script>', jpath.read_text(encoding="utf-8"), re.S)
+                self.assertIsNotNone(m, f"missing JSON-LD in {jpath}")
+                json.loads(m.group(1))
 
         robots = (REPO_ROOT / "docs/robots.txt").read_text(encoding="utf-8")
         self.assertIn(f"Sitemap: {SITE_BASE}sitemap.xml", robots)

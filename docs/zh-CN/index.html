@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
-  <title>RunTwice | 为编程 Agent 选择高收益的回归测试</title>
-  <meta name="description" content="结合现有测试和编程 Agent，按风险与成本安排测试顺序，用属性测试、定向变异和 SQLite 重试实验找出漏测场景。">
+  <title>RunTwice | 面向编程 Agent 的证据驱动测试工具</title>
+  <meta name="description" content="代码产出变快，瓶颈移到验证。RunTwice 用轻量三命令（map / patches / audit）和 2.6 KB 一跳 Skill，帮 Agent 选对测试方法并验证绿测真能拦错。">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
   <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
-  <meta property="og:title" content="RunTwice | 为编程 Agent 选择高收益的回归测试">
-  <meta property="og:description" content="结合现有测试和编程 Agent，按风险与成本安排测试顺序，用属性测试、定向变异和 SQLite 重试实验找出漏测场景。">
+  <meta property="og:title" content="RunTwice | 面向编程 Agent 的证据驱动测试工具">
+  <meta property="og:description" content="代码产出变快，瓶颈移到验证。RunTwice 用轻量三命令（map / patches / audit）和 2.6 KB 一跳 Skill，帮 Agent 选对测试方法并验证绿测真能拦错。">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
@@ -35,10 +35,32 @@
   <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice | 为编程 Agent 选择高收益的回归测试">
+  <meta property="og:image:alt" content="RunTwice | 面向编程 Agent 的证据驱动测试工具">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/og-image.png">
   <link rel="stylesheet" href="../style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "RunTwice",
+    "inLanguage": "zh-CN",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "softwareVersion": "0.5.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://runtwice.github.io/runtwice/zh-CN/",
+    "downloadUrl": "https://github.com/RunTwice/runtwice/releases/tag/v0.5.0",
+    "codeRepository": "https://github.com/RunTwice/runtwice",
+    "description": "面向编程 Agent 的证据驱动测试工具：一跳方法发现、定向变异测试与仿真回执防假绿校验。",
+    "publisher": {
+      "@type": "Organization",
+      "name": "RunTwice",
+      "url": "https://runtwice.github.io/"
+    }
+  }
+  </script>
 </head>
 <body data-copy="复制" data-copied="已复制" data-copy-fallback="请手动选择复制">
   <a class="skip" href="#main">跳到正文</a>
@@ -72,7 +94,7 @@
         <h1>让现有测试<span>更早发现回归问题</span></h1>
         <p class="intro">RunTwice 帮助编程 Agent 判断先跑哪些测试，以及哪些场景即使测试全过也可能漏掉。装好 Skill，告诉 Agent 你关心的行为，就可以从项目已有的测试开始。</p>
         <a class="cta" href="#start">安装 Skill <span aria-hidden="true">↓</span></a>
-        <a class="secondary" href="test-prioritization/">先跑哪条测试？ <span aria-hidden="true">↗</span></a>
+        <a class="secondary" href="layerfs-field-test/">看 LayerFS 靶场实战 <span aria-hidden="true">↗</span></a>
       </div>
       <figure>
         <div class="file"><span>SQLite</span><span>一笔订单 · 初始库存 2 件</span></div>
@@ -175,6 +197,12 @@ python examples/03-order-independence/demo.py</code></pre>
       <h2>一个现象，怎样选出合适的测试？</h2>
       <p>每个示例都给出复跑命令、预期结果和未验证的范围。</p>
       <div class="cases">
+        <a href="layerfs-field-test/">
+          <span>Rust / 靶场实战</span>5 条 FUSE 用户旅程全过后，10 个语义变异仍有 3 个存活
+        </a>
+        <a href="one-hop-skill/">
+          <span>Skill 设计 / 27 槽</span>一跳 SKILL.md：调用从 0/6 到 9/9，命中率诚实打平 7/9
+        </a>
         <a href="agent-test-order/">
           <span>排序成本实测</span>测试少等了 0.43 秒，排序却花了 25 秒
         </a>

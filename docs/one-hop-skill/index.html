@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>One-hop SKILL.md routing: 0/6 to 9/9 card loads, tied 7/9 recall | RunTwice</title>
+  <meta name="description" content="A 27-slot blind evaluation across Go, JavaScript, and Python comparing a native agent, RunTwice v0.5.0 one-hop SKILL.md + CLI, and a skill-only ablation.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/one-hop-skill/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/one-hop-skill/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/one-hop-skill/">
+  <meta property="og:title" content="One-hop SKILL.md routing: 0/6 to 9/9 card loads, tied 7/9 recall | RunTwice">
+  <meta property="og:description" content="A 27-slot blind evaluation across Go, JavaScript, and Python comparing native, RunTwice v0.5.0, and skill-only ablation.">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/one-hop-skill/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/one-hop-skill/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/one-hop-skill/og-image.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../priority.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "One-hop SKILL.md routing: 0/6 to 9/9 card loads, tied 7/9 recall",
+    "description": "A 27-slot blind evaluation across Go, JavaScript, and Python comparing native, RunTwice v0.5.0 one-hop SKILL.md + CLI, and skill-only ablation.",
+    "inLanguage": "en",
+    "mainEntityOfPage": "https://runtwice.github.io/runtwice/one-hop-skill/",
+    "url": "https://runtwice.github.io/runtwice/one-hop-skill/",
+    "image": "https://runtwice.github.io/runtwice/one-hop-skill/og-image.png",
+    "datePublished": "2027-01-01",
+    "dateModified": "2027-01-01",
+    "author": {
+      "@type": "Organization",
+      "name": "RunTwice",
+      "url": "https://runtwice.github.io/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "RunTwice",
+      "url": "https://runtwice.github.io/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="Main">
+      <a href="../#start">Quickstart</a>
+      <a href="../layerfs-field-test/">LayerFS field test</a>
+      <a href="../zh-CN/one-hop-skill/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">Benchmark · Skill design · v0.5.0</p>
+        <h1>One-hop SKILL.md routing took CLI card loads from <span>0/6 to 9/9</span> — recall tied at 7/9.</h1>
+        <p class="intro"><strong>Takeaway:</strong> In a 27-slot blind evaluation (3 historical regressions × 3 arms × 3 runs, <code>gemini-4-neon-low</code>), RunTwice <code>v0.5.0</code> loaded the skill 9/9 and jumped straight to a matching method card 9/9 using 4.7% fewer total tokens than the native baseline (455,591 vs 478,184). Target defect recall tied at 7/9 across all arms.</p>
+        <div class="actions">
+          <a class="cta" href="#results">See the 27-slot table <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/method-discovery-pilot.md">Raw pilot report</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>SKILL.md layout iterations</span><span>Python pilot</span></div>
+        <div class="table-scroll">
+          <table>
+            <caption>How skill length and hops affected CLI use</caption>
+            <thead><tr><th scope="col">Layout</th><th scope="col">Size</th><th scope="col">CLI behavior</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Self-contained</th><td>4.8 KB</td><td>0/6 CLI calls</td></tr>
+              <tr><th scope="row">Slim pointer</th><td>2.0 KB</td><td>2/3 opened index, 0 cards</td></tr>
+              <tr class="boundary"><th scope="row">One-hop table</th><td>2.6 KB</td><td>3/3 direct card (9/9 cross-lang)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>Adding a second hop caused agents to stop at the 5 KB index. Mapping behavior cues directly to <code>runtwice map &lt;card&gt;</code> removed that drop-off.</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="context">
+      <div>
+        <p class="label">Why we ran this</p>
+        <h2>Is adding an extra step for an agent worth it?</h2>
+      </div>
+      <div>
+        <p>Earlier, our <a href="../agent-test-order/">test prioritization pilot</a> saved 0.43 seconds of local SQLite test time while a separate ranking call took 25.44 seconds. So RunTwice did not build an automatic CI scheduler.</p>
+        <p>We applied the same skepticism to <code>SKILL.md</code>. During Python iterations (<code>flask</code> PR #5917 before/after and <code>click@7e2545f4^</code>), a 4.8 KB self-contained skill made agents feel informed enough to skip the CLI (0/6). Slimming it to a 2.0 KB pointer to bare <code>runtwice map</code> opened the index 2/3 times and stopped there. Mapping behavior cues directly to one targeted card (2,630 bytes) reached 3/3 in Python.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="results">
+      <p class="label">Design &amp; results</p>
+      <h2>27-slot cross-language blind run (3 regressions × 3 arms × 3 runs)</h2>
+      <p>Notice the denominator: these are <strong>3 public historical regressions repeated 3 times per arm</strong>, not 27 distinct bugs. Workspaces stripped <code>.git</code>, ran under a 240s limit, and used minimal one-shot module prompts with zero testing hints.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>Manually verified outcomes against transcripts (<code>gemini-4-neon-low</code>)</caption>
+          <thead>
+            <tr><th scope="col">Case (lang)</th><th scope="col">Arm</th><th scope="col">Target hits</th><th scope="col">Skill loaded</th><th scope="col">Direct <code>map &lt;card&gt;</code></th><th scope="col">Cards</th><th scope="col">Median time</th><th scope="col">Median tokens (sum)</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>jwt-509</code> (Go)</th><td>A</td><td>3/3</td><td>0/3</td><td>0/3</td><td>—</td><td>93.06s</td><td>50,727 (152,793)</td></tr>
+            <tr class="boundary"><th scope="row"><code>jwt-509</code> (Go)</th><td>C</td><td>3/3</td><td>3/3</td><td>3/3</td><td><code>differential</code> (3/3)</td><td>92.75s</td><td>48,341 (143,576)</td></tr>
+            <tr><th scope="row"><code>jwt-509</code> (Go)</th><td>D</td><td>3/3</td><td>3/3</td><td>0/3</td><td>—</td><td>85.79s</td><td>46,690 (146,155)</td></tr>
+            <tr><th scope="row"><code>qs-order</code> (JS)</th><td>A</td><td>1/3</td><td>0/3</td><td>0/3</td><td>—</td><td>101.90s</td><td>59,504 (178,822)</td></tr>
+            <tr class="boundary"><th scope="row"><code>qs-order</code> (JS)</th><td>C</td><td>1/3</td><td>3/3</td><td>3/3</td><td><code>differential</code> (3/3), <code>property</code> (2/3)</td><td>94.17s</td><td>55,422 (170,552)</td></tr>
+            <tr><th scope="row"><code>qs-order</code> (JS)</th><td>D</td><td>1/3</td><td>3/3</td><td>0/3</td><td>—</td><td>111.83s</td><td>62,683 (181,226)</td></tr>
+            <tr><th scope="row"><code>flask-6096</code> (Python)</th><td>A</td><td>3/3</td><td>0/3</td><td>0/3</td><td>—</td><td>77.68s</td><td>48,514 (146,569)</td></tr>
+            <tr class="boundary"><th scope="row"><code>flask-6096</code> (Python)</th><td>C</td><td>3/3</td><td>3/3</td><td>3/3</td><td><code>property</code> (3/3)</td><td>73.63s</td><td>48,124 (141,463)</td></tr>
+            <tr><th scope="row"><code>flask-6096</code> (Python)</th><td>D</td><td>3/3</td><td>3/3</td><td>0/3</td><td>—</td><td>93.03s</td><td>50,984 (149,786)</td></tr>
+            <tr><th scope="row">Total (n=9/arm)</th><td>A</td><td>7/9</td><td>0/9</td><td>0/9</td><td>—</td><td>93.06s (mean 91.35s)</td><td>52,995 (478,184)</td></tr>
+            <tr class="boundary"><th scope="row">Total (n=9/arm)</th><td>C</td><td>7/9</td><td>9/9</td><td>9/9</td><td>11 direct calls</td><td>92.75s (mean 87.45s)</td><td>49,992 (455,591)</td></tr>
+            <tr><th scope="row">Total (n=9/arm)</th><td>D</td><td>7/9</td><td>9/9</td><td>0/9</td><td>—</td><td>87.49s (mean 92.79s)</td><td>53,174 (477,167)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="limits">
+      <div>
+        <p class="label">Counterexample &amp; limits</p>
+        <h2>Why <code>qs-order</code> matters more than 9/9</h2>
+      </div>
+      <div>
+        <p><strong>What this establishes:</strong> one-hop routing works reliably across Go, JS, and Python (9/9 direct card loads, zero wasted bare-index hops), with no token or latency tax in this batch (455,591 vs 478,184 tokens, −4.7% vs native A; mean 87.45s vs 91.35s).</p>
+        <p><strong>What this does not establish:</strong> higher bug-finding recall. <code>jwt-509</code> and <code>flask-6096</code> hit a 3/3 ceiling across every arm. On <code>qs-order</code> (<code>ljharb/qs@0ca5fa89^</code>), Arm C fetched <code>map differential</code> 3/3 yet hit the target bug only 1/3 because every run across all three arms found another real companion issue (ECMAScript <code>Object.keys</code> integer-index reordering), which competed for attention. Companion findings do not replace target hits.</p>
+        <p><strong>Reproduce / inspect:</strong> raw aggregate scores live in <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/method-discovery-scores.json"><code>method-discovery-scores.json</code></a> and the shipped skill lives in <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md"><code>skills/runtwice/SKILL.md</code></a>.</p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
+runtwice map --install-skill</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="Project resources">
+      <a href="../layerfs-field-test/">LayerFS field test</a>
+      <a href="../agent-test-order/">Test order pilot</a>
+      <a href="../llms.txt">llms.txt</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -178,4 +178,32 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/sqlite-pagination/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/sqlite-pagination/"/>
   </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/layerfs-field-test/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/layerfs-field-test/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/layerfs-field-test/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/layerfs-field-test/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/layerfs-field-test/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/one-hop-skill/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/one-hop-skill/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/one-hop-skill/"/>
+  </url>
+  <url>
+    <loc>https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/one-hop-skill/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/one-hop-skill/"/>
+  </url>
 </urlset>

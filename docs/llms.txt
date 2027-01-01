@@ -22,6 +22,8 @@
 
 ## Answer a specific question
 
+- [LayerFS field test: 5 FUSE journeys, 10 semantic mutants, and blind-eval lessons](https://runtwice.github.io/runtwice/layerfs-field-test/) — black-box findings, 3 surviving Rust mutants, and narrow (0/9) vs broad (5/5) skill triggering.
+- [One-hop SKILL.md routing pilot](https://runtwice.github.io/runtwice/one-hop-skill/) — 27 slots across Go, JS, and Python (9/9 direct card loads, −4.7% tokens vs native, tied 7/9 recall).
 - [Which regression test should run first?](https://runtwice.github.io/runtwice/test-prioritization/) — compare the wait for two test groups.
 - [Does an agent save time choosing the order?](https://runtwice.github.io/runtwice/agent-test-order/) — a small pilot measuring both planning and execution.
 - [Why do green tests miss regressions?](https://runtwice.github.io/runtwice/stronger-tests/) — targeted changes, example inputs and properties.

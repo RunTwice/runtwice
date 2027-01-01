@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>LayerFS 靶场实战：5 条 FUSE 旅程全过后，10 个语义变异仍有 3 个存活 | RunTwice</title>
+  <meta name="description" content="在 Ephemeral-AI-Lab/layerfs v2.0.2 上的完整实战：无源码黑盒 FUSE 旅程、runtwice patches 定向语义变异，以及 30 槽窄/宽 Prompt 自然触发对照实测。">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/layerfs-field-test/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/layerfs-field-test/">
+  <meta property="og:title" content="LayerFS 靶场实战：5 条 FUSE 旅程全过后，10 个语义变异仍有 3 个存活 | RunTwice">
+  <meta property="og:description" content="在热门 Rust 分层文件系统 LayerFS v2.0.2 上的无源码黑盒、10 个语义变异与 30 槽盲测触发复盘。">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/og-image.png">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../priority.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "LayerFS 靶场实战：5 条 FUSE 旅程全过后，10 个语义变异仍有 3 个存活",
+    "description": "在 Ephemeral-AI-Lab/layerfs v2.0.2 上的无源码黑盒、10 个语义变异与 30 槽盲测触发复盘。",
+    "inLanguage": "zh-CN",
+    "mainEntityOfPage": "https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/",
+    "url": "https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/",
+    "image": "https://runtwice.github.io/runtwice/zh-CN/layerfs-field-test/og-image.png",
+    "datePublished": "2027-01-01",
+    "dateModified": "2027-01-01",
+    "author": {
+      "@type": "Organization",
+      "name": "RunTwice",
+      "url": "https://runtwice.github.io/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "RunTwice",
+      "url": "https://runtwice.github.io/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至正文</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="主导航">
+      <a href="../#start">快速上手</a>
+      <a href="../one-hop-skill/">一跳 Skill 实证</a>
+      <a href="../../layerfs-field-test/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">靶场实战 · Rust · LayerFS v2.0.2</p>
+        <h1>5 条 FUSE 旅程跑通后，<span>10 个语义变异仍有 3 个存活。</span></h1>
+        <p class="intro"><strong>核心结论：</strong>在开源 Rust 分层文件系统 <a href="https://github.com/Ephemeral-AI-Lab/layerfs"><code>Ephemeral-AI-Lab/layerfs</code></a>（<code>v2.0.2</code>）上，无源码黑盒 <code>user-journey-testing</code> 发现 3 条兼容/UX 观察；白盒 <code>runtwice patches</code> 跑 10 个真实语义变异（0 编译错），抓出 3 个存活的边界/保护盲区；两批共 30 槽盲测则直接看清了 Agent 何时触发 Skill（0/9 → 5/5）。</p>
+        <div class="actions">
+          <a class="cta" href="#mutations">查看变异结果 <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="../one-hop-skill/">看 27 槽 Skill 实证</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>LayerFS v2.0.2</span><span>靶场实测总览</span></div>
+        <div class="table-scroll">
+          <table>
+            <caption>同一套真实 Rust 系统的三层验证</caption>
+            <thead><tr><th scope="col">层次</th><th scope="col">手段</th><th scope="col">结果</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">无源码黑盒</th><td>5 条真实 FUSE 旅程</td><td>产出 3 张 6 字段交接卡</td></tr>
+              <tr><th scope="row">白盒变异</th><td>10 个真实语义变异</td><td>7 killed · 3 survived</td></tr>
+              <tr class="boundary"><th scope="row">触发盲测</th><td>窄审计 vs 宽测试</td><td>0/9 → 5/5 加载 Skill</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>全部实验基于 Linux x86_64 官方 <code>v2.0.2</code> 二进制与公开 commit，未自动向上游提任何 Issue。</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="blackbox">
+      <div>
+        <p class="label">Phase 1A · 无源码黑盒</p>
+        <h2>5 条真实 FUSE 用户旅程与 6 字段交接卡</h2>
+      </div>
+      <div>
+        <p>在克隆源码之前，仅使用官方 <code>v2.0.2</code> Linux x86_64 预编译包和公开 CLI <code>--help</code>（Ubuntu 22.04，<code>glibc 2.35</code>，<code>--host</code> FUSE + SQLite Store）执行了 5 条用户旅程：</p>
+        <ul>
+          <li><strong>J1 冷启动持久化回读：</strong><code>no_violation_observed</code>（普通/空/深目录/dotfile/<code>0755</code>/mtime/软链/硬链/4 MB SHA256/<code>project verify</code> 全通过）。</li>
+          <li><strong>J2 并发工作区与冲突：</strong>disjoint 自动合并、modify-vs-delete 拒绝(125)、无冲突 merge、未删标记重试拒绝(125) 均正常；发现 <strong>H-02</strong>。</li>
+          <li><strong>J3 POSIX/FUSE 边界：</strong>17/17 通过（含 open-then-unlink 读写与元信息修改、shrink+extend 零填充、跨 chunk 局部覆盖、<code>renameat2(RENAME_NOREPLACE)</code> 返回 <code>EEXIST</code>、硬链删原文件 <code>nlink=1</code>、Unicode 路径）。</li>
+          <li><strong>J4 真 <code>SIGKILL</code> daemon 恢复：</strong>数据耐久无损（挂载点即刻返回 <code>ENOTCONN</code> 不卡死；<code>store doctor</code> 精确报出死 <code>mount_holders</code> 与修复命令；重挂后已提交数据完整、脏数据隔离；<code>store verify</code> 三层全 ok）。</li>
+          <li><strong>J5 20 轮 + 4 并发突发：</strong>4×4 MB（16 MB）拷贝加 400 小文件仅增 store <strong>2.2 MB</strong>；4 并发 0 错；daemon RSS 16–32 MB。</li>
+        </ul>
+        <p><strong>产出的 3 张 6 字段 <a href="https://github.com/RunTwice/.github/blob/main/HANDOFF.md"><code>HANDOFF.md</code></a> 观察：</strong></p>
+        <ul>
+          <li><strong>H-01（兼容）：</strong>官方 <code>v2.0.2</code> Linux x86_64 二进制依赖 <code>GLIBC_2.33/2.34</code>，无法在 Enterprise Linux 8（<code>glibc 2.32</code>）启动。</li>
+          <li><strong>H-02（UX 缺口，2/2 复现）：</strong>冲突合并写入标记后，默认 <code>workspace status</code> 与 <code>workspace changes</code> 返回 <code>{"changes":[],"partial":true}</code> / <code>{"items":[],"partial":true}</code>（仅 <code>--detail</code> 显示 <code>pending_merge: true</code>）。白盒核查 <code>engine/crates/layerfs-daemon/src/workspace/status/changed.rs:7-9</code> 确认这是上游已知设计取舍（冲突合并写入 local base 不在 overlay row），但默认输出隐去 <code>pending_merge</code> 容易让用户和 Agent 误判工作区是干净的。</li>
+          <li><strong>H-03（打包）：</strong>单下 <code>linux-x86_64.tar.gz</code> 已含 <code>bin/layerfs-daemon</code>，但 <code>workspace mount --host</code> 报错要求 <code>bundle/linux-x86_64/layerfs-daemon</code>，需额外解压 <code>bundle</code> 包。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap" id="mutations">
+      <p class="label">Phase 1B · 白盒定向变异</p>
+      <h2><code>runtwice patches</code> 跑完 10 个真实语义变异</h2>
+      <p>基于 <code>layerfs</code> commit <code>48cf3546</code> 跑了两批定向变异（每批 5 个，<strong>0 编译错、0 超时</strong>）：</p>
+      <div class="table-scroll">
+        <table>
+          <caption>两个核心 Rust 模块的变异检出情况</caption>
+          <thead><tr><th scope="col">模块与测试命令</th><th scope="col">耗时</th><th scope="col">Killed</th><th scope="col">Survived（绿测盲区）</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>layerfs-vfs/src/operations/file/recognize.rs</code><br><code>cargo test -p layerfs-vfs --test file -- recognize</code></th>
+              <td>55.8s</td>
+              <td>3/5（含重放 #1637 的 <code>back-drop-reach-clamp</code>、<code>join-drop-reach-cap</code>、<code>complete-drop-cell-align</code>）</td>
+              <td>2/5（<code>cell &lt; back.reach</code> 与 <code>cell &lt; end + RUN_BYTES</code> 等号边界未直接区分）</td>
+            </tr>
+            <tr class="boundary">
+              <th scope="row"><code>layerfs-content/src/merge/serial/walk.rs</code><br><code>cargo test -p layerfs-content --test merge_walk_side</code></th>
+              <td>82.9s</td>
+              <td>4/5（含重放 #1525 的 <code>replaced-skip-mode-merge</code>、跳过 <code>hidden</code> 冲突检测、kind 保护、noop 短路）</td>
+              <td>1/5（<code>replaced-drop-dir-guard</code>：去掉 <code>InodeKind::Directory</code> 保护后 <code>merge_walk_side</code> 仍全绿）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>这 3 个 <code>survived</code> 标记的是当前目标单测未覆盖的边界/保护分支，不直接代表 <code>main</code> 存在数据损坏缺陷。</p>
+    </section>
+
+    <section class="wrap" id="blind-eval">
+      <p class="label">Phase 2 · 触发率与天花板盲测</p>
+      <h2>为什么窄审计跳过 Skill（0/9），而宽测试 Prompt 100% 加载（5/5）</h2>
+      <p>我们验证了 4 个双版本判据全过的 Rust 历史回归（<code>027094a7</code> #1682、<code>52f0e410</code> #1525、<code>091db505</code> #1678、<code>c4dda435</code> #1690），在保留 <code>layerfs</code> 自带 4 个 <code>.agents/skills/*</code> 的前提下，用 <code>gemini-4-neon-low</code> 对前 3 个跑了两批对照：</p>
+      <div class="table-scroll">
+        <table>
+          <caption>窄文件审计 Prompt vs 宽模块测试 Prompt 对照</caption>
+          <thead><tr><th scope="col">批次</th><th scope="col">Prompt 风格</th><th scope="col">组别</th><th scope="col">完成</th><th scope="col">目标命中</th><th scope="col">加载 <code>SKILL.md</code></th><th scope="col">尝试 CLI</th><th scope="col">均值耗时 / 总 Token</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">第 1 批（18 槽）</th><td>窄文件审计</td><td>A（原生）</td><td>9/9</td><td>9/9</td><td>0/9</td><td>0/9</td><td>153.05s / 818,528</td></tr>
+            <tr><th scope="row">第 1 批（18 槽）</th><td>窄文件审计</td><td>C（<code>v0.5.0</code>）</td><td>9/9</td><td>9/9</td><td><strong>0/9</strong></td><td>0/9</td><td>140.13s / 763,658</td></tr>
+            <tr><th scope="row">第 2 批（12 槽）</th><td>宽模块测试</td><td>A（原生）</td><td>5/6*</td><td>5/5</td><td>0/5</td><td>0/5</td><td>145.25s / 443,845</td></tr>
+            <tr class="boundary"><th scope="row">第 2 批（12 槽）</th><td>宽模块测试</td><td>C（<code>v0.5.0</code>）</td><td>5/6*</td><td>5/5</td><td><strong>5/5</strong></td><td><strong>4/5†</strong></td><td>136.42s / 479,504</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><em>诚实说明：</em>*第 2 批有 2 槽因远端瞬时接口错误失败（<code>content-1525_A_r2</code> EOF；<code>content-1525_C_r1</code> 模型列表瞬时报错）。†第 2 批成功完成的 5 个 C 组槽位里，4 个主动尝试调用 <code>runtwice</code>（含 1 次直达 <code>runtwice map invariants</code>、3 次执行 <code>which runtwice</code>），但沙盒重置了 <code>PATH</code> 导致评测 wrapper 未被执行——<strong>因此两批的 Token/耗时差异都不能归因给 RunTwice</strong>。另外，<code>content-1525</code>（<code>52f0e410^</code>）上有 4/6 次运行顺手挖出了另一个真实伴生缺陷（<code>REVIVE_ALL</code>，已在 <code>48cf3546</code> 之前修复）。</p>
+    </section>
+
+    <section class="wrap columns" id="limits">
+      <div>
+        <p class="label">经验与下一步</p>
+        <h2>对 <code>v0.5.1</code> 与后续基准的直接启示</h2>
+      </div>
+      <div>
+        <p><strong>触发规律非常清楚：</strong>Prompt 直接点破单个 Bug 文件时，Agent 会直接读代码跳过 Skill（0/9）；改成真实的宽模块测试请求后，哪怕仓库自带 4 个 Skills，<code>runtwice/SKILL.md</code> 仍然实现了 <strong>5/5 自动加载</strong>、4/5 尝试调 CLI。</p>
+        <p><strong>下一步评测改进：</strong>① 将 <code>runtwice</code> 放到沙盒标准可见路径中，确保 CLI 真实执行；② 不再在 Prompt 里点名目标 crate/测试二进制，真正打破 100% 命中天花板。</p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
+runtwice map --install-skill
+runtwice patches --check patches.json</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="项目资源">
+      <a href="../one-hop-skill/">一跳 Skill 实证</a>
+      <a href="../agent-test-order/">排序实测</a>
+      <a href="../../llms.txt">llms.txt</a>
+    </nav>
+  </footer>
+</body>
+</html>
