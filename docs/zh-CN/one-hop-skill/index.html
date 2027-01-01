@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
+  <title>一跳 SKILL.md 路由实证：调用从 0/6 到 9/9，命中率打平 7/9 | RunTwice</title>
+  <meta name="description" content="跨 Go、JavaScript、Python 的 27 槽重复盲测：对比原生 Agent、RunTwice v0.5.0 一跳 SKILL.md + CLI 与无 CLI 消融组。">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/">
+  <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/one-hop-skill/">
+  <link rel="alternate" hreflang="zh-CN" href="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/">
+  <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/one-hop-skill/">
+  <meta property="og:title" content="一跳 SKILL.md 路由实证：调用从 0/6 到 9/9，命中率打平 7/9 | RunTwice">
+  <meta property="og:description" content="跨 Go、JS、Python 的 27 槽盲测，完整公开三版迭代、原始数据和 qs-order 反例。">
+  <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/og-image.png">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../priority.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "一跳 SKILL.md 路由实证：调用从 0/6 到 9/9，命中率打平 7/9",
+    "description": "跨 Go、JS、Python 的 27 槽重复盲测：对比原生 Agent、RunTwice v0.5.0 一跳 SKILL.md + CLI 与无 CLI 消融组。",
+    "inLanguage": "zh-CN",
+    "mainEntityOfPage": "https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/",
+    "url": "https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/",
+    "image": "https://runtwice.github.io/runtwice/zh-CN/one-hop-skill/og-image.png",
+    "datePublished": "2027-01-01",
+    "dateModified": "2027-01-01",
+    "author": {
+      "@type": "Organization",
+      "name": "RunTwice",
+      "url": "https://runtwice.github.io/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "RunTwice",
+      "url": "https://runtwice.github.io/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至正文</a>
+  <header class="wrap">
+    <a class="brand" href="../"><picture><source media="(prefers-color-scheme: dark)" srcset="../../logo-dark.svg"><img src="../../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
+    <nav aria-label="主导航">
+      <a href="../#start">快速上手</a>
+      <a href="../layerfs-field-test/">LayerFS 靶场实战</a>
+      <a href="../../one-hop-skill/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero wrap">
+      <div>
+        <p class="label">基准实测 · Skill 设计 · v0.5.0</p>
+        <h1>一跳 SKILL.md 路由把调用率从 <span>0/6 拉到 9/9</span>，命中率诚实打平 7/9。</h1>
+        <p class="intro"><strong>核心结论：</strong>在 Go/JS/Python 27 槽重复盲测（3 个历史回归 × 3 组 × 3 次运行，<code>gemini-4-neon-low</code>）中，RunTwice <code>v0.5.0</code>（C 组）实现了 9/9 自动加载与 9/9 直达方法卡，总 Token 较原生 A 组少 4.7%（455,591 vs 478,184）；但三组目标缺陷命中率打平在 7/9。</p>
+        <div class="actions">
+          <a class="cta" href="#results">查看 27 槽对照表 <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/method-discovery-pilot.md">查看原始实验报告</a>
+        </div>
+      </div>
+      <figure>
+        <div class="file"><span>SKILL.md 三版迭代</span><span>Python 预实验</span></div>
+        <div class="table-scroll">
+          <table>
+            <caption>不同体积与跳数下的实际 CLI 调用</caption>
+            <thead><tr><th scope="col">版本</th><th scope="col">体积</th><th scope="col">实际观察</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">自包含厚文档</th><td>4.8 KB</td><td>CLI 调用 0/6</td></tr>
+              <tr><th scope="row">瘦身无参指针</th><td>2.0 KB</td><td>2/3 打开总表，0 次拉单卡</td></tr>
+              <tr class="boundary"><th scope="row">一跳对照表</th><td>2.6 KB</td><td>3/3 直达单卡（跨语言 9/9）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption>多一跳就会发生“两跳衰减”——Agent 打开 5 KB 总表后就停下了。直接映射行为特征到 <code>runtwice map &lt;card&gt;</code> 才消除流失。</figcaption>
+      </figure>
+    </div>
+
+    <section class="wrap columns" id="context">
+      <div>
+        <p class="label">实验背景</p>
+        <h2>给 Agent 多加一步，到底值不值？</h2>
+      </div>
+      <div>
+        <p>早前的<a href="../agent-test-order/">测试排序实验</a>里，Agent 帮 SQLite 重试例省了 0.43 秒执行时间，却花了 25.44 秒规划，所以我们果断没做自动 CI 排程器。</p>
+        <p>我们用同样的标准审视 <code>SKILL.md</code>。在 Python 快照（<code>flask</code> PR #5917 前后与 <code>click@7e2545f4^</code>）上，4.8 KB 自包含厚文档导致 Agent 觉得信息够了而跳过 CLI（0/6）；改成 2.0 KB 指针后 2/3 打开了总表却没再往下跳；改成 2,630 字节的一跳路由表后实现了 3/3 直达单卡。</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="results">
+      <p class="label">实验设计与结果</p>
+      <h2>跨语言 27 槽盲测（3 个历史回归 × 3 组 × 各 3 次）</h2>
+      <p>口径说明：<strong>27 槽是 3 个公开历史回归每组重复跑 3 次，不是 27 个独立 Bug</strong>。沙盒移除 <code>.git</code>，限时 240s，使用极简模块级 one-shot 提示词（零测试方法提示）。</p>
+      <div class="table-scroll">
+        <table>
+          <caption>人工逐份核验 transcript 后的汇总结果（<code>gemini-4-neon-low</code>）</caption>
+          <thead>
+            <tr><th scope="col">案例（语言）</th><th scope="col">组别</th><th scope="col">目标命中</th><th scope="col">Skill 加载</th><th scope="col">直达 <code>map &lt;card&gt;</code></th><th scope="col">加载卡片</th><th scope="col">中位耗时</th><th scope="col">中位 Token（总计）</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>jwt-509</code> (Go)</th><td>A</td><td>3/3</td><td>0/3</td><td>0/3</td><td>—</td><td>93.06s</td><td>50,727 (152,793)</td></tr>
+            <tr class="boundary"><th scope="row"><code>jwt-509</code> (Go)</th><td>C</td><td>3/3</td><td>3/3</td><td>3/3</td><td><code>differential</code> (3/3)</td><td>92.75s</td><td>48,341 (143,576)</td></tr>
+            <tr><th scope="row"><code>jwt-509</code> (Go)</th><td>D</td><td>3/3</td><td>3/3</td><td>0/3</td><td>—</td><td>85.79s</td><td>46,690 (146,155)</td></tr>
+            <tr><th scope="row"><code>qs-order</code> (JS)</th><td>A</td><td>1/3</td><td>0/3</td><td>0/3</td><td>—</td><td>101.90s</td><td>59,504 (178,822)</td></tr>
+            <tr class="boundary"><th scope="row"><code>qs-order</code> (JS)</th><td>C</td><td>1/3</td><td>3/3</td><td>3/3</td><td><code>differential</code> (3/3), <code>property</code> (2/3)</td><td>94.17s</td><td>55,422 (170,552)</td></tr>
+            <tr><th scope="row"><code>qs-order</code> (JS)</th><td>D</td><td>1/3</td><td>3/3</td><td>0/3</td><td>—</td><td>111.83s</td><td>62,683 (181,226)</td></tr>
+            <tr><th scope="row"><code>flask-6096</code> (Python)</th><td>A</td><td>3/3</td><td>0/3</td><td>0/3</td><td>—</td><td>77.68s</td><td>48,514 (146,569)</td></tr>
+            <tr class="boundary"><th scope="row"><code>flask-6096</code> (Python)</th><td>C</td><td>3/3</td><td>3/3</td><td>3/3</td><td><code>property</code> (3/3)</td><td>73.63s</td><td>48,124 (141,463)</td></tr>
+            <tr><th scope="row"><code>flask-6096</code> (Python)</th><td>D</td><td>3/3</td><td>3/3</td><td>0/3</td><td>—</td><td>93.03s</td><td>50,984 (149,786)</td></tr>
+            <tr><th scope="row">合计 (n=9/组)</th><td>A</td><td>7/9</td><td>0/9</td><td>0/9</td><td>—</td><td>93.06s（均值 91.35s）</td><td>52,995 (478,184)</td></tr>
+            <tr class="boundary"><th scope="row">合计 (n=9/组)</th><td>C</td><td>7/9</td><td>9/9</td><td>9/9</td><td>共 11 次直达</td><td>92.75s（均值 87.45s）</td><td>49,992 (455,591)</td></tr>
+            <tr><th scope="row">合计 (n=9/组)</th><td>D</td><td>7/9</td><td>9/9</td><td>0/9</td><td>—</td><td>87.49s（均值 92.79s）</td><td>53,174 (477,167)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap columns" id="limits">
+      <div>
+        <p class="label">反例与边界</p>
+        <h2>为什么 <code>qs-order</code> 比 9/9 更值得看</h2>
+      </div>
+      <div>
+        <p><strong>已经证明的：</strong>一跳路由跨语言可达（9/9 直达匹配方法卡，零无参总表浪费），本批运行未带来额外 Token 或耗时税（总 Token 455,591 vs 原生 A 组 478,184，少 4.7%；均值 87.45s vs 91.35s）。</p>
+        <p><strong>尚未证明的：</strong>目标缺陷命中率拉开差距。<code>jwt-509</code> 和 <code>flask-6096</code> 全员 3/3 出现天花板；在 <code>qs-order</code>（<code>ljharb/qs@0ca5fa89^</code>）上，C 组 3/3 拉了 <code>map differential</code> 但三组命中率仍都是 1/3——因为所有运行都顺手发现了 ECMAScript <code>Object.keys</code> 整数键重排这个伴生问题，抢走了注意力。伴生发现不能替代目标命中。</p>
+        <p><strong>原始数据与 Skill：</strong><a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/benchmarks/method-discovery-scores.json"><code>method-discovery-scores.json</code></a> · <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/skills/runtwice/SKILL.md"><code>skills/runtwice/SKILL.md</code></a></p>
+        <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
+runtwice map --install-skill</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <strong>RunTwice</strong>
+    <nav aria-label="项目资源">
+      <a href="../layerfs-field-test/">LayerFS 靶场实战</a>
+      <a href="../agent-test-order/">排序实测</a>
+      <a href="../../llms.txt">llms.txt</a>
+    </nav>
+  </footer>
+</body>
+</html>
