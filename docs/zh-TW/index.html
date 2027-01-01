@@ -39,16 +39,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-TW/og-image.png">
   <link rel="stylesheet" href="../style.css">
+  <script defer src="../instrument.js"></script>
 </head>
-<body data-copy="複製" data-copied="已複製" data-copy-fallback="請手動選取複製">
+<body class="rt-instrument" data-copy="複製" data-copied="已複製" data-copy-fallback="請手動選取複製">
   <a class="skip" href="#main">跳到內文</a>
-  <header class="wrap">
+  <header class="rt-header">
     <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
-    <nav aria-label="主導覽">
-      <a href="#start">快速開始</a>
-      <a href="#guides">使用指南</a>
-      <a href="#examples">範例</a>
-      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+    <nav data-moving-ink aria-label="主導覽">
+      <a href="#start" data-ink-item>快速開始</a>
+      <a href="#guides" data-ink-item>使用指南</a>
+      <a href="#examples" data-ink-item>範例</a>
+      <a href="https://github.com/RunTwice/runtwice" data-ink-item>GitHub <span aria-hidden="true">↗</span></a>
       <details class="lang-menu">
         <summary aria-label="選擇語言"><svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>繁體中文</span><span class="caret" aria-hidden="true">▾</span></summary>
         <div class="lang-list">
@@ -66,7 +67,7 @@
     </nav>
   </header>
   <main id="main">
-    <div class="hero wrap">
+    <div class="hero rt-shell">
       <div>
         <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>用現有的測試，<span>及早發現回歸問題</span></h1>
@@ -93,7 +94,7 @@
       </figure>
     </div>
 
-    <section class="wrap columns" id="start">
+    <section class="rt-section-framed columns" id="start">
       <div>
         <p class="label">快速開始</p>
         <h2>在專案中安裝助理技能</h2>
@@ -108,18 +109,10 @@ runtwice map --install-skill</code></pre>
         <p>也可以單獨執行內建的折扣範例。</p>
         <pre><code>runtwice patches --demo</code></pre>
         <p>兩組測試在原始程式碼上都會通過。折扣條件改錯後，第一組只測 50 和 200，漏掉了錯誤（<code>survived: 1</code>）。第二組測了剛好 100 的訂單，抓到了錯誤（<code>killed: 1</code>）。</p>
-        <details>
-          <summary>從原始碼儲存庫執行範例</summary>
-          <p>在 Linux 或 macOS 上使用 Bash 與 Python 3.10+（<code>python3</code>）。第二個腳本會對比兩份模擬回執範例。</p>
-          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
-cd runtwice
-bash examples/01-catch-a-real-bug/run.sh
-bash examples/02-reject-a-false-green/run.sh</code></pre>
-        </details>
       </div>
     </section>
 
-    <section class="wrap" id="guides">
+    <section class="rt-section-framed" id="guides">
       <p class="label">使用指南</p>
       <h2>你需要驗證什麼？</h2>
       <p><a href="../test-prioritization/">該先執行哪一項回歸測試？ (EN)</a></p>
@@ -153,7 +146,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
 
-    <section class="wrap columns" id="results">
+    <section class="rt-section-framed columns" id="results">
       <div>
         <p class="label">解讀結果</p>
         <h2>測試到底抓住了嗎？</h2>
@@ -169,7 +162,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </dl>
     </section>
 
-    <section class="wrap" id="examples">
+    <section class="rt-section-framed" id="examples">
       <p class="label">實戰範例</p>
       <h2>Bug 漏過綠燈檢查的兩種方式</h2>
       <p>檢視兩個具體案例，看看測試全綠為何仍可能放行真實缺陷。</p>
@@ -183,7 +176,8 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap">
+  <div class="rt-imprint-wrap" aria-hidden="true"><canvas class="rt-imprint-canvas" data-rt-imprint="RUNTWICE"></canvas></div>
+  <footer class="rt-footer">
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="專案資源">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">基準測試</a>

@@ -39,6 +39,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/og-image.png">
   <link rel="stylesheet" href="style.css">
+  <script defer src="instrument.js"></script>
 
   <script type="application/ld+json">
   {
@@ -61,19 +62,20 @@
   }
   </script>
 </head>
-<body data-copy="Copy" data-copied="Copied" data-copy-fallback="Select text to copy">
+<body class="rt-instrument" data-copy="Copy" data-copied="Copied" data-copy-fallback="Select text to copy">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="wrap">
+  <header class="rt-header">
     <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg"><img src="logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
-    <nav aria-label="Main">
-      <a href="#start">Quickstart</a>
-      <a href="#guides">Guides</a>
-      <a href="#examples">Examples</a>
-      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+    <nav aria-label="Main" data-moving-ink>
+      <a href="#principles" data-ink-item>Principles</a>
+      <a href="#start" data-ink-item>Quickstart</a>
+      <a href="#guides" data-ink-item>Guides</a>
+      <a href="#examples" data-ink-item>Examples</a>
+      <a href="https://github.com/RunTwice/runtwice" data-ink-item>GitHub <span aria-hidden="true">↗</span></a>
       <details class="lang-menu">
         <summary aria-label="Select language"><svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>English</span><span class="caret" aria-hidden="true">▾</span></summary>
-        <div class="lang-list">
-          <a href="./" hreflang="en" lang="en" aria-current="page">English</a>
+        <div class="lang-list" role="menu">
+          <a href="./" aria-current="page" hreflang="en" lang="en">English</a>
           <a href="zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
           <a href="zh-TW/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
           <a href="ja/" hreflang="ja" lang="ja">日本語</a>
@@ -87,13 +89,15 @@
     </nav>
   </header>
   <main id="main">
-    <div class="hero wrap">
+    <div class="hero rt-shell">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
+        <p class="hero-eyebrow">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>AI sped up coding. <span>Verification is the bottleneck now.</span></h1>
         <p class="intro">Coding agents easily generate green unit tests that miss cross-path invariants, races, and recovery bugs. RunTwice pairs a one-hop method map, targeted mutation testing, and simulation receipt checks with deterministic verdicts.</p>
-        <a class="cta" href="#start">Install the skill <span aria-hidden="true">↓</span></a>
-        <a class="secondary" href="layerfs-field-test/">Read LayerFS field test <span aria-hidden="true">↗</span></a>
+        <div class="hero-actions">
+          <a class="cta" href="#start">Install the skill <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="#examples">See worked examples <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
       <figure>
         <div class="file"><span>SQLite</span><span>1 order · 2 items in stock</span></div>
@@ -114,68 +118,184 @@
       </figure>
     </div>
 
-    <section class="wrap columns" id="start">
+    <nav class="rt-manifesto-bar" aria-label="Verification principles" data-moving-ink>
+      <a class="rt-tab" href="#p-01" data-ink-item data-spread-target="p-01" aria-current="true">
+        <span class="rt-key">[01]</span>
+        <span class="rt-tab-title">Verification is the bottleneck.</span>
+      </a>
+      <a class="rt-tab" href="#p-02" data-ink-item data-spread-target="p-02">
+        <span class="rt-key">[02]</span>
+        <span class="rt-tab-title">Green tests are not proof.</span>
+      </a>
+      <a class="rt-tab" href="#p-03" data-ink-item data-spread-target="p-03">
+        <span class="rt-key">[03]</span>
+        <span class="rt-tab-title">Evidence must be deterministic.</span>
+      </a>
+    </nav>
+
+    <div class="rt-principles" id="principles">
+      <article class="rt-spread" id="p-01">
+        <div class="rt-spread-copy">
+          <p class="rt-eyebrow">[01] &nbsp;Bottleneck</p>
+          <h2>Writing code got cheap. Knowing it works did not.</h2>
+          <p>When a change splits one atomic step into two commits, happy-path unit tests stay green. Scroll or drag the scanline to look underneath the surface run.</p>
+          <p class="rt-meta">RUN 1 (surface) → RUN 2 (state gap) · runtwice map</p>
+        </div>
+        <div class="rt-xray" role="region" aria-label="Interactive X-Ray comparison for retry between writes">
+          <div class="rt-xray-bar">
+            <span>Run 1 → Run 2 · Drag scanline</span>
+            <span class="rt-xray-pct">52%</span>
+          </div>
+          <div class="rt-xray-stage">
+            <div class="rt-xray-layer rt-xray-surface">
+              <span class="rt-status">● RUN 1 · ALL GREEN</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>test_normal_order</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>test_retry_after_commit</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>coverage: checkout.py</span><span>94%</span></div>
+              </div>
+            </div>
+            <div class="rt-xray-layer rt-xray-deep">
+              <span class="rt-status">▲ RUN 2 · STATE GAP EXPOSED</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>write_1: debit_stock(qty=1)</span><span>COMMITTED</span></div>
+                <div class="rt-xray-row is-fault"><span>retry_between_writes()</span><span>STOCK = 0</span></div>
+                <div class="rt-xray-row"><span>invariant: stock == initial - 1</span><span>VIOLATED</span></div>
+              </div>
+              <div class="rt-trace-foot">Independent check: final balance read after reconnect</div>
+            </div>
+            <canvas class="rt-xray-noise" aria-hidden="true"></canvas>
+            <div class="rt-scan-rule" data-readout="SCAN 52%" aria-hidden="true"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rt-spread" id="p-02">
+        <div class="rt-spread-copy">
+          <p class="rt-eyebrow">[02] &nbsp;Oracle</p>
+          <h2>A passing suite can still miss a real regression.</h2>
+          <p><code>runtwice patches</code> injects a plausible bug into an isolated copy of your tree and runs the tests. If the mutant survives, the gap is real—even at 100% green CI.</p>
+          <p class="rt-meta">MUTATION VERDICT · exit 0 killed · exit 1 survived</p>
+        </div>
+        <div class="rt-xray" role="region" aria-label="Interactive X-Ray comparison for surviving mutant">
+          <div class="rt-xray-bar">
+            <span>Run 1 → Run 2 · Drag scanline</span>
+            <span class="rt-xray-pct">52%</span>
+          </div>
+          <div class="rt-xray-stage">
+            <div class="rt-xray-layer rt-xray-surface">
+              <span class="rt-status">● RUN 1 · CI PASSED</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>test_discount_50</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>test_discount_200</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>suite: 24/24 assertions</span><span>GREEN</span></div>
+              </div>
+            </div>
+            <div class="rt-xray-layer rt-xray-deep">
+              <span class="rt-status">▲ RUN 2 · MUTANT SURVIVED</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row is-fault"><span>patch: total &gt;= 100 → &gt; 100</span><span>SURVIVED</span></div>
+                <div class="rt-xray-row"><span>tests executed: 24 (0 skipped)</span><span>STILL GREEN</span></div>
+                <div class="rt-xray-row"><span>missing case: boundary total == 100</span><span>EXIT 1</span></div>
+              </div>
+              <div class="rt-trace-foot">Verified in isolated CoW/copy sandbox — working tree untouched</div>
+            </div>
+            <canvas class="rt-xray-noise" aria-hidden="true"></canvas>
+            <div class="rt-scan-rule" data-readout="SCAN 52%" aria-hidden="true"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rt-spread" id="p-03">
+        <div class="rt-spread-copy">
+          <p class="rt-eyebrow">[03] &nbsp;Receipt</p>
+          <h2>Never confuse execution counts with verification.</h2>
+          <p><code>runtwice audit</code> checks reported simulation receipts for independent checks, fault hits, and deterministic trace hashes—so a silent no-op run cannot pass as proof.</p>
+          <p class="rt-meta">map → patches → audit · deterministic exit codes</p>
+        </div>
+        <div class="rt-xray" role="region" aria-label="Interactive X-Ray comparison for simulation receipt audit">
+          <div class="rt-xray-bar">
+            <span>Run 1 → Run 2 · Drag scanline</span>
+            <span class="rt-xray-pct">52%</span>
+          </div>
+          <div class="rt-xray-stage">
+            <div class="rt-xray-layer rt-xray-surface">
+              <span class="rt-status">● RUN 1 · LOGGED OK</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>simulation runs completed</span><span>200</span></div>
+                <div class="rt-xray-row"><span>crashes / panics</span><span>0</span></div>
+                <div class="rt-xray-row"><span>runner summary</span><span>SUCCESS</span></div>
+              </div>
+            </div>
+            <div class="rt-xray-layer rt-xray-deep">
+              <span class="rt-status">▲ RUN 2 · AUDIT REJECTED</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row is-fault"><span>independent_checks</span><span>0</span></div>
+                <div class="rt-xray-row is-fault"><span>required_faults_hit</span><span>0 / 3</span></div>
+                <div class="rt-xray-row"><span>runtwice audit verdict</span><span>INVALID (2)</span></div>
+              </div>
+              <div class="rt-trace-foot">Receipt schema check rejects false-green simulation summaries</div>
+            </div>
+            <canvas class="rt-xray-noise" aria-hidden="true"></canvas>
+            <div class="rt-scan-rule" data-readout="SCAN 52%" aria-hidden="true"></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="rt-section-framed columns" id="start">
       <div>
         <p class="label">Quickstart</p>
         <h2>Try it on your next change</h2>
-        <p>From your project root, install RunTwice with Git, <a href="https://docs.astral.sh/uv/">uv</a> and Python 3.10+. Review any local skill edits before reinstalling.</p>
-        <p>Upgrading from 0.3? Review the <a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/migration-0.5.md">migration guide</a> before replacing your skill.</p>
+        <p>From your project root, install RunTwice with Git, <a href="https://docs.astral.sh/uv/">uv</a> and Python 3.10+.</p>
       </div>
       <div>
         <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill</code></pre>
         <p><strong>Ask your agent</strong></p>
-        <p>“Use RunTwice on this change. With 60 seconds for a first check, run the test most likely to catch a costly mistake. Explain why it came first, what ran and what still needs CI.”</p>
-        <p>Your agent chooses and runs checks. The time budget guides that choice. Required CI stays in place.</p>
+        <p>“Use RunTwice on this change. Identify the highest-risk invariant that green tests could miss, pick the right verification method from <code>runtwice map</code>, run a targeted check, and verify with a plausible mutant via <code>runtwice patches</code>.”</p>
         <details>
           <summary>Try the CLI without an agent</summary>
           <p>The bundled example changes a discount threshold. Tests at 50 and 200 miss it. A test at 100 catches it.</p>
           <pre><code>runtwice patches --demo</code></pre>
         </details>
-        <details>
-          <summary>Replay the SQLite and cart examples</summary>
-          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
-cd runtwice
-python examples/04-retry-after-commit/demo.py
-python examples/03-order-independence/demo.py</code></pre>
-        </details>
       </div>
     </section>
 
-    <section class="wrap" id="guides">
+    <section class="rt-section-framed" id="guides">
       <p class="label">Guides</p>
       <h2>What do you need to verify?</h2>
-      <div class="guide">
-        <code>runtwice patches</code>
-        <div>
-          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/patches.md">Would a regression pass my tests?</a></h3>
-          <p>Supply a plausible mistake and a test command. Source and test files are isolated via copy-on-write reflink when supported or real file copies (never hardlinks), while dependency directories remain symlinked. Use <code>--test-report go-json|vitest-json|summary --require-execution</code> to reject zero-test or skipped runs, and <code>--cargo-cache run</code> for a per-run exclusive Rust target directory.</p>
-        </div>
-      </div>
       <div class="guide">
         <code>runtwice map</code>
         <div>
           <h3><a href="https://github.com/RunTwice/runtwice/blob/main/README.md#verification-map">Which method fits this risk?</a></h3>
-          <p>Browse 16 method cards. For example, use property-based testing to check a business rule across many input combinations. The agent selects the tools to run.</p>
+          <p>Browse 16 concise method cards—property-based testing, stateful models, differential checks, deterministic simulation, concurrency, and more. Your agent chooses and runs the right tool.</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice patches</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/patches.md">Would a regression pass my tests?</a></h3>
+          <p>Inject a plausible mistake in an isolated CoW reflink or real-copy workspace (never hardlinks). Use <code>--test-report go-json|vitest-json|summary --require-execution</code> to reject zero-test or skipped runs, and <code>--cargo-cache run</code> for isolated Rust builds.</p>
         </div>
       </div>
       <div class="guide">
         <code>runtwice audit</code>
         <div>
           <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/audit.md">Is a simulation receipt valid and consistent?</a></h3>
-          <p>Optional, language-agnostic JSON receipt schema checker for reported calls, independent checks and required faults. It verifies reported counters only—inspect the driver to confirm real execution. For a determinism check, both runs must meet the requirements and their sample trace hashes must match.</p>
+          <p>Language-agnostic JSON receipt schema checker for reported calls, independent checks, fault hits, and determinism trace hashes. Inspect the driver to confirm real execution.</p>
         </div>
       </div>
       <div class="guide">
         <code>runtwice map --install-skill</code>
         <div>
-          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">How can my coding agent verify a fix?</a></h3>
-          <p>Ask for the test that covers the most important open risk for the time it costs. Include setup time and checks still needed. See the <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR example</a>.</p>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">How can my coding agent use it?</a></h3>
+          <p>Installs a 2.6 KB one-hop skill that points agents directly to method cards and deterministic checks without bloating context. See the <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR example</a>.</p>
         </div>
       </div>
     </section>
 
-    <section class="wrap columns" id="results">
+    <section class="rt-section-framed columns" id="results">
       <div>
         <p class="label">Reading results</p>
         <h2>Did the test catch it?</h2>
@@ -191,7 +311,7 @@ python examples/03-order-independence/demo.py</code></pre>
       </dl>
     </section>
 
-    <section class="wrap" id="examples">
+    <section class="rt-section-framed" id="examples">
       <p class="label">Worked examples</p>
       <h2>Which check fits the problem?</h2>
       <p>Replay each example and compare the evidence with the expected behavior.</p>
@@ -229,7 +349,10 @@ python examples/03-order-independence/demo.py</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap">
+  <div class="rt-imprint-wrap" aria-hidden="true">
+    <canvas class="rt-imprint-canvas" data-rt-imprint="RUNTWICE"></canvas>
+  </div>
+  <footer class="rt-footer">
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="Project resources">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">Benchmarks</a>
@@ -269,13 +392,6 @@ python examples/03-order-independence/demo.py</code></pre>
           langMenu.open = false;
           langMenu.querySelector('summary').focus();
         }
-      });
-      langMenu.querySelectorAll('.lang-list a').forEach((link) => {
-        link.addEventListener('click', () => {
-          if (location.hash) {
-            link.setAttribute('href', link.getAttribute('href').split('#')[0] + location.hash);
-          }
-        });
       });
     }
   </script>

@@ -39,16 +39,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/pt-BR/og-image.png">
   <link rel="stylesheet" href="../style.css">
+  <script defer src="../instrument.js"></script>
 </head>
-<body data-copy="Copiar" data-copied="Copiado" data-copy-fallback="Selecione para copiar">
+<body class="rt-instrument" data-copy="Copiar" data-copied="Copiado" data-copy-fallback="Selecione para copiar">
   <a class="skip" href="#main">Ir para o conteúdo</a>
-  <header class="wrap">
+  <header class="rt-header">
     <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
-    <nav aria-label="Navegação principal">
-      <a href="#start">Início rápido</a>
-      <a href="#guides">Guias</a>
-      <a href="#examples">Exemplos</a>
-      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+    <nav data-moving-ink aria-label="Navegação principal">
+      <a href="#start" data-ink-item>Início rápido</a>
+      <a href="#guides" data-ink-item>Guias</a>
+      <a href="#examples" data-ink-item>Exemplos</a>
+      <a href="https://github.com/RunTwice/runtwice" data-ink-item>GitHub <span aria-hidden="true">↗</span></a>
       <details class="lang-menu">
         <summary aria-label="Selecionar idioma"><svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Português (Brasil)</span><span class="caret" aria-hidden="true">▾</span></summary>
         <div class="lang-list">
@@ -66,7 +67,7 @@
     </nav>
   </header>
   <main id="main">
-    <div class="hero wrap">
+    <div class="hero rt-shell">
       <div>
         <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>Detecte regressões mais cedo <span>com os testes que você já tem.</span></h1>
@@ -93,7 +94,7 @@
       </figure>
     </div>
 
-    <section class="wrap columns" id="start">
+    <section class="rt-section-framed columns" id="start">
       <div>
         <p class="label">Início rápido</p>
         <h2>Prepare seu agente</h2>
@@ -112,18 +113,10 @@ runtwice map --install-skill</code></pre>
           <pre><code>runtwice patches --demo</code></pre>
           <p>As duas suítes passam no código original. Com a mudança, os testes de 50 e 200 deixam o erro passar (<code>survived: 1</code>). O teste que inclui o valor 100 detecta o erro (<code>killed: 1</code>).</p>
         </details>
-        <details>
-          <summary>Rodar os exemplos a partir do repositório</summary>
-          <p>Use Bash e Python 3.10+ (<code>python3</code>) no Linux ou macOS. O segundo script compara dois recibos de simulação.</p>
-          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
-cd runtwice
-bash examples/01-catch-a-real-bug/run.sh
-bash examples/02-reject-a-false-green/run.sh</code></pre>
-        </details>
       </div>
     </section>
 
-    <section class="wrap" id="guides">
+    <section class="rt-section-framed" id="guides">
       <p class="label">Guias</p>
       <h2>O que você precisa verificar?</h2>
       <p><strong>Os resultados demoram?</strong> Comece pelos testes existentes que verificam o trecho alterado.</p>
@@ -160,7 +153,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
 
-    <section class="wrap columns" id="results">
+    <section class="rt-section-framed columns" id="results">
       <div>
         <p class="label">Lendo resultados</p>
         <h2>O teste capturou o erro?</h2>
@@ -176,7 +169,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </dl>
     </section>
 
-    <section class="wrap" id="examples">
+    <section class="rt-section-framed" id="examples">
       <p class="label">Exemplos práticos</p>
       <h2>Duas formas de um bug passar batido</h2>
       <p>Veja casos concretos em que testes verdes deixam defeitos reais escaparem.</p>
@@ -190,7 +183,8 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap">
+  <div class="rt-imprint-wrap" aria-hidden="true"><canvas class="rt-imprint-canvas" data-rt-imprint="RUNTWICE"></canvas></div>
+  <footer class="rt-footer">
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="Recursos do projeto">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">Benchmarks</a>

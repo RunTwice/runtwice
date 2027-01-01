@@ -39,16 +39,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/ja/og-image.png">
   <link rel="stylesheet" href="../style.css">
+  <script defer src="../instrument.js"></script>
 </head>
-<body data-copy="コピー" data-copied="コピー済み" data-copy-fallback="手動で選択してコピー">
+<body class="rt-instrument" data-copy="コピー" data-copied="コピー済み" data-copy-fallback="手動で選択してコピー">
   <a class="skip" href="#main">本文へ移動</a>
-  <header class="wrap">
+  <header class="rt-header">
     <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
-    <nav aria-label="メインナビゲーション">
-      <a href="#start">クイックスタート</a>
-      <a href="#guides">ガイド</a>
-      <a href="#examples">例</a>
-      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+    <nav data-moving-ink aria-label="メインナビゲーション">
+      <a href="#start" data-ink-item>クイックスタート</a>
+      <a href="#guides" data-ink-item>ガイド</a>
+      <a href="#examples" data-ink-item>例</a>
+      <a href="https://github.com/RunTwice/runtwice" data-ink-item>GitHub <span aria-hidden="true">↗</span></a>
       <details class="lang-menu">
         <summary aria-label="言語を選択"><svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>日本語</span><span class="caret" aria-hidden="true">▾</span></summary>
         <div class="lang-list">
@@ -66,7 +67,7 @@
     </nav>
   </header>
   <main id="main">
-    <div class="hero wrap">
+    <div class="hero rt-shell">
       <div>
         <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>今あるテストで、<span>デグレを早期に発見</span></h1>
@@ -93,7 +94,7 @@
       </figure>
     </div>
 
-    <section class="wrap columns" id="start">
+    <section class="rt-section-framed columns" id="start">
       <div>
         <p class="label">クイックスタート</p>
         <h2>プロジェクトにスキルを追加する</h2>
@@ -108,18 +109,10 @@ runtwice map --install-skill</code></pre>
         <p>割引のデモだけを試すこともできます。</p>
         <pre><code>runtwice patches --demo</code></pre>
         <p>元のコードではどちらのテストも通ります。条件を変更すると、50 と 200 だけを調べるテストはバグを見逃し（<code>survived: 1</code>）、100 も調べるテストは検出します（<code>killed: 1</code>）。</p>
-        <details>
-          <summary>チェックアウトからサンプルを実行</summary>
-          <p>Linux / macOS で Bash と Python 3.10+（<code>python3</code>）を使用します。2 つ目のスクリプトはシミュレーションレポートを比較します。</p>
-          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
-cd runtwice
-bash examples/01-catch-a-real-bug/run.sh
-bash examples/02-reject-a-false-green/run.sh</code></pre>
-        </details>
       </div>
     </section>
 
-    <section class="wrap" id="guides">
+    <section class="rt-section-framed" id="guides">
       <p class="label">ガイド</p>
       <h2>何を検証しますか？</h2>
       <p><a href="../test-prioritization/">どの回帰テストを最初に実行すべきか？ (EN)</a></p>
@@ -153,7 +146,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
 
-    <section class="wrap columns" id="results">
+    <section class="rt-section-framed columns" id="results">
       <div>
         <p class="label">結果の読み方</p>
         <h2>テストは検出できましたか？</h2>
@@ -169,7 +162,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </dl>
     </section>
 
-    <section class="wrap" id="examples">
+    <section class="rt-section-framed" id="examples">
       <p class="label">実例</p>
       <h2>バグがテストをすり抜ける 2 つのパターン</h2>
       <p>全緑のチェックが実際の欠陥を見逃す具体例を確認できます。</p>
@@ -183,7 +176,8 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap">
+  <div class="rt-imprint-wrap" aria-hidden="true"><canvas class="rt-imprint-canvas" data-rt-imprint="RUNTWICE"></canvas></div>
+  <footer class="rt-footer">
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="プロジェクトリソース">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">ベンチマーク</a>

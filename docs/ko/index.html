@@ -39,16 +39,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/ko/og-image.png">
   <link rel="stylesheet" href="../style.css">
+  <script defer src="../instrument.js"></script>
 </head>
-<body data-copy="복사" data-copied="복사됨" data-copy-fallback="직접 선택해 복사">
+<body class="rt-instrument" data-copy="복사" data-copied="복사됨" data-copy-fallback="직접 선택해 복사">
   <a class="skip" href="#main">본문으로 건너뛰기</a>
-  <header class="wrap">
+  <header class="rt-header">
     <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
-    <nav aria-label="주요 탐색">
-      <a href="#start">빠른 시작</a>
-      <a href="#guides">가이드</a>
-      <a href="#examples">예제</a>
-      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+    <nav data-moving-ink aria-label="주요 탐색">
+      <a href="#start" data-ink-item>빠른 시작</a>
+      <a href="#guides" data-ink-item>가이드</a>
+      <a href="#examples" data-ink-item>예제</a>
+      <a href="https://github.com/RunTwice/runtwice" data-ink-item>GitHub <span aria-hidden="true">↗</span></a>
       <details class="lang-menu">
         <summary aria-label="언어 선택"><svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>한국어</span><span class="caret" aria-hidden="true">▾</span></summary>
         <div class="lang-list">
@@ -66,7 +67,7 @@
     </nav>
   </header>
   <main id="main">
-    <div class="hero wrap">
+    <div class="hero rt-shell">
       <div>
         <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
         <h1>기존 테스트로 <span>회귀 버그를 더 일찍 발견하세요</span></h1>
@@ -93,7 +94,7 @@
       </figure>
     </div>
 
-    <section class="wrap columns" id="start">
+    <section class="rt-section-framed columns" id="start">
       <div>
         <p class="label">빠른 시작</p>
         <h2>프로젝트에 에이전트 스킬 설치하기</h2>
@@ -108,18 +109,10 @@ runtwice map --install-skill</code></pre>
         <p>내장 할인 예제를 따로 실행해 봐도 좋습니다.</p>
         <pre><code>runtwice patches --demo</code></pre>
         <p>원본에서는 두 테스트가 모두 통과합니다. 조건을 바꾸면 50과 200만 확인하는 첫 번째 테스트는 버그를 놓치고(<code>survived: 1</code>), 100도 확인하는 두 번째 테스트는 버그를 잡아냅니다(<code>killed: 1</code>).</p>
-        <details>
-          <summary>소스 체크아웃에서 예제 실행</summary>
-          <p>Linux 또는 macOS에서 Bash와 Python 3.10+(<code>python3</code>)을 사용합니다. 두 번째 스크립트는 샘플 시뮬레이션 리시트를 비교합니다.</p>
-          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
-cd runtwice
-bash examples/01-catch-a-real-bug/run.sh
-bash examples/02-reject-a-false-green/run.sh</code></pre>
-        </details>
       </div>
     </section>
 
-    <section class="wrap" id="guides">
+    <section class="rt-section-framed" id="guides">
       <p class="label">가이드</p>
       <h2>무엇을 검증해야 하나요?</h2>
       <p><a href="../test-prioritization/">어떤 회귀 테스트를 먼저 실행할까요? (EN)</a></p>
@@ -153,7 +146,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
 
-    <section class="wrap columns" id="results">
+    <section class="rt-section-framed columns" id="results">
       <div>
         <p class="label">결과 읽기</p>
         <h2>테스트가 버그를 잡았나요?</h2>
@@ -169,7 +162,7 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </dl>
     </section>
 
-    <section class="wrap" id="examples">
+    <section class="rt-section-framed" id="examples">
       <p class="label">실전 예제</p>
       <h2>버그가 테스트를 통과하는 두 가지 방식</h2>
       <p>통과한 검사가 실제 결함을 놓치는 구체적인 사례를 확인하세요.</p>
@@ -183,7 +176,8 @@ bash examples/02-reject-a-false-green/run.sh</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap">
+  <div class="rt-imprint-wrap" aria-hidden="true"><canvas class="rt-imprint-canvas" data-rt-imprint="RUNTWICE"></canvas></div>
+  <footer class="rt-footer">
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="프로젝트 리소스">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">벤치마크</a>
