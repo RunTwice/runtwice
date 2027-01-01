@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfdfc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#080e1a" media="(prefers-color-scheme: dark)">
-  <title>RunTwice | 面向编程 Agent 的证据驱动测试工具</title>
-  <meta name="description" content="代码产出变快，瓶颈移到验证。RunTwice 用轻量三命令（map / patches / audit）和 2.6 KB 一跳 Skill，帮 Agent 选对测试方法并验证绿测真能拦错。">
+  <title>RunTwice | 面向编程 Agent 的证据驱动测试工具箱</title>
+  <meta name="description" content="编码变快，瓶颈就转向验证。RunTwice 以轻量 CLI（map、patches、audit）与 2.6 KB 一跳 Skill，戳破全绿测试背后的真实漏测。">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="canonical" href="https://runtwice.github.io/runtwice/zh-CN/">
   <link rel="alternate" hreflang="en" href="https://runtwice.github.io/runtwice/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="de" href="https://runtwice.github.io/runtwice/de/">
   <link rel="alternate" hreflang="pt-BR" href="https://runtwice.github.io/runtwice/pt-BR/">
   <link rel="alternate" hreflang="x-default" href="https://runtwice.github.io/runtwice/">
-  <meta property="og:title" content="RunTwice | 面向编程 Agent 的证据驱动测试工具">
-  <meta property="og:description" content="代码产出变快，瓶颈移到验证。RunTwice 用轻量三命令（map / patches / audit）和 2.6 KB 一跳 Skill，帮 Agent 选对测试方法并验证绿测真能拦错。">
+  <meta property="og:title" content="RunTwice | 面向编程 Agent 的证据驱动测试工具箱">
+  <meta property="og:description" content="编码变快，瓶颈就转向验证。RunTwice 以轻量 CLI（map、patches、audit）与 2.6 KB 一跳 Skill，戳破全绿测试背后的真实漏测。">
   <meta property="og:url" content="https://runtwice.github.io/runtwice/zh-CN/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
@@ -35,17 +35,17 @@
   <meta property="og:image" content="https://runtwice.github.io/runtwice/zh-CN/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RunTwice | 面向编程 Agent 的证据驱动测试工具">
+  <meta property="og:image:alt" content="RunTwice | 面向编程 Agent 的证据驱动测试工具箱">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://runtwice.github.io/runtwice/zh-CN/og-image.png">
   <link rel="stylesheet" href="../style.css">
+  <script defer src="../instrument.js"></script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "RunTwice",
-    "inLanguage": "zh-CN",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Linux, macOS, Windows",
     "softwareVersion": "0.5.0",
@@ -53,7 +53,8 @@
     "url": "https://runtwice.github.io/runtwice/zh-CN/",
     "downloadUrl": "https://github.com/RunTwice/runtwice/releases/tag/v0.5.0",
     "codeRepository": "https://github.com/RunTwice/runtwice",
-    "description": "面向编程 Agent 的证据驱动测试工具：一跳方法发现、定向变异测试与仿真回执防假绿校验。",
+    "inLanguage": "zh-CN",
+    "description": "面向编程 Agent 的证据驱动测试工具箱：一跳方法发现、定向变异测试与仿真回执校验。",
     "publisher": {
       "@type": "Organization",
       "name": "RunTwice",
@@ -62,20 +63,21 @@
   }
   </script>
 </head>
-<body data-copy="复制" data-copied="已复制" data-copy-fallback="请手动选择复制">
+<body class="rt-instrument" data-copy="复制" data-copied="已复制" data-copy-fallback="请选择文本复制">
   <a class="skip" href="#main">跳到正文</a>
-  <header class="wrap">
+  <header class="rt-header">
     <a class="brand" href="./"><picture><source media="(prefers-color-scheme: dark)" srcset="../logo-dark.svg"><img src="../logo-light.svg" width="160" height="32" alt="RunTwice"></picture></a>
-    <nav aria-label="主导航">
-      <a href="#start">快速开始</a>
-      <a href="#guides">使用指南</a>
-      <a href="#examples">示例</a>
-      <a href="https://github.com/RunTwice/runtwice">GitHub <span aria-hidden="true">↗</span></a>
+    <nav aria-label="主导航" data-moving-ink>
+      <a href="#principles" data-ink-item>核心理念</a>
+      <a href="#start" data-ink-item>快速开始</a>
+      <a href="#guides" data-ink-item>指南</a>
+      <a href="#examples" data-ink-item>示例</a>
+      <a href="https://github.com/RunTwice/runtwice" data-ink-item>GitHub <span aria-hidden="true">↗</span></a>
       <details class="lang-menu">
         <summary aria-label="选择语言"><svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>简体中文</span><span class="caret" aria-hidden="true">▾</span></summary>
-        <div class="lang-list">
+        <div class="lang-list" role="menu">
           <a href="../" hreflang="en" lang="en">English</a>
-          <a href="./" hreflang="zh-CN" lang="zh-CN" aria-current="page">简体中文</a>
+          <a href="./" aria-current="page" hreflang="zh-CN" lang="zh-CN">简体中文</a>
           <a href="../zh-TW/" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
           <a href="../ja/" hreflang="ja" lang="ja">日本語</a>
           <a href="../ko/" hreflang="ko" lang="ko">한국어</a>
@@ -88,13 +90,15 @@
     </nav>
   </header>
   <main id="main">
-    <div class="hero wrap">
+    <div class="hero rt-shell">
       <div>
-        <p class="label">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
-        <h1>让现有测试<span>更早发现回归问题</span></h1>
-        <p class="intro">RunTwice 帮助编程 Agent 判断先跑哪些测试，以及哪些场景即使测试全过也可能漏掉。装好 Skill，告诉 Agent 你关心的行为，就可以从项目已有的测试开始。</p>
-        <a class="cta" href="#start">安装 Skill <span aria-hidden="true">↓</span></a>
-        <a class="secondary" href="layerfs-field-test/">看 LayerFS 靶场实战 <span aria-hidden="true">↗</span></a>
+        <p class="hero-eyebrow">RunTwice / <a href="https://github.com/RunTwice/runtwice/releases/tag/v0.5.0">v0.5.0</a></p>
+        <h1>AI 加速了编码，<span>验证才是现在的瓶颈。</span></h1>
+        <p class="intro">编程 Agent 很容易写出全绿的单元测试，却漏掉跨路径不变量、并发竞态与恢复一致性缺陷。RunTwice 将一跳方法地图、定向变异测试和仿真回执校验结合起来，用确定性结果说话。</p>
+        <div class="hero-actions">
+          <a class="cta" href="#start">安装 Skill <span aria-hidden="true">↓</span></a>
+          <a class="secondary" href="#examples">查看实证案例 <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
       <figure>
         <div class="file"><span>SQLite</span><span>一笔订单 · 初始库存 2 件</span></div>
@@ -115,68 +119,184 @@
       </figure>
     </div>
 
-    <section class="wrap columns" id="start">
+    <nav class="rt-manifesto-bar" aria-label="核心验证理念" data-moving-ink>
+      <a class="rt-tab" href="#p-01" data-ink-item data-spread-target="p-01" aria-current="true">
+        <span class="rt-key">[01]</span>
+        <span class="rt-tab-title">验证才是真正的瓶颈。</span>
+      </a>
+      <a class="rt-tab" href="#p-02" data-ink-item data-spread-target="p-02">
+        <span class="rt-key">[02]</span>
+        <span class="rt-tab-title">测试全绿不等于正确。</span>
+      </a>
+      <a class="rt-tab" href="#p-03" data-ink-item data-spread-target="p-03">
+        <span class="rt-key">[03]</span>
+        <span class="rt-tab-title">证据必须确定可复现。</span>
+      </a>
+    </nav>
+
+    <div class="rt-principles" id="principles">
+      <article class="rt-spread" id="p-01">
+        <div class="rt-spread-copy">
+          <p class="rt-eyebrow">[01] &nbsp;瓶颈转移</p>
+          <h2>写代码变便宜了，确认它没写错并没有。</h2>
+          <p>一次改动把原子事务拆成两次提交时，常规单测依然全绿。滚动页面或直接拖动扫描线，掀开表面看看底层状态。</p>
+          <p class="rt-meta">RUN 1（表面全绿）→ RUN 2（状态裂隙）· runtwice map</p>
+        </div>
+        <div class="rt-xray" role="region" aria-label="交互式 X-Ray 对比：两次写入间重试">
+          <div class="rt-xray-bar">
+            <span>Run 1 → Run 2 · 拖动扫描线</span>
+            <span class="rt-xray-pct">52%</span>
+          </div>
+          <div class="rt-xray-stage">
+            <div class="rt-xray-layer rt-xray-surface">
+              <span class="rt-status">● RUN 1 · 全部通过</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>test_normal_order</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>test_retry_after_commit</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>coverage: checkout.py</span><span>94%</span></div>
+              </div>
+            </div>
+            <div class="rt-xray-layer rt-xray-deep">
+              <span class="rt-status">▲ RUN 2 · 暴露状态裂隙</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>write_1: debit_stock(qty=1)</span><span>已提交</span></div>
+                <div class="rt-xray-row is-fault"><span>retry_between_writes()</span><span>STOCK = 0</span></div>
+                <div class="rt-xray-row"><span>不变量：库存 == 初始 - 1</span><span>已违背</span></div>
+              </div>
+              <div class="rt-trace-foot">独立判据：重连后回读最终库存余额</div>
+            </div>
+            <canvas class="rt-xray-noise" aria-hidden="true"></canvas>
+            <div class="rt-scan-rule" data-readout="SCAN 52%" aria-hidden="true"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rt-spread" id="p-02">
+        <div class="rt-spread-copy">
+          <p class="rt-eyebrow">[02] &nbsp;检错力</p>
+          <h2>绿灯一片，依然可能漏掉真实回归。</h2>
+          <p><code>runtwice patches</code> 在隔离副本里注入一处合理错误再跑测试。只要变异体活下来，缺口就是真实的。</p>
+          <p class="rt-meta">变异判定 · exit 0 捕获 · exit 1 存活</p>
+        </div>
+        <div class="rt-xray" role="region" aria-label="交互式 X-Ray 对比：存活语义变异">
+          <div class="rt-xray-bar">
+            <span>Run 1 → Run 2 · 拖动扫描线</span>
+            <span class="rt-xray-pct">52%</span>
+          </div>
+          <div class="rt-xray-stage">
+            <div class="rt-xray-layer rt-xray-surface">
+              <span class="rt-status">● RUN 1 · CI 通过</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>test_discount_50</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>test_discount_200</span><span>PASS</span></div>
+                <div class="rt-xray-row"><span>suite: 24/24 assertions</span><span>GREEN</span></div>
+              </div>
+            </div>
+            <div class="rt-xray-layer rt-xray-deep">
+              <span class="rt-status">▲ RUN 2 · 变异存活</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row is-fault"><span>patch: total &gt;= 100 → &gt; 100</span><span>SURVIVED</span></div>
+                <div class="rt-xray-row"><span>实际执行：24 条（0 跳过）</span><span>依然全绿</span></div>
+                <div class="rt-xray-row"><span>漏测边界：total == 100</span><span>EXIT 1</span></div>
+              </div>
+              <div class="rt-trace-foot">在 CoW / 真实拷贝隔离副本中执行，不污染工作区</div>
+            </div>
+            <canvas class="rt-xray-noise" aria-hidden="true"></canvas>
+            <div class="rt-scan-rule" data-readout="SCAN 52%" aria-hidden="true"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rt-spread" id="p-03">
+        <div class="rt-spread-copy">
+          <p class="rt-eyebrow">[03] &nbsp;回执校验</p>
+          <h2>别把“跑完了”当成“验证通过”。</h2>
+          <p><code>runtwice audit</code> 校验仿真回执里的独立判据、故障命中与确定性 trace hash，拦住看似成功的空跑绿灯。</p>
+          <p class="rt-meta">map → patches → audit · 确定性退出码</p>
+        </div>
+        <div class="rt-xray" role="region" aria-label="交互式 X-Ray 对比：仿真回执审计">
+          <div class="rt-xray-bar">
+            <span>Run 1 → Run 2 · 拖动扫描线</span>
+            <span class="rt-xray-pct">52%</span>
+          </div>
+          <div class="rt-xray-stage">
+            <div class="rt-xray-layer rt-xray-surface">
+              <span class="rt-status">● RUN 1 · 日志显示成功</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row"><span>simulation runs completed</span><span>200</span></div>
+                <div class="rt-xray-row"><span>crashes / panics</span><span>0</span></div>
+                <div class="rt-xray-row"><span>runner summary</span><span>SUCCESS</span></div>
+              </div>
+            </div>
+            <div class="rt-xray-layer rt-xray-deep">
+              <span class="rt-status">▲ RUN 2 · 审计驳回</span>
+              <div class="rt-rows">
+                <div class="rt-xray-row is-fault"><span>independent_checks</span><span>0</span></div>
+                <div class="rt-xray-row is-fault"><span>required_faults_hit</span><span>0 / 3</span></div>
+                <div class="rt-xray-row"><span>runtwice audit 判定</span><span>INVALID (2)</span></div>
+              </div>
+              <div class="rt-trace-foot">Schema 校验拦住没有独立判据的假绿仿真报告</div>
+            </div>
+            <canvas class="rt-xray-noise" aria-hidden="true"></canvas>
+            <div class="rt-scan-rule" data-readout="SCAN 52%" aria-hidden="true"></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="rt-section-framed columns" id="start">
       <div>
         <p class="label">快速开始</p>
         <h2>在下一次改动中试用</h2>
-        <p>在项目根目录用 Git、<a href="https://docs.astral.sh/uv/">uv</a> 和 Python 3.10+ 安装 RunTwice。重新安装前请检查本地 Skill 的修改。</p>
-        <p>从 0.3 升级时，请先查看<a href="https://github.com/RunTwice/runtwice/blob/v0.5.0/docs/migration-0.5.md">版本迁移指南</a>。</p>
+        <p>在项目根目录用 Git、<a href="https://docs.astral.sh/uv/">uv</a> 和 Python 3.10+ 安装 RunTwice。</p>
       </div>
       <div>
         <pre><code>uv tool install git+https://github.com/RunTwice/runtwice.git@v0.5.0
 runtwice map --install-skill</code></pre>
-        <p><strong>把这个问题交给 Agent</strong></p>
-        <p>“用 RunTwice 看这次改动。第一轮只有 60 秒，先跑最有可能及早发现严重问题的检查。告诉我选它的理由、实际结果和还需要 CI 验证的部分。”</p>
-        <p>由 Agent 根据时间预算选择并执行测试。原有的必跑 CI 保持不变。</p>
+        <p><strong>把这句话交给 Agent</strong></p>
+        <p>“用 RunTwice 检查这次改动：先找出已有全绿测试最容易漏掉的高风险不变量，从 <code>runtwice map</code> 选对方法并补一条定向验证，再用 <code>runtwice patches</code> 注入一处合理错误检验它真能拦住。”</p>
         <details>
           <summary>直接体验 CLI</summary>
           <p>内置示例改动了打折门槛。只测 50 和 200 会漏掉这个错误，测到 100 才能发现。</p>
           <pre><code>runtwice patches --demo</code></pre>
         </details>
-        <details>
-          <summary>复跑 SQLite 重试和购物车示例</summary>
-          <pre><code>git clone --branch v0.5.0 --depth 1 https://github.com/RunTwice/runtwice.git
-cd runtwice
-python examples/04-retry-after-commit/demo.py
-python examples/03-order-independence/demo.py</code></pre>
-        </details>
       </div>
     </section>
 
-    <section class="wrap" id="guides">
+    <section class="rt-section-framed" id="guides">
       <p class="label">使用指南</p>
       <h2>你需要验证什么？</h2>
-      <div class="guide">
-        <code>runtwice patches</code>
-        <div>
-          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/patches.md">某个回归会不会漏过我的测试？</a></h3>
-          <p>提供一处合理故障和测试命令。源码与测试文件在支持时通过写时复制（CoW reflink）隔离，否则使用真实拷贝（绝不使用硬链接）；依赖目录保持软链接。加上 <code>--test-report go-json|vitest-json|summary --require-execution</code> 可拦截零测试或跳过运行，<code>--cargo-cache run</code> 可为单次运行分配独占的 Rust target 目录。</p>
-        </div>
-      </div>
       <div class="guide">
         <code>runtwice map</code>
         <div>
           <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/zh-CN/README.md#verification-map">这类风险适用什么验证方法？</a></h3>
-          <p>根据问题查阅 16 张方法卡。比如输入组合太多时，让 Agent 选用属性测试，检查一条业务规则在不同输入下是否成立。</p>
+          <p>按需查阅 16 张精简方法卡——属性测试、有状态模型、差分检查、确定性仿真、并发交错等，由 Agent 选出最合适的工具去执行。</p>
+        </div>
+      </div>
+      <div class="guide">
+        <code>runtwice patches</code>
+        <div>
+          <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/patches.md">某个回归会不会漏过我的测试？</a></h3>
+          <p>在写时复制（CoW reflink）或真实拷贝的隔离副本（绝不使用硬链接）里注入合理故障。用 <code>--test-report go-json|vitest-json|summary --require-execution</code> 拦截零测试或跳过运行，用 <code>--cargo-cache run</code> 分配独占 Rust target。</p>
         </div>
       </div>
       <div class="guide">
         <code>runtwice audit</code>
         <div>
           <h3><a href="https://github.com/RunTwice/runtwice/blob/main/docs/audit.md">仿真回执的结构和计数是否自洽？</a></h3>
-          <p>可选的语言中立 JSON 回执 schema 校验器，检查上报的调用次数、独立校验数和必测故障位点。它只校验上报计数，请结合驱动代码核实真实执行。启用确定性检查时，两次运行都必须达标且采样 trace hash 一致。</p>
+          <p>语言中立的 JSON 回执 schema 校验器，检查上报的调用次数、独立校验数、故障命中与确定性 trace hash；仍需结合驱动代码核实真实执行。</p>
         </div>
       </div>
       <div class="guide">
         <code>runtwice map --install-skill</code>
         <div>
           <h3><a href="https://github.com/RunTwice/runtwice/blob/main/skills/runtwice/SKILL.md">如何让 AI 编程 Agent 用好它？</a></h3>
-          <p>请 Agent 比较各项测试的耗时和能独立发现的问题，算上准备环境的时间，列出仍需补跑的检查。参见 <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR 示例</a>。</p>
+          <p>安装 2.6 KB 的一跳 Skill，让 Agent 直达对应方法卡与确定性检查，不挤占上下文。参见 <a href="https://github.com/RunTwice/runtwice/blob/main/docs/agent-review.md">PR 示例</a>。</p>
         </div>
       </div>
     </section>
 
-    <section class="wrap columns" id="results">
+    <section class="rt-section-framed columns" id="results">
       <div>
         <p class="label">解读结果</p>
         <h2>测试到底抓住了吗？</h2>
@@ -192,7 +312,7 @@ python examples/03-order-independence/demo.py</code></pre>
       </dl>
     </section>
 
-    <section class="wrap" id="examples">
+    <section class="rt-section-framed" id="examples">
       <p class="label">实战示例</p>
       <h2>一个现象，怎样选出合适的测试？</h2>
       <p>每个示例都给出复跑命令、预期结果和未验证的范围。</p>
@@ -230,7 +350,10 @@ python examples/03-order-independence/demo.py</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap">
+  <div class="rt-imprint-wrap" aria-hidden="true">
+    <canvas class="rt-imprint-canvas" data-rt-imprint="RUNTWICE"></canvas>
+  </div>
+  <footer class="rt-footer">
     <strong>Once to reproduce. Twice to verify.</strong>
     <nav aria-label="项目资源">
       <a href="https://github.com/RunTwice/runtwice/blob/main/benchmarks/README.md">基准测试</a>
@@ -270,13 +393,6 @@ python examples/03-order-independence/demo.py</code></pre>
           langMenu.open = false;
           langMenu.querySelector('summary').focus();
         }
-      });
-      langMenu.querySelectorAll('.lang-list a').forEach((link) => {
-        link.addEventListener('click', () => {
-          if (location.hash) {
-            link.setAttribute('href', link.getAttribute('href').split('#')[0] + location.hash);
-          }
-        });
       });
     }
   </script>
